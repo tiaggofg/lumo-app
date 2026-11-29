@@ -233,9 +233,11 @@ describe('ZSelectComponent', () => {
     ) as HTMLInputElement;
     expect(searchInput).toBeTruthy();
     expect(searchInput.placeholder).toBe('Buscar categoria...');
-    expect(document.activeElement).toBe(searchInput);
+    expect(document.activeElement).not.toBe(searchInput);
 
-    // Filter without accents and mixed case
+    // Explicitly focus and filter without accents and mixed case
+    searchInput.focus();
+    expect(document.activeElement).toBe(searchInput);
     searchInput.value = 'ALIMENTACAO';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
@@ -423,5 +425,36 @@ describe('ZSelectComponent', () => {
 
     expect(fixture.componentInstance.open()).toBe(true);
     expect(fixture.componentInstance.searchQuery()).toBe('');
+  });
+
+  it('should not auto-focus search input when opening searchable select', () => {
+    const fixture = TestBed.createComponent(ZSelectComponent);
+    fixture.componentRef.setInput('searchable', true);
+    fixture.componentRef.setInput('options', [
+      { label: 'Moradia', value: 'c1' },
+      { label: 'Alimentação', value: 'c2' },
+    ]);
+    fixture.detectChanges();
+
+    const trigger = fixture.nativeElement.querySelector(
+      '[data-testid="z-select-trigger"]'
+    ) as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+
+    const searchInput = fixture.nativeElement.querySelector(
+      '[data-testid="z-select-search"]'
+    ) as HTMLInputElement;
+    expect(searchInput).toBeTruthy();
+    expect(document.activeElement).not.toBe(searchInput);
+
+    // Explicit user interaction focuses and filters normally
+    searchInput.focus();
+    expect(document.activeElement).toBe(searchInput);
+    searchInput.value = 'mor';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('[role="option"]')).toHaveLength(1);
   });
 });

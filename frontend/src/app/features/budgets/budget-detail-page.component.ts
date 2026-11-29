@@ -46,15 +46,19 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
     <div class="space-y-6">
       <!-- Top bar -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-center gap-3">
+        <div
+          data-testid="budget-title-row"
+          class="flex items-center flex-row-reverse justify-between sm:flex-row sm:justify-start gap-3"
+        >
           <a
             routerLink="/budgets"
-            class="p-2.5 rounded-xl text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+            data-testid="budget-back-btn"
+            class="p-2.5 rounded-xl text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors shrink-0"
             aria-label="Voltar para orçamentos"
           >
             <i class="pi pi-arrow-left text-base" aria-hidden="true"></i>
           </a>
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Orçamento Mensal
             </p>
@@ -68,24 +72,32 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div
+          data-testid="budget-header-actions"
+          class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3"
+        >
           @if (detail(); as d) {
             <a
               [routerLink]="['/dashboard']"
               [queryParams]="{ budgetId: d.id }"
               data-testid="open-dashboard-charts-btn"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-[15px] font-semibold transition-colors"
+              class="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-sm sm:text-[15px] font-semibold transition-colors whitespace-nowrap"
             >
               <i class="pi pi-chart-pie text-sm" aria-hidden="true"></i>
-              <span>Ver Gráficos no Dashboard</span>
+              <span class="sm:hidden">Gráficos</span>
+              <span class="hidden sm:inline">Ver Gráficos no Dashboard</span>
             </a>
           }
           <z-button
-            label="Novo Lançamento"
             icon="pi pi-plus"
+            class="w-full sm:w-auto"
+            styleClass="w-full sm:w-auto text-sm sm:text-[15px] whitespace-nowrap"
             data-testid="new-transaction-btn"
             (buttonClick)="openCreateDrawer()"
-          />
+          >
+            <span class="sm:hidden">Novo</span>
+            <span class="hidden sm:inline">Novo Lançamento</span>
+          </z-button>
         </div>
       </div>
 
@@ -101,15 +113,30 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
                   <i class="pi pi-arrow-down-left text-sm" aria-hidden="true"></i>
                 </span>
               </div>
-              <div class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums" data-testid="summary-planned-income">
-                {{ d.summary.plannedIncome | brlCurrency }}
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span>Previsto</span>
+                  <button
+                    type="button"
+                    data-testid="budget-kpi-planned-info-income"
+                    [zTooltip]="plannedAmountTooltip"
+                    tooltipPosition="top"
+                    aria-label="Sobre o valor previsto de receitas"
+                    class="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors cursor-pointer"
+                  >
+                    <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums" data-testid="summary-planned-income">
+                  {{ d.summary.plannedIncome | brlCurrency }}
+                </div>
               </div>
             </div>
             <div
               class="mt-auto text-sm text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80"
               data-testid="kpi-footer-income"
             >
-              <span>Realizado (Recebido)</span>
+              <span>Recebido</span>
               <span class="font-semibold text-slate-800 dark:text-slate-200 tabular-nums" data-testid="summary-realized-income">
                 {{ d.summary.realizedIncome | brlCurrency }}
               </span>
@@ -125,8 +152,23 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
                   <i class="pi pi-arrow-up-right text-sm" aria-hidden="true"></i>
                 </span>
               </div>
-              <div class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums" data-testid="summary-planned-expense">
-                {{ d.summary.plannedExpense | brlCurrency }}
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span>Previsto</span>
+                  <button
+                    type="button"
+                    data-testid="budget-kpi-planned-info-expense"
+                    [zTooltip]="plannedAmountTooltip"
+                    tooltipPosition="top"
+                    aria-label="Sobre o valor previsto de despesas"
+                    class="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors cursor-pointer"
+                  >
+                    <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums" data-testid="summary-planned-expense">
+                  {{ d.summary.plannedExpense | brlCurrency }}
+                </div>
               </div>
               <div class="pt-1 flex items-center gap-2.5" data-testid="expense-paid-progress">
                 <div class="h-2 flex-1 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -144,7 +186,7 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
               class="mt-auto text-sm text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80"
               data-testid="kpi-footer-expense"
             >
-              <span>Realizado (Pago)</span>
+              <span>Pago</span>
               <span class="font-semibold text-slate-800 dark:text-slate-200 tabular-nums" data-testid="summary-realized-expense">
                 {{ d.summary.realizedExpense | brlCurrency }}
               </span>
@@ -160,12 +202,27 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
                   <i class="pi pi-chart-line text-sm" aria-hidden="true"></i>
                 </span>
               </div>
-              <div
-                class="text-3xl font-extrabold tabular-nums"
-                [class]="d.summary.plannedBalance >= 0 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'"
-                data-testid="summary-planned-balance"
-              >
-                {{ d.summary.plannedBalance | brlCurrency }}
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span>Previsto</span>
+                  <button
+                    type="button"
+                    data-testid="budget-kpi-planned-info-balance"
+                    [zTooltip]="plannedAmountTooltip"
+                    tooltipPosition="top"
+                    aria-label="Sobre o saldo previsto"
+                    class="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors cursor-pointer"
+                  >
+                    <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div
+                  class="text-3xl font-extrabold tabular-nums"
+                  [class]="d.summary.plannedBalance >= 0 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'"
+                  data-testid="summary-planned-balance"
+                >
+                  {{ d.summary.plannedBalance | brlCurrency }}
+                </div>
               </div>
             </div>
             <div
@@ -201,10 +258,14 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
           }
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div
+          data-testid="budget-filters-grid"
+          class="grid grid-cols-2 lg:grid-cols-5 gap-3"
+        >
           <input
             zInput
             data-testid="filter-search"
+            class="col-span-2 lg:col-span-1"
             [ngModel]="store.filters().search"
             (ngModelChange)="onFilterChange({ search: $event })"
             placeholder="Buscar descrição ou obs..."
@@ -491,6 +552,8 @@ export class BudgetDetailPageComponent implements OnInit {
   private readonly toastService = inject(ZToastService);
 
   readonly detail = this.store.currentDetail;
+  readonly plannedAmountTooltip =
+    'Valor previsto: soma de todos os lançamentos do mês (incluindo pendentes e estimados) e pode sofrer alterações.';
   readonly drawerVisible = signal(false);
   readonly editingTransaction = signal<Transaction | null>(null);
   readonly confirmEstimateVisible = signal(false);

@@ -291,4 +291,120 @@ describe('BudgetDetailPageComponent', () => {
     fixture.detectChanges();
     expect(hostEl.querySelector('[data-testid="z-select-search"]')).toBeTruthy();
   });
+
+  it('should position back button on the right on mobile and left on desktop', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+    fixture.detectChanges();
+
+    const titleRow = fixture.nativeElement.querySelector(
+      '[data-testid="budget-title-row"]'
+    ) as HTMLElement;
+    const backBtn = fixture.nativeElement.querySelector(
+      '[data-testid="budget-back-btn"]'
+    ) as HTMLElement;
+
+    expect(titleRow).toBeTruthy();
+    expect(backBtn).toBeTruthy();
+    expect(titleRow.className).toContain('flex-row-reverse');
+    expect(titleRow.className).toContain('justify-between');
+    expect(titleRow.className).toContain('sm:flex-row');
+    expect(titleRow.className).toContain('sm:justify-start');
+  });
+
+  it('should render side-by-side mobile header actions with concise labels', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+    store.currentDetail.set({
+      id: 'b1',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 5000,
+        realizedIncome: 5000,
+        plannedExpense: 2000,
+        realizedExpense: 1000,
+        plannedBalance: 3000,
+        realizedBalance: 4000,
+      },
+      statusCounts: { estimated: 0, pending: 1, settled: 1 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    });
+    fixture.detectChanges();
+
+    const actions = fixture.nativeElement.querySelector(
+      '[data-testid="budget-header-actions"]'
+    ) as HTMLElement;
+    const chartsBtn = fixture.nativeElement.querySelector(
+      '[data-testid="open-dashboard-charts-btn"]'
+    ) as HTMLElement;
+    const newBtn = fixture.nativeElement.querySelector(
+      '[data-testid="new-transaction-btn"]'
+    ) as HTMLElement;
+
+    expect(actions.className).toContain('grid-cols-2');
+    expect(actions.className).toContain('sm:flex');
+    expect(chartsBtn.textContent).toContain('Gráficos');
+    expect(chartsBtn.textContent).toContain('Ver Gráficos no Dashboard');
+    expect(newBtn.textContent).toContain('Novo');
+    expect(newBtn.textContent).toContain('Novo Lançamento');
+  });
+
+  it('should arrange filters in a compact 2-column mobile grid with full-width search', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+    fixture.detectChanges();
+
+    const filtersGrid = fixture.nativeElement.querySelector(
+      '[data-testid="budget-filters-grid"]'
+    ) as HTMLElement;
+    const searchInput = fixture.nativeElement.querySelector(
+      '[data-testid="filter-search"]'
+    ) as HTMLElement;
+
+    expect(filtersGrid.className).toContain('grid-cols-2');
+    expect(filtersGrid.className).toContain('lg:grid-cols-5');
+    expect(searchInput.className).toContain('col-span-2');
+    expect(searchInput.className).toContain('lg:col-span-1');
+  });
+
+  it('should render Recebido and Pago labels without parentheses and planned tooltip indicators on KPI cards', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+    store.currentDetail.set({
+      id: 'b1',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 6000,
+        realizedIncome: 4000,
+        plannedExpense: 2500,
+        realizedExpense: 1000,
+        plannedBalance: 3500,
+        realizedBalance: 3000,
+      },
+      statusCounts: { estimated: 1, pending: 1, settled: 1 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    });
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelector(
+      '[data-testid="budget-summary-cards"]'
+    ) as HTMLElement;
+    expect(cards.textContent).toContain('Recebido');
+    expect(cards.textContent).toContain('Pago');
+    expect(cards.textContent).not.toContain('Realizado (Recebido)');
+    expect(cards.textContent).not.toContain('Realizado (Pago)');
+
+    const incomeInfo = cards.querySelector('[data-testid="budget-kpi-planned-info-income"]');
+    const expenseInfo = cards.querySelector('[data-testid="budget-kpi-planned-info-expense"]');
+    const balanceInfo = cards.querySelector('[data-testid="budget-kpi-planned-info-balance"]');
+    expect(incomeInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+    expect(expenseInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+    expect(balanceInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+  });
 });

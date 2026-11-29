@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { LumoLogoComponent, ZTooltipDirective } from '../../shared/ui';
 import { AuthService } from '../auth/auth.service';
 import { ThemeService } from '../services/theme.service';
+import { AppFooterComponent } from './app-footer.component';
+import { ThemeSelectorComponent } from './theme-selector.component';
 import { UserProfilePopoverComponent } from './user-profile-popover.component';
 
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = 'lumo-sidebar-collapsed';
@@ -19,6 +21,8 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
     LumoLogoComponent,
     ZTooltipDirective,
     UserProfilePopoverComponent,
+    ThemeSelectorComponent,
+    AppFooterComponent,
   ],
   template: `
     <div class="min-h-screen flex flex-col lg:flex-row bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -31,10 +35,15 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
           (sidebarCollapsed() ? 'lg:w-20' : 'lg:w-68')
         "
       >
-        <!-- Brand Header & Collapse Toggle -->
+        <!-- Brand Header & Collapse/Expand Toggle -->
         <div
-          class="h-18 shrink-0 flex items-center border-b border-slate-800/90"
-          [class]="sidebarCollapsed() ? 'px-2 justify-center' : 'px-5 justify-between'"
+          data-testid="sidebar-header-desktop"
+          class="shrink-0 flex border-b border-slate-800/90"
+          [class]="
+            sidebarCollapsed()
+              ? 'flex-col items-center gap-2 py-3 px-2'
+              : 'h-18 items-center px-5 justify-between'
+          "
         >
           <a
             routerLink="/dashboard"
@@ -48,19 +57,28 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
             />
           </a>
 
-          @if (!sidebarCollapsed()) {
-            <button
-              type="button"
-              data-testid="sidebar-collapse-toggle"
-              (click)="toggleSidebar()"
-              zTooltip="Minimizar menu lateral"
-              tooltipPosition="right"
-              aria-label="Minimizar menu lateral"
-              class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/90 transition-colors cursor-pointer"
-            >
-              <i class="pi pi-angle-double-left text-sm" aria-hidden="true"></i>
-            </button>
-          }
+          <button
+            type="button"
+            data-testid="sidebar-collapse-toggle"
+            (click)="toggleSidebar()"
+            [zTooltip]="sidebarCollapsed() ? 'Expandir menu lateral' : 'Minimizar menu lateral'"
+            tooltipPosition="right"
+            [attr.aria-label]="sidebarCollapsed() ? 'Expandir menu lateral' : 'Minimizar menu lateral'"
+            [class]="
+              sidebarCollapsed()
+                ? 'w-10 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/90 transition-colors cursor-pointer'
+                : 'p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/90 transition-colors cursor-pointer'
+            "
+          >
+            <i
+              [class]="
+                sidebarCollapsed()
+                  ? 'pi pi-angle-double-right text-sm'
+                  : 'pi pi-angle-double-left text-sm'
+              "
+              aria-hidden="true"
+            ></i>
+          </button>
         </div>
 
         <!-- Navigation Links -->
@@ -88,25 +106,11 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
           }
         </nav>
 
-        <!-- Sidebar Footer: Expand Button (when collapsed) + Compact Avatar & Theme Row -->
+        <!-- Sidebar Footer: Compact Avatar & Theme Row -->
         <div
           data-testid="sidebar-footer-desktop"
-          class="p-3.5 border-t border-slate-800/90 shrink-0 space-y-2.5"
+          class="p-3.5 border-t border-slate-800/90 shrink-0"
         >
-          @if (sidebarCollapsed()) {
-            <button
-              type="button"
-              data-testid="sidebar-collapse-toggle"
-              (click)="toggleSidebar()"
-              zTooltip="Expandir menu lateral"
-              tooltipPosition="right"
-              aria-label="Expandir menu lateral"
-              class="w-full flex items-center justify-center py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
-            >
-              <i class="pi pi-angle-double-right text-sm" aria-hidden="true"></i>
-            </button>
-          }
-
           <div
             data-testid="sidebar-footer-controls-desktop"
             [class]="
@@ -160,28 +164,15 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
               </div>
             }
 
-            <button
-              type="button"
-              data-testid="theme-toggle-desktop"
-              (click)="themeService.toggle()"
-              [zTooltip]="
-                sidebarCollapsed()
-                  ? (themeService.isDark() ? 'Modo Claro' : 'Modo Escuro')
-                  : ''
-              "
+            <app-theme-selector
+              #desktopThemeSelector
+              buttonTestId="theme-toggle-desktop"
+              tone="dark-surface"
+              [position]="sidebarCollapsed() ? 'right' : 'above'"
+              [tooltip]="sidebarCollapsed() ? 'Tema' : ''"
               tooltipPosition="right"
-              [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
-              class="w-10 h-10 rounded-xl border border-slate-700/80 bg-slate-950/70 hover:bg-slate-800/90 hover:border-slate-600 text-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <i
-                [class]="
-                  themeService.isDark()
-                    ? 'pi pi-sun text-amber-400 text-base'
-                    : 'pi pi-moon text-slate-100 text-base'
-                "
-                aria-hidden="true"
-              ></i>
-            </button>
+              (opened)="onThemeMenuOpened()"
+            />
           </div>
         </div>
       </aside>
@@ -287,31 +278,25 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
                 </div>
               }
 
-              <button
-                type="button"
-                data-testid="theme-toggle-mobile"
-                (click)="themeService.toggle()"
-                [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
-                class="w-10 h-10 rounded-xl border border-slate-700/80 bg-slate-950/70 hover:bg-slate-800/90 hover:border-slate-600 text-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                <i
-                  [class]="
-                    themeService.isDark()
-                      ? 'pi pi-sun text-amber-400 text-base'
-                      : 'pi pi-moon text-slate-100 text-base'
-                  "
-                  aria-hidden="true"
-                ></i>
-              </button>
+              <app-theme-selector
+                #mobileThemeSelector
+                buttonTestId="theme-toggle-mobile"
+                tone="dark-surface"
+                position="above"
+                (opened)="onThemeMenuOpened()"
+              />
             </div>
           </nav>
         </div>
       }
 
-      <!-- Main Content -->
-      <main class="flex-1 min-w-0 w-full p-5 sm:p-6 lg:px-10 lg:py-8">
-        <router-outlet />
-      </main>
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <main class="flex-1 min-w-0 w-full p-5 sm:p-6 lg:px-10 lg:py-8">
+          <router-outlet />
+        </main>
+        <app-footer [size]="sidebarCollapsed() ? 'tall' : 'default'" />
+      </div>
     </div>
   `,
 })
@@ -321,6 +306,9 @@ export class AppShellComponent {
   readonly mobileMenuOpen = signal(false);
   readonly sidebarCollapsed = signal(this.readInitialCollapsedState());
   readonly profileMenuOpen = signal<ActiveProfilePopover>(null);
+
+  private readonly desktopThemeSelector = viewChild<ThemeSelectorComponent>('desktopThemeSelector');
+  private readonly mobileThemeSelector = viewChild<ThemeSelectorComponent>('mobileThemeSelector');
 
   readonly userInitials = computed(() => {
     const user = this.authService.user();
@@ -344,6 +332,7 @@ export class AppShellComponent {
 
   toggleSidebar(): void {
     this.closeProfileMenu();
+    this.closeThemeMenus();
     const next = !this.sidebarCollapsed();
     this.sidebarCollapsed.set(next);
     try {
@@ -357,16 +346,19 @@ export class AppShellComponent {
     const next = !this.mobileMenuOpen();
     if (!next) {
       this.closeProfileMenu();
+      this.closeThemeMenus();
     }
     this.mobileMenuOpen.set(next);
   }
 
   closeMobileMenu(): void {
     this.closeProfileMenu();
+    this.closeThemeMenus();
     this.mobileMenuOpen.set(false);
   }
 
   toggleProfileMenu(target: 'desktop' | 'mobile'): void {
+    this.closeThemeMenus();
     this.profileMenuOpen.update((current) => (current === target ? null : target));
   }
 
@@ -374,8 +366,18 @@ export class AppShellComponent {
     this.profileMenuOpen.set(null);
   }
 
+  onThemeMenuOpened(): void {
+    this.closeProfileMenu();
+  }
+
+  closeThemeMenus(): void {
+    this.desktopThemeSelector()?.closeMenu();
+    this.mobileThemeSelector()?.closeMenu();
+  }
+
   async onLogout(): Promise<void> {
     this.closeProfileMenu();
+    this.closeThemeMenus();
     this.mobileMenuOpen.set(false);
     await this.authService.logout();
   }

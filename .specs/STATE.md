@@ -108,10 +108,10 @@
 
 ## Handoff
 
-- **Feature**: `07-deploy-vercel-portainer`
-- **Phase / Task**: Completed (T1..T18 implemented, verified, committed and pushed)
-- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`
+- **Feature**: `08-mobile-ui-ux-polish`
+- **Phase / Task**: Completed (T1..T13 implementadas, aprovadas e publicadas em `main`)
+- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`
 - **In-progress** (file:line): none
-- **Next step**: Configurar segredos no GitHub Actions, criar stack no Portainer CE e projeto na Vercel conforme `docs/deploy-e-ci-cd.md`
+- **Next step**: Pronto para próxima feature/spec
 - **Blockers**: none
 - **Branch**: main

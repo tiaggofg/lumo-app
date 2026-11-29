@@ -357,4 +357,183 @@ describe('DashboardPageComponent', () => {
     fixture.detectChanges();
     expect(loadDetailSpy).toHaveBeenCalledWith('b-mar');
   });
+
+  it('should render only competence month and year without Dashboard word in title', async () => {
+    const novDetail: MonthlyBudgetDetail = {
+      id: 'b-nov',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 7000,
+        realizedIncome: 5000,
+        plannedExpense: 3000,
+        realizedExpense: 1500,
+        plannedBalance: 4000,
+        realizedBalance: 3500,
+      },
+      statusCounts: { settled: 1, pending: 1, estimated: 0 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    };
+    vi.spyOn(store, 'loadBudgets').mockImplementation(async () => {
+      store.budgets.set([
+        {
+          id: 'b-nov',
+          competenceMonth: '2026-11',
+          transactionCount: 2,
+          summary: novDetail.summary,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ]);
+    });
+    vi.spyOn(store, 'loadBudgetDetail').mockImplementation(async () => {
+      store.currentDetail.set(novDetail);
+    });
+
+    fixture.detectChanges();
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const title = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-title"]'
+    ) as HTMLElement;
+    expect(title.textContent?.trim()).toBe('Novembro 2026');
+    expect(title.textContent).not.toContain('Dashboard');
+  });
+
+  it('should render Visão Geral fallback title when no budget is loaded', async () => {
+    vi.spyOn(store, 'loadBudgets').mockImplementation(async () => {
+      store.budgets.set([]);
+      store.currentDetail.set(null);
+    });
+
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const title = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-title"]'
+    ) as HTMLElement;
+    expect(title.textContent?.trim()).toBe('Visão Geral');
+    expect(title.textContent).not.toContain('Dashboard');
+  });
+
+  it('should render responsive mobile header controls with full-width month selector and 2-column action links', async () => {
+    const novDetail: MonthlyBudgetDetail = {
+      id: 'b-nov',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 5000,
+        realizedIncome: 5000,
+        plannedExpense: 2000,
+        realizedExpense: 1000,
+        plannedBalance: 3000,
+        realizedBalance: 4000,
+      },
+      statusCounts: { settled: 1, pending: 1, estimated: 0 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    };
+    vi.spyOn(store, 'loadBudgets').mockImplementation(async () => {
+      store.budgets.set([
+        {
+          id: 'b-nov',
+          competenceMonth: '2026-11',
+          transactionCount: 2,
+          summary: novDetail.summary,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ]);
+    });
+    vi.spyOn(store, 'loadBudgetDetail').mockImplementation(async () => {
+      store.currentDetail.set(novDetail);
+    });
+
+    fixture.detectChanges();
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const monthSelector = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-month-selector"]'
+    ) as HTMLElement;
+    const actionsRow = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-header-actions"]'
+    ) as HTMLElement;
+    const openBtn = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-open-budget-btn"]'
+    ) as HTMLElement;
+    const manageLink = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-manage-budgets-link"]'
+    ) as HTMLElement;
+
+    expect(monthSelector.className).toContain('w-full');
+    expect(actionsRow.className).toContain('grid-cols-2');
+    expect(actionsRow.className).toContain('sm:flex');
+    expect(openBtn.textContent).toContain('Lançamentos');
+    expect(openBtn.textContent).toContain('Ver lançamentos do mês');
+    expect(manageLink.textContent).toContain('Orçamentos');
+    expect(manageLink.textContent).toContain('Gerenciar Orçamentos');
+  });
+
+  it('should render Recebido and Pago labels without parentheses and planned tooltip indicator', async () => {
+    const novDetail: MonthlyBudgetDetail = {
+      id: 'b-nov',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 7000,
+        realizedIncome: 5000,
+        plannedExpense: 3000,
+        realizedExpense: 1500,
+        plannedBalance: 4000,
+        realizedBalance: 3500,
+      },
+      statusCounts: { settled: 1, pending: 1, estimated: 0 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    };
+    vi.spyOn(store, 'loadBudgets').mockImplementation(async () => {
+      store.budgets.set([
+        {
+          id: 'b-nov',
+          competenceMonth: '2026-11',
+          transactionCount: 2,
+          summary: novDetail.summary,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ]);
+    });
+    vi.spyOn(store, 'loadBudgetDetail').mockImplementation(async () => {
+      store.currentDetail.set(novDetail);
+    });
+
+    fixture.detectChanges();
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const kpiCards = fixture.nativeElement.querySelector(
+      '[data-testid="dashboard-kpi-cards"]'
+    ) as HTMLElement;
+    expect(kpiCards.textContent).toContain('Recebido');
+    expect(kpiCards.textContent).toContain('Pago');
+    expect(kpiCards.textContent).not.toContain('Realizado (Recebido)');
+    expect(kpiCards.textContent).not.toContain('Realizado (Pago)');
+
+    const incomeInfo = kpiCards.querySelector('[data-testid="kpi-planned-info-income"]');
+    const expenseInfo = kpiCards.querySelector('[data-testid="kpi-planned-info-expense"]');
+    const balanceInfo = kpiCards.querySelector('[data-testid="kpi-planned-info-balance"]');
+    expect(incomeInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+    expect(expenseInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+    expect(balanceInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+  });
 });

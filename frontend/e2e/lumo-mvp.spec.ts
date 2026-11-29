@@ -418,10 +418,12 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
 
     if (isDesktop) {
       await page.getByTestId('theme-toggle-desktop').click();
+      await page.getByTestId('theme-option-dark').click();
     } else {
       await expect(page.locator('header').getByTestId('theme-toggle-mobile')).toHaveCount(0);
       await page.getByTestId('mobile-menu-toggle').click();
       await page.getByTestId('mobile-drawer').getByTestId('theme-toggle-mobile').click();
+      await page.getByTestId('theme-option-dark').click();
       await page.getByLabel('Fechar menu').click();
     }
 
@@ -690,9 +692,11 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
 
     if (isDesktop) {
       await page.getByTestId('theme-toggle-desktop').click();
+      await page.getByTestId('theme-option-dark').click();
     } else {
       await page.getByTestId('mobile-menu-toggle').click();
       await page.getByTestId('mobile-drawer').getByTestId('theme-toggle-mobile').click();
+      await page.getByTestId('theme-option-dark').click();
       await page.getByLabel('Fechar menu').click();
     }
 
@@ -707,5 +711,205 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
     expect(darkScrollbar.rootWidth).toBe('thin');
     expect(darkScrollbar.rootThumb).not.toBe('');
     expect(darkScrollbar.rootThumb).not.toBe(lightScrollbar.rootThumb);
+  });
+
+  test('mobile UI polish: responsive headers, touch tooltips, bottom-sheet modals, system theme and footer', async ({
+    page,
+    request,
+  }) => {
+    const isDesktop = (page.viewportSize()?.width ?? 1440) >= 1024;
+    const viewportW = page.viewportSize()?.width ?? 1440;
+    const viewportH = page.viewportSize()?.height ?? 900;
+
+    // Seed a budget with transactions
+    const novRes = await request.post(`${API_BASE}/budgets`, {
+      data: { competenceMonth: '2026-11' },
+    });
+    expect(novRes.ok()).toBe(true);
+    const novBudget: { id: string } = await novRes.json();
+
+    await request.post(`${API_BASE}/budgets/${novBudget.id}/transactions`, {
+      data: {
+        type: 'INCOME',
+        description: 'Salário Mobile Polish',
+        amount: 6000.0,
+        status: 'SETTLED',
+        categoryId: '10000000-0000-0000-0000-000000000010',
+        beneficiaryId: '20000000-0000-0000-0000-000000000001',
+      },
+    });
+    await request.post(`${API_BASE}/budgets/${novBudget.id}/transactions`, {
+      data: {
+        type: 'EXPENSE',
+        description: 'Aluguel Mobile Polish',
+        amount: 1500.0,
+        status: 'PENDING',
+        categoryId: '10000000-0000-0000-0000-000000000001',
+        beneficiaryId: '20000000-0000-0000-0000-000000000001',
+      },
+    });
+
+    // 1. Dashboard: title without "Dashboard", unstacked mobile controls, KPI labels & tooltip, footer
+    await page.goto('/dashboard');
+    const dashTitle = page.getByTestId('dashboard-title');
+    await expect(dashTitle).toHaveText('Novembro 2026');
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
+    const openBudgetBtn = page.getByTestId('dashboard-open-budget-btn');
+    const manageBudgetsLink = page.getByTestId('dashboard-manage-budgets-link');
+    const monthSelector = page.getByTestId('dashboard-month-selector');
+    const openBox = await openBudgetBtn.boundingBox();
+    const manageBox = await manageBudgetsLink.boundingBox();
+    const monthBox = await monthSelector.boundingBox();
+    expect(openBox).toBeTruthy();
+    expect(manageBox).toBeTruthy();
+    expect(monthBox).toBeTruthy();
+    // Both action links share the same horizontal row
+    expect(Math.abs((openBox?.y ?? 0) - (manageBox?.y ?? 0))).toBeLessThanOrEqual(2);
+    if (!isDesktop) {
+      // On mobile, month selector sits on its own row above the 2 side-by-side buttons
+      expect((monthBox?.y ?? 0) + (monthBox?.height ?? 0)).toBeLessThanOrEqual(
+        (openBox?.y ?? 0) + 2
+      );
+      await expect(openBudgetBtn).toContainText('Lançamentos');
+      await expect(manageBudgetsLink).toContainText('Orçamentos');
+    }
+
+    const dashKpiText = await page.getByTestId('dashboard-kpi-cards').innerText();
+    expect(dashKpiText).toContain('Recebido');
+    expect(dashKpiText).toContain('Pago');
+    expect(dashKpiText).not.toContain('Realizado (Recebido)');
+    expect(dashKpiText).not.toContain('Realizado (Pago)');
+
+    // Footer visible on authenticated route
+    const authFooter = page.getByTestId('app-footer');
+    await expect(authFooter).toBeVisible();
+    await expect(authFooter).toHaveText('© 2026 Lumo · Made by Tiago Godoy');
+
+    // 2. Budget Detail: responsive back button, unstacked header actions, no select auto-focus, touch tooltip
+    await page.goto(`/budgets/${novBudget.id}`);
+    await expect(page.getByTestId('budget-detail-title')).toHaveText('Novembro 2026');
+
+    const backBox = await page.getByTestId('budget-back-btn').boundingBox();
+    const titleBox = await page.getByTestId('budget-detail-title').boundingBox();
+    expect(backBox).toBeTruthy();
+    expect(titleBox).toBeTruthy();
+    if (!isDesktop) {
+      expect(backBox!.x).toBeGreaterThan(titleBox!.x);
+    } else {
+      expect(backBox!.x).toBeLessThan(titleBox!.x);
+    }
+
+    const chartsBtn = page.getByTestId('open-dashboard-charts-btn');
+    const newTxnBtn = page.getByTestId('new-transaction-btn');
+    const chartsBox = await chartsBtn.boundingBox();
+    const newTxnBox = await newTxnBtn.boundingBox();
+    expect(Math.abs((chartsBox?.y ?? 0) - (newTxnBox?.y ?? 0))).toBeLessThanOrEqual(2);
+
+    // Searchable select MUST NOT auto-focus search input when opened
+    await page.locator('#filter-category').click();
+    await expect(page.getByTestId('z-select-panel')).toBeVisible();
+    const searchIsFocused = await page.evaluate(
+      () => document.activeElement?.getAttribute('data-testid') === 'z-select-search'
+    );
+    expect(searchIsFocused).toBe(false);
+    await page.keyboard.press('Escape');
+
+    // KPI labels without parentheses + touch/click tooltip clamped inside viewport
+    const budgetKpiText = await page.getByTestId('budget-summary-cards').innerText();
+    expect(budgetKpiText).toContain('Recebido');
+    expect(budgetKpiText).toContain('Pago');
+    expect(budgetKpiText).not.toContain('Realizado (Recebido)');
+    expect(budgetKpiText).not.toContain('Realizado (Pago)');
+
+    await page.getByTestId('budget-kpi-planned-info-income').click();
+    const tooltipPopover = page.getByTestId('z-tooltip-popover');
+    await expect(tooltipPopover).toBeVisible();
+    const tipBox = await tooltipPopover.boundingBox();
+    expect(tipBox).toBeTruthy();
+    expect(tipBox!.x).toBeGreaterThanOrEqual(4);
+    expect(tipBox!.x + tipBox!.width).toBeLessThanOrEqual(viewportW + 1);
+    await page.keyboard.press('Escape');
+    await expect(tooltipPopover).toHaveCount(0);
+
+    // 3. Modal: bottom-sheet on mobile with side-by-side footer buttons, centered on desktop
+    await newTxnBtn.click();
+    const dialogPanel = page.getByTestId('z-dialog-panel');
+    await expect(dialogPanel).toBeVisible();
+    const panelBox = await dialogPanel.boundingBox();
+    expect(panelBox).toBeTruthy();
+    if (!isDesktop) {
+      // Bottom-sheet anchored to bottom edge
+      expect(panelBox!.y + panelBox!.height).toBeGreaterThanOrEqual(viewportH - 2);
+      const footerButtons = page.getByTestId('z-dialog-footer').locator('button');
+      const btn0 = await footerButtons.nth(0).boundingBox();
+      const btn1 = await footerButtons.nth(1).boundingBox();
+      expect(btn0).toBeTruthy();
+      expect(btn1).toBeTruthy();
+      expect(Math.abs(btn0!.y - btn1!.y)).toBeLessThanOrEqual(2);
+    } else {
+      // Centered modal has space below it
+      expect(panelBox!.y + panelBox!.height).toBeLessThan(viewportH - 10);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('z-dialog-overlay')).toHaveCount(0);
+
+    // 4. System theme detection, popover selection, and persistence after reload
+    await page.evaluate(() => localStorage.removeItem('lumo-theme'));
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    // Switch to explicit Light via theme popover and verify persistence after reload
+    if (isDesktop) {
+      await page.getByTestId('theme-toggle-desktop').click();
+    } else {
+      await page.getByTestId('mobile-menu-toggle').click();
+      await page.getByTestId('mobile-drawer').getByTestId('theme-toggle-mobile').click();
+    }
+    await expect(page.getByTestId('theme-selector-menu')).toBeVisible();
+    await page.getByTestId('theme-option-light').click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    expect(await page.evaluate(() => localStorage.getItem('lumo-theme'))).toBe('light');
+
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+
+    // Switch back to Sistema and confirm dark OS preference resumes
+    if (isDesktop) {
+      await page.getByTestId('theme-toggle-desktop').click();
+    } else {
+      await page.getByTestId('mobile-menu-toggle').click();
+      await page.getByTestId('mobile-drawer').getByTestId('theme-toggle-mobile').click();
+    }
+    await page.getByTestId('theme-option-system').click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    expect(await page.evaluate(() => localStorage.getItem('lumo-theme'))).toBe('system');
+
+    // 5. Logout and verify theme selector & footer on /login
+    if (isDesktop) {
+      await page.getByTestId('user-profile-desktop').click();
+      await page.getByTestId('profile-popover-logout').click();
+    } else {
+      await page.getByTestId('user-profile-mobile').click();
+      await page.getByTestId('profile-popover-logout').click();
+    }
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByTestId('theme-toggle-login')).toBeVisible();
+    const loginFooter = page.getByTestId('app-footer');
+    await expect(loginFooter).toBeVisible();
+    await expect(loginFooter).toHaveText('© 2026 Lumo · Made by Tiago Godoy');
+
+    // Verify login footer spans full width at the bottom below the login card
+    const loginBtnBox = await page.getByTestId('google-login-button').boundingBox();
+    const loginFooterBox = await loginFooter.boundingBox();
+    expect(loginBtnBox).toBeTruthy();
+    expect(loginFooterBox).toBeTruthy();
+    expect(loginFooterBox!.y).toBeGreaterThan(loginBtnBox!.y + loginBtnBox!.height);
+    expect(loginFooterBox!.width).toBeGreaterThanOrEqual(viewportW - 2);
   });
 });

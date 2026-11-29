@@ -80,4 +80,38 @@ describe('LoginPageComponent', () => {
     fixture.componentInstance.onGoogleLogin();
     expect(authServiceMock.startGoogleLogin).toHaveBeenCalledWith('/dashboard');
   });
+
+  it('should render theme selector popover on login page and allow choosing Sistema, Claro, or Escuro', () => {
+    localStorage.clear();
+    const { fixture } = setup({}, true);
+
+    const trigger = fixture.nativeElement.querySelector(
+      '[data-testid="theme-toggle-login"]'
+    ) as HTMLButtonElement;
+    expect(trigger).toBeTruthy();
+    trigger.click();
+    fixture.detectChanges();
+
+    const menu = fixture.nativeElement.querySelector('[data-testid="theme-selector-menu"]');
+    expect(menu).toBeTruthy();
+
+    const darkOpt = fixture.nativeElement.querySelector(
+      '[data-testid="theme-option-dark"]'
+    ) as HTMLButtonElement;
+    darkOpt.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.themeService.preference()).toBe('dark');
+    expect(localStorage.getItem('lumo-theme')).toBe('dark');
+  });
+
+  it('should render product footer at the bottom of login page', () => {
+    const { fixture } = setup({}, true);
+
+    const footer = fixture.nativeElement.querySelector(
+      '[data-testid="app-footer"]'
+    ) as HTMLElement | null;
+    expect(footer).toBeTruthy();
+    expect(footer?.textContent?.trim()).toBe('© 2026 Lumo · Made by Tiago Godoy');
+  });
 });

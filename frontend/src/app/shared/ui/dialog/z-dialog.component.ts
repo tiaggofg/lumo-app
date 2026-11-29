@@ -17,7 +17,7 @@ import {
   template: `
     @if (visible()) {
       <div
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="header()"
@@ -31,10 +31,19 @@ import {
         ></div>
 
         <div
-          class="relative z-10 w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
+          data-testid="z-dialog-panel"
+          class="relative z-10 w-full max-sm:max-w-none rounded-t-2xl sm:rounded-2xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[92dvh]"
           [class]="widthClass()"
         >
-          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div
+            data-testid="z-dialog-handle"
+            class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0"
+            aria-hidden="true"
+          >
+            <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+          </div>
+
+          <div class="flex items-center justify-between px-5 sm:px-6 pt-2 pb-3.5 sm:py-4 border-b border-slate-100 dark:border-slate-800">
             <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
               {{ header() }}
             </h2>
@@ -49,11 +58,14 @@ import {
             </button>
           </div>
 
-          <div class="px-6 py-4 overflow-y-auto flex-1" data-testid="z-dialog-body">
+          <div class="px-5 sm:px-6 py-4 overflow-y-auto flex-1" data-testid="z-dialog-body">
             <ng-content />
           </div>
 
-          <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80">
+          <div
+            data-testid="z-dialog-footer"
+            class="px-5 sm:px-6 pt-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 max-sm:[&>div]:grid max-sm:[&>div]:grid-cols-2 max-sm:[&>div]:gap-2.5 max-sm:[&_z-button]:w-full max-sm:[&_z-button>button]:w-full"
+          >
             @if (footerTemplate(); as tpl) {
               <ng-container *ngTemplateOutlet="tpl" />
             } @else {

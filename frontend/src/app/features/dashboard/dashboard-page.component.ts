@@ -32,6 +32,7 @@ import {
   ZChartContainerComponent,
   ZChartLegendItem,
   ZSelectComponent,
+  ZTooltipDirective,
 } from '../../shared/ui';
 import { LUMO_CHART_PALETTE, resolveChartColors } from '../../shared/utils/chart-palette';
 import { BudgetsStoreService } from '../budgets/budgets-store.service';
@@ -60,6 +61,7 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
     RouterLink,
     ZSelectComponent,
     ZChartContainerComponent,
+    ZTooltipDirective,
     BrlCurrencyPipe,
     CompetenceMonthPipe,
   ],
@@ -73,16 +75,16 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
           </p>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5" data-testid="dashboard-title">
             @if (detail(); as d) {
-              Dashboard — {{ d.competenceMonth | competenceMonth }}
+              {{ d.competenceMonth | competenceMonth }}
             } @else {
-              Dashboard Financeiro
+              Visão Geral
             }
           </h1>
         </div>
 
         @if (store.budgets().length > 0) {
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="min-w-52" data-testid="dashboard-month-selector">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+            <div class="w-full sm:w-auto sm:min-w-52" data-testid="dashboard-month-selector">
               <z-select
                 [ngModel]="selectedBudgetId()"
                 (ngModelChange)="onBudgetChange($event)"
@@ -96,25 +98,32 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
               />
             </div>
 
-            @if (detail(); as d) {
-              <a
-                [routerLink]="['/budgets', d.id]"
-                data-testid="dashboard-open-budget-btn"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[15px] shadow-xs transition-colors"
-              >
-                <i class="pi pi-list text-sm" aria-hidden="true"></i>
-                <span>Ver lançamentos do mês</span>
-              </a>
-            }
-
-            <a
-              routerLink="/budgets"
-              data-testid="dashboard-manage-budgets-link"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[15px] shadow-2xs transition-colors"
+            <div
+              class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3"
+              data-testid="dashboard-header-actions"
             >
-              <i class="pi pi-wallet text-sm" aria-hidden="true"></i>
-              <span>Gerenciar Orçamentos</span>
-            </a>
+              @if (detail(); as d) {
+                <a
+                  [routerLink]="['/budgets', d.id]"
+                  data-testid="dashboard-open-budget-btn"
+                  class="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm sm:text-[15px] shadow-xs transition-colors whitespace-nowrap"
+                >
+                  <i class="pi pi-list text-sm" aria-hidden="true"></i>
+                  <span class="sm:hidden">Lançamentos</span>
+                  <span class="hidden sm:inline">Ver lançamentos do mês</span>
+                </a>
+              }
+
+              <a
+                routerLink="/budgets"
+                data-testid="dashboard-manage-budgets-link"
+                class="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm sm:text-[15px] shadow-2xs transition-colors whitespace-nowrap"
+              >
+                <i class="pi pi-wallet text-sm" aria-hidden="true"></i>
+                <span class="sm:hidden">Orçamentos</span>
+                <span class="hidden sm:inline">Gerenciar Orçamentos</span>
+              </a>
+            </div>
           </div>
         }
       </div>
@@ -156,11 +165,26 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
                 <i class="pi pi-arrow-down-left text-sm" aria-hidden="true"></i>
               </span>
             </div>
-            <div class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums" data-testid="kpi-planned-income">
-              {{ d.summary.plannedIncome | brlCurrency }}
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Previsto</span>
+                <button
+                  type="button"
+                  data-testid="kpi-planned-info-income"
+                  [zTooltip]="plannedAmountTooltip"
+                  tooltipPosition="top"
+                  aria-label="Sobre o valor previsto de receitas"
+                  class="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="text-3xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums" data-testid="kpi-planned-income">
+                {{ d.summary.plannedIncome | brlCurrency }}
+              </div>
             </div>
             <div class="text-sm text-slate-500 dark:text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-              <span>Realizado (Recebido)</span>
+              <span>Recebido</span>
               <span class="font-semibold text-slate-800 dark:text-slate-200 tabular-nums" data-testid="kpi-realized-income">
                 {{ d.summary.realizedIncome | brlCurrency }}
               </span>
@@ -175,11 +199,26 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
                 <i class="pi pi-arrow-up-right text-sm" aria-hidden="true"></i>
               </span>
             </div>
-            <div class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums" data-testid="kpi-planned-expense">
-              {{ d.summary.plannedExpense | brlCurrency }}
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Previsto</span>
+                <button
+                  type="button"
+                  data-testid="kpi-planned-info-expense"
+                  [zTooltip]="plannedAmountTooltip"
+                  tooltipPosition="top"
+                  aria-label="Sobre o valor previsto de despesas"
+                  class="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="text-3xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums" data-testid="kpi-planned-expense">
+                {{ d.summary.plannedExpense | brlCurrency }}
+              </div>
             </div>
             <div class="text-sm text-slate-500 dark:text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-              <span>Realizado (Pago)</span>
+              <span>Pago</span>
               <span class="font-semibold text-slate-800 dark:text-slate-200 tabular-nums" data-testid="kpi-realized-expense">
                 {{ d.summary.realizedExpense | brlCurrency }}
               </span>
@@ -189,17 +228,32 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
           <!-- Saldo do Mês -->
           <div class="h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 space-y-3 shadow-sm">
             <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <span>Saldo Previsto</span>
+              <span>Saldo do Mês</span>
               <span class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                 <i class="pi pi-chart-line text-sm" aria-hidden="true"></i>
               </span>
             </div>
-            <div
-              class="text-3xl font-extrabold tabular-nums"
-              [class]="d.summary.plannedBalance >= 0 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'"
-              data-testid="kpi-planned-balance"
-            >
-              {{ d.summary.plannedBalance | brlCurrency }}
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Previsto</span>
+                <button
+                  type="button"
+                  data-testid="kpi-planned-info-balance"
+                  [zTooltip]="plannedAmountTooltip"
+                  tooltipPosition="top"
+                  aria-label="Sobre o saldo previsto"
+                  class="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors cursor-pointer"
+                >
+                  <i class="pi pi-info-circle text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div
+                class="text-3xl font-extrabold tabular-nums"
+                [class]="d.summary.plannedBalance >= 0 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'"
+                data-testid="kpi-planned-balance"
+              >
+                {{ d.summary.plannedBalance | brlCurrency }}
+              </div>
             </div>
             <div class="text-sm text-slate-500 dark:text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
               <span>Saldo Realizado</span>
@@ -447,6 +501,9 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
   private readonly route = inject(ActivatedRoute);
   private readonly competenceMonthPipe = new CompetenceMonthPipe();
   private readonly brlCurrencyPipe = new BrlCurrencyPipe();
+
+  readonly plannedAmountTooltip =
+    'Valor previsto: soma de todos os lançamentos do mês (incluindo pendentes e estimados) e pode sofrer alterações.';
 
   readonly selectedBudgetId = signal<string | null>(null);
   readonly detail = this.store.currentDetail;

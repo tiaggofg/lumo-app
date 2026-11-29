@@ -154,4 +154,48 @@ describe('ZDialogComponent & ZConfirmDialogComponent', () => {
     fixture.detectChanges();
     expect(rejected).toBe(true);
   });
+
+  it('should render mobile bottom-sheet overlay, handle indicator, and desktop centered classes', () => {
+    const fixture = TestBed.createComponent(ZDialogComponent);
+    fixture.componentRef.setInput('header', 'Novo Lançamento');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const overlay = host.querySelector('[data-testid="z-dialog-overlay"]') as HTMLElement;
+    const panel = host.querySelector('[data-testid="z-dialog-panel"]') as HTMLElement;
+    const handle = host.querySelector('[data-testid="z-dialog-handle"]') as HTMLElement;
+
+    expect(overlay.className).toContain('items-end');
+    expect(overlay.className).toContain('p-0');
+    expect(overlay.className).toContain('sm:items-center');
+    expect(overlay.className).toContain('sm:p-4');
+
+    expect(panel.className).toContain('rounded-t-2xl');
+    expect(panel.className).toContain('sm:rounded-2xl');
+    expect(panel.className).toContain('max-h-[90dvh]');
+    expect(panel.className).toContain('sm:max-h-[92dvh]');
+
+    expect(handle).toBeTruthy();
+    expect(handle.className).toContain('sm:hidden');
+  });
+
+  it('should apply 2-column side-by-side mobile footer rules and close on backdrop click', () => {
+    const fixture = TestBed.createComponent(ZDialogComponent);
+    fixture.componentRef.setInput('header', 'Editar Lançamento');
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const footer = host.querySelector('[data-testid="z-dialog-footer"]') as HTMLElement;
+    expect(footer).toBeTruthy();
+    expect(footer.className).toContain('max-sm:[&>div]:grid');
+    expect(footer.className).toContain('max-sm:[&>div]:grid-cols-2');
+    expect(footer.className).toContain('max-sm:[&_z-button>button]:w-full');
+
+    const backdrop = host.querySelector('[data-testid="z-dialog-backdrop"]') as HTMLElement;
+    backdrop.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.visible()).toBe(false);
+  });
 });

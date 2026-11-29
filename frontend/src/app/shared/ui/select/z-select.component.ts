@@ -288,10 +288,6 @@ export class ZSelectComponent implements ControlValueAccessor, OnDestroy {
     effect(() => {
       if (!this.open()) return;
       this.filteredOptions();
-      const searchEl = this.searchInput()?.nativeElement;
-      if (this.searchable() && searchEl && document.activeElement !== searchEl) {
-        searchEl.focus();
-      }
       if (this.panelRef()) {
         this.updatePanelPosition();
       }

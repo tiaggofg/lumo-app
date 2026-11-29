@@ -3,6 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LumoLogoComponent } from '../../shared/ui';
 import { AuthProviders } from '../../core/auth/auth.models';
 import { AuthService, sanitizeReturnUrl } from '../../core/auth/auth.service';
+import { AppFooterComponent } from '../../core/layout/app-footer.component';
+import { ThemeSelectorComponent } from '../../core/layout/theme-selector.component';
 import { ThemeService } from '../../core/services/theme.service';
 
 const LOGIN_ERROR_MESSAGES: Record<string, string> = {
@@ -17,10 +19,10 @@ const LOGIN_ERROR_MESSAGES: Record<string, string> = {
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [LumoLogoComponent],
+  imports: [LumoLogoComponent, ThemeSelectorComponent, AppFooterComponent],
   template: `
     <div
-      class="min-h-dvh w-full flex flex-col items-center justify-center p-5 sm:p-8 bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 relative overflow-hidden"
+      class="min-h-dvh w-full flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 relative overflow-hidden"
     >
       <!-- Ambient Glow -->
       <div
@@ -28,27 +30,20 @@ const LOGIN_ERROR_MESSAGES: Record<string, string> = {
         aria-hidden="true"
       ></div>
 
-      <!-- Theme Toggle -->
-      <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-10">
-        <button
-          type="button"
-          data-testid="theme-toggle-login"
-          (click)="themeService.toggle()"
-          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-colors cursor-pointer"
-          [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
-        >
-          <i
-            [class]="themeService.isDark() ? 'pi pi-sun text-amber-500' : 'pi pi-moon text-indigo-600'"
-            aria-hidden="true"
-          ></i>
-          <span class="hidden sm:inline">{{ themeService.isDark() ? 'Modo Claro' : 'Modo Escuro' }}</span>
-        </button>
+      <!-- Theme Selector -->
+      <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
+        <app-theme-selector
+          buttonTestId="theme-toggle-login"
+          tone="adaptive"
+          position="below-right"
+        />
       </div>
 
-      <!-- Login Card -->
-      <div
-        class="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-900/5 dark:shadow-black/30 p-7 sm:p-9 space-y-6"
-      >
+      <!-- Centered Login Card -->
+      <div class="flex-1 w-full flex items-center justify-center p-5 sm:p-8">
+        <div
+          class="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-900/5 dark:shadow-black/30 p-7 sm:p-9 space-y-6"
+        >
         <div class="flex flex-col items-center text-center space-y-3">
           <app-lumo-logo
             variant="full"
@@ -124,7 +119,10 @@ const LOGIN_ERROR_MESSAGES: Record<string, string> = {
             </button>
           }
         </div>
+        </div>
       </div>
+
+      <app-footer class="relative z-10" />
     </div>
   `,
 })

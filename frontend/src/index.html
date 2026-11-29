@@ -6,6 +6,18 @@
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4F46E5" />
+  <script>
+    try {
+      var lumoTheme = localStorage.getItem('lumo-theme');
+      var lumoPrefersDark =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var lumoIsDark = lumoTheme === 'dark' || (lumoTheme !== 'light' && lumoPrefersDark);
+      document.documentElement.classList.toggle('dark', lumoIsDark);
+    } catch {
+      // Ignore storage/matchMedia errors before bootstrap
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />

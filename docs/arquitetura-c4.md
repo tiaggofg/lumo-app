@@ -42,12 +42,13 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Shell["AppShellComponent (h-dvh Sticky Dark Sidebar + Collapsible w-20 Rail + Compact Footer + UserProfilePopoverComponent + <app-lumo-logo>)"] --> Dash["/dashboard — DashboardPageComponent (KPIs + Seletor de Mês com busca + 4 <z-chart-container> shadcn Charts)"]
+  Shell["AppShellComponent (h-dvh Sticky Dark Sidebar + Collapsible w-20 Rail + UserProfilePopoverComponent + ThemeSelectorComponent + AppFooterComponent + <app-lumo-logo>)"] --> Dash["/dashboard — DashboardPageComponent (KPIs Previsto/Recebido/Pago + Controles Mobile Lado a Lado + 4 <z-chart-container> shadcn Charts)"]
   Shell --> Budgets["/budgets — BudgetListPageComponent"]
-  Shell --> Detail["/budgets/:id — BudgetDetailPageComponent (3 KPIs alinhados na base + Filtros com busca + Tabela com [zTooltip] Status 1-clique)"]
+  Shell --> Detail["/budgets/:id — BudgetDetailPageComponent (Botão Voltar Responsivo + 3 KPIs com Tooltip Previsto + Filtros 2 Colunas Mobile + Tabela Status 1-clique)"]
   Shell --> Rec["/recurrences — RecurrencesPageComponent (Cards em 3 zonas + Ações compactas com [zTooltip])"]
   Shell --> Cat["/catalog — CatalogPageComponent"]
-  Shell --> ZUI["shared/ui/ — ZardUI Primitives (z-button, z-dialog, z-confirm-dialog, z-toast-viewport, z-select viewport-fixed/searchable, z-input-number) + Scrollbars finas globais"]
+  Shell --> ZUI["shared/ui/ — ZardUI Primitives (z-button, z-dialog/z-confirm-dialog bottom-sheet mobile, z-toast-viewport, z-select viewport-fixed sem auto-foco, zTooltip touch+clamping, z-input-number)"]
+  Shell --> Theme["ThemeService (system | light | dark + matchMedia + localStorage + cross-tab sync)"]
   Dash --> Store["BudgetsStoreService (Signals)"]
   Budgets --> Store
   Detail --> Store

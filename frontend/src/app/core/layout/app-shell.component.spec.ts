@@ -133,7 +133,13 @@ describe('AppShellComponent', () => {
     expect(avatarBtn?.getAttribute('data-tooltip')).toBe('Desenvolvedor Lumo');
 
     const themeBtn = asideEl.querySelector('[data-testid="theme-toggle-desktop"]');
-    expect(themeBtn?.getAttribute('data-tooltip')).toBe('Modo Escuro');
+    expect(themeBtn?.getAttribute('data-tooltip')).toBe('Tema');
+
+    // Expand toggle stays in the top sidebar header (not in the bottom footer)
+    const sidebarHeader = asideEl.querySelector('[data-testid="sidebar-header-desktop"]');
+    const sidebarFooter = asideEl.querySelector('[data-testid="sidebar-footer-desktop"]');
+    expect(sidebarHeader?.querySelector('[data-testid="sidebar-collapse-toggle"]')).toBeTruthy();
+    expect(sidebarFooter?.querySelector('[data-testid="sidebar-collapse-toggle"]')).toBeNull();
 
     const secondFixture = TestBed.createComponent(AppShellComponent);
     secondFixture.detectChanges();
@@ -181,7 +187,7 @@ describe('AppShellComponent', () => {
     expect(fixture.componentInstance.profileMenuOpen()).toBeNull();
   });
 
-  it('should toggle dark mode from desktop and mobile drawer footer', () => {
+  it('should switch theme via popover from desktop and mobile drawer footer', () => {
     const fixture = TestBed.createComponent(AppShellComponent);
     fixture.componentInstance.mobileMenuOpen.set(true);
     fixture.detectChanges();
@@ -189,26 +195,39 @@ describe('AppShellComponent', () => {
     const desktopThemeBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       '[data-testid="theme-toggle-desktop"]'
     );
-    expect(desktopThemeBtn.getAttribute('aria-label')).toBe('Ativar modo escuro');
-    expect(desktopThemeBtn.querySelector('.pi-moon')).toBeTruthy();
+    expect(desktopThemeBtn.getAttribute('aria-haspopup')).toBe('menu');
+    expect(desktopThemeBtn.querySelector('.pi-desktop')).toBeTruthy();
 
     desktopThemeBtn.click();
     fixture.detectChanges();
 
+    const darkOption: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="theme-option-dark"]'
+    );
+    expect(darkOption).toBeTruthy();
+    darkOption.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.themeService.preference()).toBe('dark');
     expect(fixture.componentInstance.themeService.isDark()).toBe(true);
-    expect(desktopThemeBtn.getAttribute('aria-label')).toBe('Ativar modo claro');
-    expect(desktopThemeBtn.querySelector('.pi-sun')).toBeTruthy();
+    expect(desktopThemeBtn.querySelector('.pi-moon')).toBeTruthy();
 
     const mobileThemeBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       '[data-testid="theme-toggle-mobile"]'
     );
-    expect(mobileThemeBtn.getAttribute('aria-label')).toBe('Ativar modo claro');
     mobileThemeBtn.click();
     fixture.detectChanges();
 
+    const lightOption: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="theme-option-light"]'
+    );
+    expect(lightOption).toBeTruthy();
+    lightOption.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.themeService.preference()).toBe('light');
     expect(fixture.componentInstance.themeService.isDark()).toBe(false);
-    expect(mobileThemeBtn.getAttribute('aria-label')).toBe('Ativar modo escuro');
-    expect(mobileThemeBtn.querySelector('.pi-moon')).toBeTruthy();
+    expect(mobileThemeBtn.querySelector('.pi-sun')).toBeTruthy();
   });
 
   it('should set aria-expanded and render popover above main content', () => {
@@ -334,8 +353,38 @@ describe('AppShellComponent', () => {
     expect(fixture.componentInstance.mobileMenuOpen()).toBe(false);
   });
 
-  it('should keep profile popover readable when theme changes while open', () => {
+  it('should close profile popover when theme popover opens and vice-versa so they never overlap', () => {
     const fixture = TestBed.createComponent(AppShellComponent);
+    fixture.detectChanges();
+
+    const avatarBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="user-profile-desktop"]'
+    );
+    const themeBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="theme-toggle-desktop"]'
+    );
+
+    // Open profile popover first
+    avatarBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="user-profile-popover"]')).toBeTruthy();
+
+    // Opening theme popover closes profile popover
+    themeBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="theme-selector-menu"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="user-profile-popover"]')).toBeNull();
+
+    // Opening profile popover closes theme popover
+    avatarBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="user-profile-popover"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="theme-selector-menu"]')).toBeNull();
+  });
+
+  it('should keep profile popover readable in dark mode', () => {
+    const fixture = TestBed.createComponent(AppShellComponent);
+    fixture.componentInstance.themeService.setPreference('dark');
     fixture.detectChanges();
 
     const avatarBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
@@ -344,15 +393,7 @@ describe('AppShellComponent', () => {
     avatarBtn.click();
     fixture.detectChanges();
 
-    const themeBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '[data-testid="theme-toggle-desktop"]'
-    );
-    themeBtn.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.themeService.isDark()).toBe(true);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-
     const popover: HTMLElement | null = fixture.nativeElement.querySelector(
       '[data-testid="user-profile-popover"]'
     );
@@ -361,6 +402,33 @@ describe('AppShellComponent', () => {
     expect(popover?.className).toContain('dark:bg-slate-950');
     expect(popover?.className).toContain('text-slate-900');
     expect(popover?.className).toContain('dark:text-slate-100');
+  });
+
+  it('should render product footer anchored at the bottom of the main content column', () => {
+    const fixture = TestBed.createComponent(AppShellComponent);
+    fixture.detectChanges();
+
+    const footer: HTMLElement | null = fixture.nativeElement.querySelector(
+      '[data-testid="app-footer"]'
+    );
+    expect(footer).toBeTruthy();
+    expect(footer?.textContent?.trim()).toBe('© 2026 Lumo · Made by Tiago Godoy');
+  });
+
+  it('should close theme popover when toggling sidebar collapse', () => {
+    const fixture = TestBed.createComponent(AppShellComponent);
+    fixture.detectChanges();
+
+    const themeBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="theme-toggle-desktop"]'
+    );
+    themeBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="theme-selector-menu"]')).toBeTruthy();
+
+    fixture.componentInstance.toggleSidebar();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="theme-selector-menu"]')).toBeNull();
   });
 
   it('should fall back gracefully when localStorage throws an error', () => {
