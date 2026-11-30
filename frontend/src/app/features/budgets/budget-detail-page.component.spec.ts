@@ -292,7 +292,7 @@ describe('BudgetDetailPageComponent', () => {
     expect(hostEl.querySelector('[data-testid="z-select-search"]')).toBeTruthy();
   });
 
-  it('should position back button on the right on mobile and left on desktop', () => {
+  it('should place back button inside budget-header-actions immediately after new-transaction-btn and outside budget-title-row', () => {
     vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
     vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
     fixture.detectChanges();
@@ -300,19 +300,28 @@ describe('BudgetDetailPageComponent', () => {
     const titleRow = fixture.nativeElement.querySelector(
       '[data-testid="budget-title-row"]'
     ) as HTMLElement;
-    const backBtn = fixture.nativeElement.querySelector(
+    const actions = fixture.nativeElement.querySelector(
+      '[data-testid="budget-header-actions"]'
+    ) as HTMLElement;
+    const newBtn = actions.querySelector(
+      '[data-testid="new-transaction-btn"]'
+    ) as HTMLElement;
+    const backBtn = actions.querySelector(
       '[data-testid="budget-back-btn"]'
     ) as HTMLElement;
 
     expect(titleRow).toBeTruthy();
+    expect(titleRow.querySelector('[data-testid="budget-back-btn"]')).toBeNull();
+    expect(actions).toBeTruthy();
+    expect(newBtn).toBeTruthy();
     expect(backBtn).toBeTruthy();
-    expect(titleRow.className).toContain('flex-row-reverse');
-    expect(titleRow.className).toContain('justify-between');
-    expect(titleRow.className).toContain('sm:flex-row');
-    expect(titleRow.className).toContain('sm:justify-start');
+    expect(newBtn.nextElementSibling).toBe(backBtn);
+    expect(backBtn.getAttribute('aria-label')).toBe('Voltar para orçamentos');
+    expect(backBtn.textContent).toContain('Voltar');
+    expect(backBtn.querySelector('span.hidden.sm\\:inline')?.textContent?.trim()).toBe('Voltar');
   });
 
-  it('should render side-by-side mobile header actions with concise labels', () => {
+  it('should render single-row responsive header actions with concise labels and back button', () => {
     vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
     vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
     store.currentDetail.set({
@@ -343,13 +352,17 @@ describe('BudgetDetailPageComponent', () => {
     const newBtn = fixture.nativeElement.querySelector(
       '[data-testid="new-transaction-btn"]'
     ) as HTMLElement;
+    const backBtn = fixture.nativeElement.querySelector(
+      '[data-testid="budget-back-btn"]'
+    ) as HTMLElement;
 
-    expect(actions.className).toContain('grid-cols-2');
-    expect(actions.className).toContain('sm:flex');
+    expect(actions.className).toContain('flex');
+    expect(actions.className).toContain('items-center');
     expect(chartsBtn.textContent).toContain('Gráficos');
     expect(chartsBtn.textContent).toContain('Ver Gráficos no Dashboard');
     expect(newBtn.textContent).toContain('Novo');
     expect(newBtn.textContent).toContain('Novo Lançamento');
+    expect(backBtn).toBeTruthy();
   });
 
   it('should arrange filters in a compact 2-column mobile grid with full-width search', () => {
@@ -365,7 +378,7 @@ describe('BudgetDetailPageComponent', () => {
     ) as HTMLElement;
 
     expect(filtersGrid.className).toContain('grid-cols-2');
-    expect(filtersGrid.className).toContain('lg:grid-cols-5');
+    expect(filtersGrid.className).toContain('lg:grid-cols-6');
     expect(searchInput.className).toContain('col-span-2');
     expect(searchInput.className).toContain('lg:col-span-1');
   });
@@ -406,5 +419,80 @@ describe('BudgetDetailPageComponent', () => {
     expect(incomeInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
     expect(expenseInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
     expect(balanceInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+  });
+
+  it('should filter category options by active tab, clear incompatible categoryId/originId, and show Origem column/filter only for ALL and INCOME', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+    const updateFiltersSpy = vi.spyOn(store, 'updateFilters').mockResolvedValue();
+
+    catalogStore.categories.set([
+      { id: 'c-exp', name: 'Moradia', type: 'EXPENSE', color: '#4F46E5', icon: null, active: true, createdAt: '', updatedAt: '' },
+      { id: 'c-inc', name: 'Reembolso / Rateio', type: 'INCOME', color: '#0EA5E9', icon: null, active: true, createdAt: '', updatedAt: '' },
+    ]);
+
+    fixture.detectChanges();
+
+    // ALL tab: Origem filter visible
+    store.filters.set({ type: null, status: null, categoryId: null, beneficiaryId: null, originId: 'b-hellen', search: '' });
+    fixture.detectChanges();
+    expect(component.filteredCategoryOptions().map((c) => c.id)).toEqual(['c-exp', 'c-inc']);
+    expect(component.showOriginColumn()).toBe(true);
+    expect(fixture.nativeElement.querySelector('[data-testid="filter-origin"]')).toBeTruthy();
+
+    // Switch to EXPENSE tab -> clears originId
+    component.setTypeTab('EXPENSE');
+    expect(updateFiltersSpy).toHaveBeenCalledWith('b1', { type: 'EXPENSE', originId: null });
+
+    store.filters.set({ type: 'EXPENSE', status: null, categoryId: 'c-exp', beneficiaryId: null, originId: null, search: '' });
+    fixture.detectChanges();
+    expect(component.filteredCategoryOptions().map((c) => c.id)).toEqual(['c-exp']);
+    expect(component.showOriginColumn()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-testid="filter-origin"]')).toBeNull();
+
+    // Switch to INCOME tab -> clears incompatible expense categoryId
+    component.setTypeTab('INCOME');
+    expect(updateFiltersSpy).toHaveBeenCalledWith('b1', { type: 'INCOME', categoryId: null });
+
+    store.filters.set({ type: 'INCOME', status: null, categoryId: null, beneficiaryId: null, originId: null, search: '' });
+    fixture.detectChanges();
+    expect(component.filteredCategoryOptions().map((c) => c.id)).toEqual(['c-inc']);
+    expect(component.showOriginColumn()).toBe(true);
+  });
+
+  it('should render separated Categoria, Beneficiário and Origem columns in desktop table and labeled chips in mobile cards', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+
+    const incomeTxn: Transaction = {
+      ...sampleTxn,
+      id: 't-inc-origin',
+      type: 'INCOME',
+      description: 'Rateio Netflix',
+      amount: 27.95,
+      status: 'PENDING',
+      categoryName: 'Reembolso / Rateio',
+      beneficiaryId: 'b-tiago',
+      beneficiaryName: 'Tiago',
+      originId: 'b-hellen',
+      originName: 'Hellen',
+    };
+
+    store.transactions.set([sampleTxn, incomeTxn]);
+    fixture.detectChanges();
+
+    const table = fixture.nativeElement.querySelector('[data-testid="transactions-table"]') as HTMLElement;
+    const mobileCards = fixture.nativeElement.querySelector('[data-testid="transactions-mobile-cards"]') as HTMLElement;
+
+    expect(table.querySelector('[data-testid="category-column-header"]')?.textContent?.trim()).toBe('Categoria');
+    expect(table.querySelector('[data-testid="beneficiary-column-header"]')?.textContent?.trim()).toBe('Beneficiário');
+    expect(table.querySelector('[data-testid="origin-column-header"]')?.textContent?.trim()).toBe('Origem');
+
+    const incomeRow = table.querySelector('[data-testid="txn-row-Rateio Netflix"]') as HTMLElement;
+    expect(incomeRow.querySelector('[data-testid="txn-beneficiary-cell"]')?.textContent?.trim()).toBe('Tiago');
+    expect(incomeRow.querySelector('[data-testid="txn-origin-cell"]')?.textContent?.trim()).toBe('Hellen');
+
+    expect(mobileCards.textContent).toContain('Beneficiário: Tiago');
+    expect(mobileCards.textContent).toContain('Origem: Hellen');
   });
 });

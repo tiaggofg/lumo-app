@@ -47,8 +47,8 @@
 ### Transações
 | Método | Endpoint | Descrição |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/budgets/{budgetId}/transactions` | Lista filtrada (`?type=&status=&categoryId=&beneficiaryId=&search=`) |
-| `POST` | `/api/v1/budgets/{budgetId}/transactions` | Cria lançamento manual (`201`, `400`, `404`, `422`) |
+| `GET` | `/api/v1/budgets/{budgetId}/transactions` | Lista filtrada (`?type=&status=&categoryId=&beneficiaryId=&originId=&search=`) |
+| `POST` | `/api/v1/budgets/{budgetId}/transactions` | Cria lançamento manual (`originId` opcional para `INCOME`; `201`, `400`, `404`, `422`) |
 | `PUT` | `/api/v1/transactions/{id}` | Atualiza lançamento (`monthlyBudgetId` imutável) |
 | `PATCH` | `/api/v1/transactions/{id}/status` | Altera status (`SETTLED` preenche `paymentDate`; reversão limpa) |
 | `PATCH` | `/api/v1/transactions/{id}/confirm-estimate` | Confirma valor de item `ESTIMATED` e opcionalmente atualiza recorrência |

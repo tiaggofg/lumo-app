@@ -58,7 +58,8 @@ public class TransactionResource {
             LocalDate paymentDate,
             String notes,
             UUID categoryId,
-            UUID beneficiaryId
+            UUID beneficiaryId,
+            UUID originId
     ) {
     }
 
@@ -94,7 +95,8 @@ public class TransactionResource {
                         request.paymentDate(),
                         request.notes(),
                         request.categoryId(),
-                        request.beneficiaryId()
+                        request.beneficiaryId(),
+                        request.originId()
                 )
         );
     }

@@ -44,7 +44,8 @@ public class ListRecurringTransactionsUseCase {
                 .map(rule -> RecurringTransactionOutput.from(
                         rule,
                         rule.getCategoryId() != null ? categories.get(rule.getCategoryId()) : null,
-                        rule.getBeneficiaryId() != null ? beneficiaries.get(rule.getBeneficiaryId()) : null
+                        rule.getBeneficiaryId() != null ? beneficiaries.get(rule.getBeneficiaryId()) : null,
+                        rule.getOriginId() != null ? beneficiaries.get(rule.getOriginId()) : null
                 ))
                 .toList();
     }

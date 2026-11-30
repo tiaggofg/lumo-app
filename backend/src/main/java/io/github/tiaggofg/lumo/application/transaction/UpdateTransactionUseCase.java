@@ -47,7 +47,8 @@ public class UpdateTransactionUseCase {
             LocalDate paymentDate,
             String notes,
             UUID categoryId,
-            UUID beneficiaryId
+            UUID beneficiaryId,
+            UUID originId
     ) {
     }
 
@@ -58,6 +59,7 @@ public class UpdateTransactionUseCase {
         transaction.ensureBelongsToBudget(input.monthlyBudgetId());
         catalogValidator.validateCategory(input.categoryId(), input.type(), transaction.getCategoryId());
         catalogValidator.validateBeneficiary(input.beneficiaryId(), transaction.getBeneficiaryId());
+        catalogValidator.validateOrigin(input.originId(), input.type(), transaction.getOriginId());
 
         transaction.updateDetails(
                 input.type(),
@@ -69,6 +71,7 @@ public class UpdateTransactionUseCase {
                 input.notes(),
                 input.categoryId(),
                 input.beneficiaryId(),
+                input.originId(),
                 LocalDate.now(clock),
                 clock.instant()
         );

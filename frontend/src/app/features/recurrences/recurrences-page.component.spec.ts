@@ -315,4 +315,53 @@ describe('RecurrencesPageComponent', () => {
     fixture.detectChanges();
     expect(host.querySelector('[data-testid="z-select-search"]')).toBeTruthy();
   });
+
+  it('should reactively switch categories, show dedicated Origem field for INCOME, and use z-month-picker without native month inputs', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadRecurrences').mockResolvedValue();
+
+    catalogStore.categories.set([
+      { id: 'c-exp', name: 'Moradia', type: 'EXPENSE', color: '#4F46E5', icon: null, active: true, createdAt: '', updatedAt: '' },
+      { id: 'c-inc', name: 'Reembolso / Rateio', type: 'INCOME', color: '#0EA5E9', icon: 'pi pi-users', active: true, createdAt: '', updatedAt: '' },
+    ]);
+
+    component.openFormDialog();
+    component.form.recurrenceType = 'FIXED_TERM';
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // Zero native month inputs, both start and end use z-month-picker
+    expect(host.querySelector('input[type="month"]')).toBeNull();
+    expect(host.querySelector('z-month-picker[data-testid="rec-start-month-picker"]')).toBeTruthy();
+    expect(host.querySelector('z-month-picker[data-testid="rec-end-month-picker"]')).toBeTruthy();
+
+    // Initial EXPENSE state: Beneficiary visible, Origem hidden
+    expect(component.availableCategories().map((c) => c.id)).toEqual(['c-exp']);
+    expect(host.querySelector('[data-testid="rec-beneficiary-label"]')?.textContent?.trim()).toBe('Beneficiário');
+    expect(host.querySelector('[data-testid="rec-origin-field"]')).toBeNull();
+
+    // Switch to INCOME: both Beneficiário ("Quem recebe?") and Origem visible
+    component.form.categoryId = 'c-exp';
+    component.onTypeChange('INCOME');
+    fixture.detectChanges();
+
+    expect(component.form.categoryId).toBeNull();
+    expect(component.availableCategories().map((c) => c.id)).toEqual(['c-inc']);
+    expect(host.querySelector('[data-testid="rec-beneficiary-label"]')?.textContent?.trim()).toBe('Beneficiário');
+    expect(component.beneficiaryPlaceholder()).toBe('Quem recebe?');
+    expect(host.querySelector('[data-testid="rec-origin-field"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="rec-origin-label"]')?.textContent?.trim()).toBe('Origem');
+
+    // Switch back to EXPENSE -> clears originId and hides Origem
+    component.form.categoryId = 'c-inc';
+    component.form.originId = 'b1';
+    component.onTypeChange('EXPENSE');
+    fixture.detectChanges();
+
+    expect(component.form.categoryId).toBeNull();
+    expect(component.form.originId).toBeNull();
+    expect(component.availableCategories().map((c) => c.id)).toEqual(['c-exp']);
+    expect(host.querySelector('[data-testid="rec-origin-field"]')).toBeNull();
+  });
 });

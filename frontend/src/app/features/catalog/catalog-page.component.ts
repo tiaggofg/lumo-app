@@ -26,8 +26,8 @@ import { CatalogStoreService } from './catalog-store.service';
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Cadastros</h1>
-          <p class="text-[15px] text-slate-500 dark:text-slate-400 mt-1">
-            Gerencie categorias de receitas e despesas e beneficiários da família.
+          <p class="text-[15px] text-slate-500 dark:text-slate-400 mt-1" data-testid="catalog-subtitle">
+            Gerencie categorias de receitas e despesas e o catálogo unificado de beneficiários e origens de receitas.
           </p>
         </div>
 
@@ -76,7 +76,7 @@ import { CatalogStoreService } from './catalog-store.service';
           "
           class="px-4 py-3 text-[15px] transition-colors cursor-pointer"
         >
-          Beneficiários ({{ store.beneficiaries().length }})
+          Beneficiários e Origens ({{ store.beneficiaries().length }})
         </button>
       </div>
 

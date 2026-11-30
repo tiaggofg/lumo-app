@@ -87,4 +87,33 @@ class CatalogReferenceValidatorTest {
         assertThatCode(() -> validator.validateBeneficiary(ben.getId(), ben.getId()))
                 .doesNotThrowAnyException();
     }
+
+    @Test
+    void shouldValidateOriginOnlyForIncomeAndRejectMissingOrInactiveUnlessUnchanged() {
+        UUID missingId = UUID.randomUUID();
+        when(beneficiaryRepository.findById(missingId)).thenReturn(Optional.empty());
+
+        // Null or EXPENSE is always allowed (domain normalizes EXPENSE originId to null)
+        assertThatCode(() -> validator.validateOrigin(null, TransactionType.INCOME, null)).doesNotThrowAnyException();
+        assertThatCode(() -> validator.validateOrigin(missingId, TransactionType.EXPENSE, null)).doesNotThrowAnyException();
+
+        // Missing origin on INCOME throws 404
+        assertThatThrownBy(() -> validator.validateOrigin(missingId, TransactionType.INCOME, null))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        // Active origin on INCOME passes
+        Beneficiary activeOrigin = Beneficiary.create("Hellen", NOW);
+        when(beneficiaryRepository.findById(activeOrigin.getId())).thenReturn(Optional.of(activeOrigin));
+        assertThatCode(() -> validator.validateOrigin(activeOrigin.getId(), TransactionType.INCOME, null))
+                .doesNotThrowAnyException();
+
+        // Inactive origin on INCOME fails unless unchanged
+        Beneficiary inactiveOrigin = Beneficiary.create("Antiga Origem", NOW);
+        inactiveOrigin.deactivate(NOW);
+        when(beneficiaryRepository.findById(inactiveOrigin.getId())).thenReturn(Optional.of(inactiveOrigin));
+        assertThatThrownBy(() -> validator.validateOrigin(inactiveOrigin.getId(), TransactionType.INCOME, null))
+                .isInstanceOf(BusinessRuleViolationException.class);
+        assertThatCode(() -> validator.validateOrigin(inactiveOrigin.getId(), TransactionType.INCOME, inactiveOrigin.getId()))
+                .doesNotThrowAnyException();
+    }
 }

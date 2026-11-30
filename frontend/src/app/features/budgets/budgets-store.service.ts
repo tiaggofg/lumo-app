@@ -17,6 +17,7 @@ export interface TransactionFilters {
   status: TransactionStatus | null;
   categoryId: string | null;
   beneficiaryId: string | null;
+  originId?: string | null;
   search: string;
 }
 
@@ -25,6 +26,7 @@ const DEFAULT_FILTERS: TransactionFilters = {
   status: null,
   categoryId: null,
   beneficiaryId: null,
+  originId: null,
   search: '',
 };
 
@@ -151,6 +153,7 @@ export class BudgetsStoreService {
     if (filters.status) params = params.set('status', filters.status);
     if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
     if (filters.beneficiaryId) params = params.set('beneficiaryId', filters.beneficiaryId);
+    if (filters.originId) params = params.set('originId', filters.originId);
     if (filters.search.trim()) params = params.set('search', filters.search.trim());
 
     return firstValueFrom(

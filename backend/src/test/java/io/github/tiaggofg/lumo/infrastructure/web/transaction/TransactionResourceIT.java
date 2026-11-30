@@ -229,4 +229,67 @@ class TransactionResourceIT {
                 .put("/api/v1/transactions/" + txnId)
                 .then().statusCode(400).contentType("application/problem+json");
     }
+
+    @Test
+    void shouldPersistAndFilterIncomeOriginAndPreventDeletingReferencedOrigin() {
+        String budgetId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"competenceMonth": "2026-12"}
+                        """)
+                .post("/api/v1/budgets")
+                .then().statusCode(201).extract().path("id");
+
+        String tiagoId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"name": "Tiago IT"}
+                        """)
+                .post("/api/v1/beneficiaries")
+                .then().statusCode(201).extract().path("id");
+
+        String hellenId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"name": "Hellen IT"}
+                        """)
+                .post("/api/v1/beneficiaries")
+                .then().statusCode(201).extract().path("id");
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {
+                          "type": "INCOME",
+                          "description": "Rateio Netflix",
+                          "amount": 27.95,
+                          "status": "PENDING",
+                          "categoryId": "%s",
+                          "beneficiaryId": "%s",
+                          "originId": "%s"
+                        }
+                        """.formatted(CAT_SALARIO, tiagoId, hellenId))
+                .post("/api/v1/budgets/" + budgetId + "/transactions")
+                .then()
+                .statusCode(201)
+                .body("beneficiaryName", equalTo("Tiago IT"))
+                .body("originId", equalTo(hellenId))
+                .body("originName", equalTo("Hellen IT"));
+
+        given()
+                .queryParam("originId", hellenId)
+                .get("/api/v1/budgets/" + budgetId + "/transactions")
+                .then()
+                .statusCode(200)
+                .body("size()", equalTo(1))
+                .body("[0].description", equalTo("Rateio Netflix"))
+                .body("[0].originName", equalTo("Hellen IT"));
+
+        // Deleting Hellen while referenced as origin_id -> 409 Conflict
+        given()
+                .delete("/api/v1/beneficiaries/" + hellenId)
+                .then()
+                .statusCode(409)
+                .contentType("application/problem+json");
+    }
 }

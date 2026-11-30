@@ -64,6 +64,9 @@ public class RecurringTransactionJpaEntity {
     @Column(name = "beneficiary_id")
     private UUID beneficiaryId;
 
+    @Column(name = "origin_id")
+    private UUID originId;
+
     @Column(name = "notes", length = 500)
     private String notes;
 
@@ -97,6 +100,7 @@ public class RecurringTransactionJpaEntity {
         entity.dueDay = rule.getDueDay();
         entity.categoryId = rule.getCategoryId();
         entity.beneficiaryId = rule.getBeneficiaryId();
+        entity.originId = rule.getOriginId();
         entity.notes = rule.getNotes();
         entity.active = rule.isActive();
         entity.hasGeneratedTransactions = rule.hasGeneratedTransactions();
@@ -120,6 +124,7 @@ public class RecurringTransactionJpaEntity {
                 dueDay,
                 categoryId,
                 beneficiaryId,
+                originId,
                 notes,
                 active,
                 hasGeneratedTransactions,

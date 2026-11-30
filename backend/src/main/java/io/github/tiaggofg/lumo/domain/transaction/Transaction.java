@@ -28,6 +28,7 @@ public final class Transaction implements AggregateRoot<UUID> {
     private String notes;
     private UUID categoryId;
     private UUID beneficiaryId;
+    private UUID originId;
     private final UUID sourceRecurringTransactionId;
     private final Installment installment;
     private final Instant createdAt;
@@ -45,6 +46,7 @@ public final class Transaction implements AggregateRoot<UUID> {
             String notes,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             UUID sourceRecurringTransactionId,
             Installment installment,
             Instant createdAt,
@@ -64,6 +66,7 @@ public final class Transaction implements AggregateRoot<UUID> {
         this.notes = validateNotes(notes);
         this.categoryId = categoryId;
         this.beneficiaryId = beneficiaryId;
+        this.originId = resolveOriginId(this.type, originId);
         this.sourceRecurringTransactionId = sourceRecurringTransactionId;
         this.installment = installment;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
@@ -84,6 +87,27 @@ public final class Transaction implements AggregateRoot<UUID> {
             LocalDate today,
             Instant now
     ) {
+        return createManual(
+                monthlyBudgetId, type, description, amount, status, dueDate, paymentDate,
+                notes, categoryId, beneficiaryId, null, today, now
+        );
+    }
+
+    public static Transaction createManual(
+            UUID monthlyBudgetId,
+            TransactionType type,
+            String description,
+            Money amount,
+            TransactionStatus status,
+            LocalDate dueDate,
+            LocalDate paymentDate,
+            String notes,
+            UUID categoryId,
+            UUID beneficiaryId,
+            UUID originId,
+            LocalDate today,
+            Instant now
+    ) {
         TransactionStatus validStatus = validateStatus(status);
         LocalDate resolvedPaymentDate = resolvePaymentDate(validStatus, paymentDate, today);
         Instant timestamp = Objects.requireNonNull(now, NOW_REQUIRED);
@@ -99,6 +123,7 @@ public final class Transaction implements AggregateRoot<UUID> {
                 notes,
                 categoryId,
                 beneficiaryId,
+                originId,
                 null,
                 null,
                 timestamp,
@@ -116,6 +141,27 @@ public final class Transaction implements AggregateRoot<UUID> {
             String notes,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID sourceRecurringTransactionId,
+            Installment installment,
+            Instant now
+    ) {
+        return createMaterialized(
+                monthlyBudgetId, type, description, amount, status, dueDate, notes,
+                categoryId, beneficiaryId, null, sourceRecurringTransactionId, installment, now
+        );
+    }
+
+    public static Transaction createMaterialized(
+            UUID monthlyBudgetId,
+            TransactionType type,
+            String description,
+            Money amount,
+            TransactionStatus status,
+            LocalDate dueDate,
+            String notes,
+            UUID categoryId,
+            UUID beneficiaryId,
+            UUID originId,
             UUID sourceRecurringTransactionId,
             Installment installment,
             Instant now
@@ -139,6 +185,7 @@ public final class Transaction implements AggregateRoot<UUID> {
                 notes,
                 categoryId,
                 beneficiaryId,
+                originId,
                 sourceRecurringTransactionId,
                 installment,
                 timestamp,
@@ -163,6 +210,31 @@ public final class Transaction implements AggregateRoot<UUID> {
             Instant createdAt,
             Instant updatedAt
     ) {
+        return reconstitute(
+                id, monthlyBudgetId, type, description, amount, status, dueDate, paymentDate,
+                notes, categoryId, beneficiaryId, null, sourceRecurringTransactionId, installment,
+                createdAt, updatedAt
+        );
+    }
+
+    public static Transaction reconstitute(
+            UUID id,
+            UUID monthlyBudgetId,
+            TransactionType type,
+            String description,
+            Money amount,
+            TransactionStatus status,
+            LocalDate dueDate,
+            LocalDate paymentDate,
+            String notes,
+            UUID categoryId,
+            UUID beneficiaryId,
+            UUID originId,
+            UUID sourceRecurringTransactionId,
+            Installment installment,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
         return new Transaction(
                 id,
                 monthlyBudgetId,
@@ -175,6 +247,7 @@ public final class Transaction implements AggregateRoot<UUID> {
                 notes,
                 categoryId,
                 beneficiaryId,
+                originId,
                 sourceRecurringTransactionId,
                 installment,
                 createdAt,
@@ -195,6 +268,26 @@ public final class Transaction implements AggregateRoot<UUID> {
             LocalDate today,
             Instant now
     ) {
+        updateDetails(
+                type, description, amount, status, dueDate, paymentDate,
+                notes, categoryId, beneficiaryId, null, today, now
+        );
+    }
+
+    public void updateDetails(
+            TransactionType type,
+            String description,
+            Money amount,
+            TransactionStatus status,
+            LocalDate dueDate,
+            LocalDate paymentDate,
+            String notes,
+            UUID categoryId,
+            UUID beneficiaryId,
+            UUID originId,
+            LocalDate today,
+            Instant now
+    ) {
         this.type = validateType(type);
         this.description = validateDescription(description);
         this.amount = validateAmount(amount);
@@ -204,6 +297,7 @@ public final class Transaction implements AggregateRoot<UUID> {
         this.notes = validateNotes(notes);
         this.categoryId = categoryId;
         this.beneficiaryId = beneficiaryId;
+        this.originId = resolveOriginId(this.type, originId);
         this.updatedAt = Objects.requireNonNull(now, NOW_REQUIRED);
     }
 
@@ -247,6 +341,19 @@ public final class Transaction implements AggregateRoot<UUID> {
             String notes,
             Instant now
     ) {
+        applyRecurrencePropagation(description, amount, dueDate, categoryId, beneficiaryId, null, notes, now);
+    }
+
+    public void applyRecurrencePropagation(
+            String description,
+            Money amount,
+            LocalDate dueDate,
+            UUID categoryId,
+            UUID beneficiaryId,
+            UUID originId,
+            String notes,
+            Instant now
+    ) {
         if (this.status == TransactionStatus.SETTLED) {
             throw new BusinessRuleViolationException("Cannot propagate recurrence changes to a SETTLED transaction.");
         }
@@ -255,8 +362,13 @@ public final class Transaction implements AggregateRoot<UUID> {
         this.dueDate = dueDate;
         this.categoryId = categoryId;
         this.beneficiaryId = beneficiaryId;
+        this.originId = resolveOriginId(this.type, originId);
         this.notes = validateNotes(notes);
         this.updatedAt = Objects.requireNonNull(now, NOW_REQUIRED);
+    }
+
+    private static UUID resolveOriginId(TransactionType type, UUID originId) {
+        return type == TransactionType.INCOME ? originId : null;
     }
 
     private static LocalDate resolvePaymentDate(TransactionStatus status, LocalDate explicitPaymentDate, LocalDate today) {
@@ -352,6 +464,10 @@ public final class Transaction implements AggregateRoot<UUID> {
 
     public UUID getBeneficiaryId() {
         return beneficiaryId;
+    }
+
+    public UUID getOriginId() {
+        return originId;
     }
 
     public UUID getSourceRecurringTransactionId() {

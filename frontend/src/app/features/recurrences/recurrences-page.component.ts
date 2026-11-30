@@ -15,6 +15,7 @@ import {
   ZDialogComponent,
   ZInputDirective,
   ZInputNumberComponent,
+  ZMonthPickerComponent,
   ZSelectComponent,
   ZTextareaDirective,
   ZToastService,
@@ -33,6 +34,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
     ZDialogComponent,
     ZInputNumberComponent,
     ZInputDirective,
+    ZMonthPickerComponent,
     ZSelectComponent,
     ZTextareaDirective,
     ZTooltipDirective,
@@ -202,7 +204,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
                   }
                 </div>
 
-                @if (rule.categoryName || rule.beneficiaryName) {
+                @if (rule.categoryName || rule.beneficiaryName || rule.originName) {
                   <div class="flex flex-wrap items-center gap-2">
                     @if (rule.categoryName) {
                       <span
@@ -224,7 +226,17 @@ import { RecurrencesStoreService } from './recurrences-store.service';
                         data-testid="recurrence-card-beneficiary"
                       >
                         <i class="pi pi-user text-[11px] text-slate-400 shrink-0" aria-hidden="true"></i>
-                        <span class="truncate">{{ rule.beneficiaryName }}</span>
+                        <span class="truncate">{{ rule.type === 'INCOME' ? 'Beneficiário: ' + rule.beneficiaryName : rule.beneficiaryName }}</span>
+                      </span>
+                    }
+
+                    @if (rule.type === 'INCOME' && rule.originName) {
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50/80 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-medium max-w-full"
+                        data-testid="recurrence-card-origin"
+                      >
+                        <i class="pi pi-arrow-down-left text-[10px] shrink-0" aria-hidden="true"></i>
+                        <span class="truncate">Origem: {{ rule.originName }}</span>
                       </span>
                     }
                   </div>
@@ -332,7 +344,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
             <z-select
               inputId="rec-type"
               [(ngModel)]="form.type"
-              (ngModelChange)="form.categoryId = null"
+              (ngModelChange)="onTypeChange($event)"
               [options]="typeOptions"
               optionLabel="label"
               optionValue="value"
@@ -406,11 +418,12 @@ import { RecurrencesStoreService } from './recurrences-store.service';
           </div>
           <div class="flex flex-col gap-1.5">
             <label for="rec-start-month" class="text-sm font-medium">Mês de início</label>
-            <input
-              id="rec-start-month"
-              zInput
-              type="month"
+            <z-month-picker
+              inputId="rec-start-month"
+              data-testid="rec-start-month-picker"
               [(ngModel)]="form.startMonth"
+              placeholder="Selecione o mês"
+              styleClass="w-full"
             />
           </div>
         </div>
@@ -418,11 +431,12 @@ import { RecurrencesStoreService } from './recurrences-store.service';
         @if (form.recurrenceType === 'FIXED_TERM') {
           <div class="flex flex-col gap-1.5">
             <label for="rec-end-month" class="text-sm font-medium">Mês de término (inclusivo)</label>
-            <input
-              id="rec-end-month"
-              zInput
-              type="month"
+            <z-month-picker
+              inputId="rec-end-month"
+              data-testid="rec-end-month-picker"
               [(ngModel)]="form.endMonth"
+              placeholder="Selecione o mês"
+              styleClass="w-full"
             />
           </div>
         }
@@ -470,14 +484,16 @@ import { RecurrencesStoreService } from './recurrences-store.service';
             />
           </div>
           <div class="flex flex-col gap-1.5">
-            <label for="rec-ben" class="text-sm font-medium">Beneficiário</label>
+            <label for="rec-ben" class="text-sm font-medium" data-testid="rec-beneficiary-label">
+              Beneficiário
+            </label>
             <z-select
               inputId="rec-ben"
               [(ngModel)]="form.beneficiaryId"
               [options]="catalogStore.activeBeneficiaries()"
               optionLabel="name"
               optionValue="id"
-              placeholder="Selecione"
+              [placeholder]="beneficiaryPlaceholder()"
               [showClear]="true"
               [searchable]="true"
               searchPlaceholder="Buscar beneficiário..."
@@ -485,6 +501,26 @@ import { RecurrencesStoreService } from './recurrences-store.service';
             />
           </div>
         </div>
+
+        @if (selectedType() === 'INCOME') {
+          <div class="flex flex-col gap-1.5" data-testid="rec-origin-field">
+            <label for="rec-origin" class="text-sm font-medium" data-testid="rec-origin-label">
+              Origem
+            </label>
+            <z-select
+              inputId="rec-origin"
+              [(ngModel)]="form.originId"
+              [options]="catalogStore.activeBeneficiaries()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="De quem / de onde vem?"
+              [showClear]="true"
+              [searchable]="true"
+              searchPlaceholder="Buscar origem..."
+              styleClass="w-full"
+            />
+          </div>
+        }
 
         <div class="flex flex-col gap-1.5">
           <label for="rec-notes" class="text-sm font-medium">Observações</label>
@@ -600,8 +636,14 @@ export class RecurrencesPageComponent implements OnInit {
     { label: 'Parcelada', value: 'INSTALLMENT' as RecurrenceType },
   ];
 
+  readonly selectedType = signal<TransactionType>('EXPENSE');
+
+  readonly beneficiaryPlaceholder = computed(() =>
+    this.selectedType() === 'INCOME' ? 'Quem recebe?' : 'Selecione'
+  );
+
   readonly availableCategories = computed(() =>
-    this.form.type === 'INCOME'
+    this.selectedType() === 'INCOME'
       ? this.catalogStore.activeIncomeCategories()
       : this.catalogStore.activeExpenseCategories()
   );
@@ -609,6 +651,17 @@ export class RecurrencesPageComponent implements OnInit {
   ngOnInit(): void {
     void this.catalogStore.loadAll();
     void this.store.loadRecurrences();
+  }
+
+  onTypeChange(nextType?: TransactionType): void {
+    if (nextType) {
+      this.form.type = nextType;
+    }
+    this.selectedType.set(this.form.type);
+    this.form.categoryId = null;
+    if (this.form.type !== 'INCOME') {
+      this.form.originId = null;
+    }
   }
 
   modeLabel(rule: RecurringTransaction): string {
@@ -633,6 +686,7 @@ export class RecurrencesPageComponent implements OnInit {
         dueDay: rule.dueDay,
         categoryId: rule.categoryId,
         beneficiaryId: rule.beneficiaryId,
+        originId: rule.type === 'INCOME' ? (rule.originId ?? null) : null,
         notes: rule.notes ?? '',
         propagateToOpenTransactions: false,
       };
@@ -640,6 +694,7 @@ export class RecurrencesPageComponent implements OnInit {
       this.editingId.set(null);
       this.form = this.emptyForm();
     }
+    this.selectedType.set(this.form.type);
     this.formDialogVisible = true;
   }
 
@@ -677,6 +732,7 @@ export class RecurrencesPageComponent implements OnInit {
         dueDay: this.form.dueDay ?? null,
         categoryId: this.form.categoryId,
         beneficiaryId: this.form.beneficiaryId,
+        originId: this.form.type === 'INCOME' ? this.form.originId : null,
         notes: this.form.notes.trim() || null,
         propagateToOpenTransactions: this.form.propagateToOpenTransactions,
       };
@@ -767,6 +823,7 @@ export class RecurrencesPageComponent implements OnInit {
       dueDay: null as number | null,
       categoryId: null as string | null,
       beneficiaryId: null as string | null,
+      originId: null as string | null,
       notes: '',
       propagateToOpenTransactions: false,
     };

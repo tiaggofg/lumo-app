@@ -8,7 +8,7 @@ import {
   ZButtonComponent,
   ZConfirmService,
   ZDialogComponent,
-  ZInputDirective,
+  ZMonthPickerComponent,
   ZToastService,
 } from '../../shared/ui';
 import { BudgetsStoreService } from './budgets-store.service';
@@ -20,7 +20,7 @@ import { BudgetsStoreService } from './budgets-store.service';
     FormsModule,
     ZButtonComponent,
     ZDialogComponent,
-    ZInputDirective,
+    ZMonthPickerComponent,
     BrlCurrencyPipe,
     CompetenceMonthPipe,
   ],
@@ -155,12 +155,12 @@ import { BudgetsStoreService } from './budgets-store.service';
       <div class="space-y-3 pt-1">
         <div class="flex flex-col gap-1.5">
           <label for="competence-month" class="text-sm font-medium">Competência (Mês/Ano)</label>
-          <input
-            id="competence-month"
-            zInput
+          <z-month-picker
+            inputId="competence-month"
             data-testid="competence-month-input"
-            type="month"
             [(ngModel)]="newCompetenceMonth"
+            placeholder="Selecione um mês"
+            styleClass="w-full"
           />
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Todas as recorrências ativas elegíveis para este mês serão materializadas automaticamente.

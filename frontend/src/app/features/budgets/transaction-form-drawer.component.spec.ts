@@ -17,7 +17,9 @@ describe('TransactionFormDrawerComponent', () => {
     catalogStore.categories.set([
       { id: 'c-exp', name: 'Moradia', type: 'EXPENSE', color: '#6366F1', icon: null, active: true, createdAt: '', updatedAt: '' },
       { id: 'c-inc', name: 'Salário', type: 'INCOME', color: '#22C55E', icon: null, active: true, createdAt: '', updatedAt: '' },
+      { id: 'c-reimb', name: 'Reembolso / Rateio', type: 'INCOME', color: '#0EA5E9', icon: 'pi pi-users', active: true, createdAt: '', updatedAt: '' },
       { id: 'c-old', name: 'Antiga', type: 'EXPENSE', color: null, icon: null, active: false, createdAt: '', updatedAt: '' },
+      { id: 'c-inc-old', name: 'Receita Antiga', type: 'INCOME', color: null, icon: null, active: false, createdAt: '', updatedAt: '' },
     ]);
     catalogStore.beneficiaries.set([
       { id: 'b-act', name: 'Família', active: true, createdAt: '', updatedAt: '' },
@@ -142,5 +144,131 @@ describe('TransactionFormDrawerComponent', () => {
     const benItems = host.querySelectorAll('[role="option"]');
     expect(benItems).toHaveLength(1);
     expect(benItems[0].textContent).toContain('Cônjuge');
+  });
+
+  it('should reactively update categories, status label, and show dedicated Origem field only for INCOME', () => {
+    const fixture = TestBed.createComponent(TransactionFormDrawerComponent);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('transaction', null);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // Initial EXPENSE state: Beneficiary visible, Origem hidden
+    expect(component.availableCategories().map((c) => c.id)).toEqual(['c-exp']);
+    expect(component.statusOptions().find((s) => s.value === 'SETTLED')?.label).toBe('Pago');
+    expect(host.querySelector('[data-testid="txn-beneficiary-label"]')?.textContent?.trim()).toBe('Beneficiário');
+    expect(component.beneficiaryPlaceholder()).toBe('Selecione');
+    expect(host.querySelector('[data-testid="txn-origin-field"]')).toBeNull();
+
+    // Switch EXPENSE -> INCOME: both Beneficiário ("Quem recebe?") and Origem visible
+    component.form.categoryId = 'c-exp';
+    component.onTypeChange('INCOME');
+    fixture.detectChanges();
+
+    expect(component.form.categoryId).toBeNull();
+    expect(component.availableCategories().map((c) => c.id)).toEqual(['c-inc', 'c-reimb']);
+    expect(component.statusOptions().find((s) => s.value === 'SETTLED')?.label).toBe('Recebido');
+    expect(host.querySelector('[data-testid="txn-beneficiary-label"]')?.textContent?.trim()).toBe('Beneficiário');
+    expect(component.beneficiaryPlaceholder()).toBe('Quem recebe?');
+    expect(host.querySelector('[data-testid="txn-origin-field"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="txn-origin-label"]')?.textContent?.trim()).toBe('Origem');
+
+    // Fill both beneficiaryId and originId, then switch back to EXPENSE -> clears originId and hides field
+    component.form.categoryId = 'c-reimb';
+    component.form.beneficiaryId = 'b-act';
+    component.form.originId = 'b-act';
+    component.onTypeChange('EXPENSE');
+    fixture.detectChanges();
+
+    expect(component.form.categoryId).toBeNull();
+    expect(component.form.originId).toBeNull();
+    expect(component.availableCategories().map((c) => c.id)).toEqual(['c-exp']);
+    expect(component.statusOptions().find((s) => s.value === 'SETTLED')?.label).toBe('Pago');
+    expect(host.querySelector('[data-testid="txn-origin-field"]')).toBeNull();
+  });
+
+  it('should retain inactive INCOME category while type stays INCOME and remove it when switching to EXPENSE', () => {
+    const fixture = TestBed.createComponent(TransactionFormDrawerComponent);
+    const component = fixture.componentInstance;
+    const existingIncome: Transaction = {
+      id: 't-inc-old',
+      monthlyBudgetId: 'b1',
+      type: 'INCOME',
+      description: 'Receita Histórica',
+      amount: 250,
+      status: 'SETTLED',
+      dueDate: null,
+      paymentDate: '2026-11-05',
+      notes: null,
+      categoryId: 'c-inc-old',
+      categoryName: 'Receita Antiga',
+      categoryColor: null,
+      beneficiaryId: null,
+      beneficiaryName: null,
+      sourceRecurringTransactionId: null,
+      installmentCurrent: null,
+      installmentTotal: null,
+      createdAt: '',
+      updatedAt: '',
+    };
+
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('transaction', existingIncome);
+    fixture.detectChanges();
+
+    expect(component.availableCategories().map((c) => c.id)).toContain('c-inc-old');
+
+    component.onTypeChange('EXPENSE');
+    fixture.detectChanges();
+    expect(component.availableCategories().map((c) => c.id)).not.toContain('c-inc-old');
+  });
+
+  it('should render z-date-picker without native date input and emit null dueDate when cleared', async () => {
+    const fixture = TestBed.createComponent(TransactionFormDrawerComponent);
+    const component = fixture.componentInstance;
+    const existing: Transaction = {
+      id: 't-date',
+      monthlyBudgetId: 'b1',
+      type: 'INCOME',
+      description: 'Rateio Netflix',
+      amount: 27.95,
+      status: 'PENDING',
+      dueDate: '2026-11-15',
+      paymentDate: null,
+      notes: null,
+      categoryId: 'c-reimb',
+      categoryName: 'Reembolso / Rateio',
+      categoryColor: '#0EA5E9',
+      beneficiaryId: 'b-act',
+      beneficiaryName: 'Família',
+      sourceRecurringTransactionId: null,
+      installmentCurrent: null,
+      installmentTotal: null,
+      createdAt: '',
+      updatedAt: '',
+    };
+
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('transaction', existing);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('input[type="date"]')).toBeNull();
+    expect(host.querySelector('[data-testid="txn-due-date-picker"]')).toBeTruthy();
+
+    const clearBtn = host.querySelector<HTMLButtonElement>('[data-testid="z-date-picker-clear"]');
+    expect(clearBtn).toBeTruthy();
+    clearBtn?.click();
+    fixture.detectChanges();
+
+    const emitted: unknown[] = [];
+    component.saved.subscribe((p) => emitted.push(p));
+    component.submit();
+    expect(emitted).toHaveLength(1);
+    expect((emitted[0] as { dueDate: string | null }).dueDate).toBeNull();
   });
 });

@@ -2,6 +2,33 @@ import { expect, test } from '@playwright/test';
 
 const API_BASE = process.env['LUMO_API_URL'] || 'http://localhost:8080/api/v1';
 
+async function selectMonthInPicker(
+  page: import('@playwright/test').Page,
+  trigger: import('@playwright/test').Locator,
+  yearMonth: string
+): Promise<void> {
+  const [targetYearStr, targetMonth] = yearMonth.split('-');
+  const targetYear = Number(targetYearStr);
+
+  await trigger.click();
+  const panel = page.getByTestId('z-month-picker-panel');
+  await expect(panel).toBeVisible();
+
+  for (let i = 0; i < 12; i++) {
+    const currentYearText = (await panel.getByTestId('z-month-picker-year-label').innerText()).trim();
+    const currentYear = Number(currentYearText);
+    if (currentYear === targetYear) break;
+    if (currentYear < targetYear) {
+      await panel.getByTestId('z-month-picker-next-year').click();
+    } else {
+      await panel.getByTestId('z-month-picker-prev-year').click();
+    }
+  }
+
+  await panel.getByTestId(`z-month-picker-month-${targetMonth}`).click();
+  await expect(panel).toHaveCount(0);
+}
+
 async function resetTestData(request: import('@playwright/test').APIRequestContext): Promise<void> {
   // Authenticate API context via dev-login
   const authRes = await request.post(`${API_BASE}/auth/dev-login`);
@@ -148,7 +175,8 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
     expect(await page.locator('body').innerText()).not.toContain('Invalid PrimeUI License');
 
     await page.getByTestId('empty-create-budget-btn').click();
-    await page.getByTestId('competence-month-input').fill('2026-11');
+    await expect(page.locator('input[type="month"]')).toHaveCount(0);
+    await selectMonthInPicker(page, page.locator('#competence-month'), '2026-11');
     await page.getByTestId('confirm-create-budget-btn').click();
 
     await expect(page).toHaveURL(/\/budgets\/[0-9a-f-]+$/);
@@ -205,7 +233,7 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
     await page.getByTestId('rec-description-input').fill(aluguelName);
     await page.locator('#rec-amount').click();
     await page.locator('#rec-amount').fill('800');
-    await page.locator('#rec-start-month').fill('2026-10');
+    await selectMonthInPicker(page, page.locator('#rec-start-month'), '2026-10');
     await page.getByTestId('rec-save-btn').click();
 
     await expect(page.getByTestId(`recurrence-card-${aluguelName}`)).toBeVisible();
@@ -213,7 +241,7 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
     // Create budget 2026-11 and verify both recurrences materialized automatically
     await page.goto('/budgets');
     await page.getByRole('button', { name: 'Novo Orçamento' }).click();
-    await page.getByTestId('competence-month-input').fill('2026-11');
+    await selectMonthInPicker(page, page.locator('#competence-month'), '2026-11');
     await page.getByRole('button', { name: 'Criar Orçamento' }).click();
 
     const isDesktop = (page.viewportSize()?.width ?? 1440) >= 1024;
@@ -794,21 +822,18 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
     await page.goto(`/budgets/${novBudget.id}`);
     await expect(page.getByTestId('budget-detail-title')).toHaveText('Novembro 2026');
 
-    const backBox = await page.getByTestId('budget-back-btn').boundingBox();
-    const titleBox = await page.getByTestId('budget-detail-title').boundingBox();
-    expect(backBox).toBeTruthy();
-    expect(titleBox).toBeTruthy();
-    if (!isDesktop) {
-      expect(backBox!.x).toBeGreaterThan(titleBox!.x);
-    } else {
-      expect(backBox!.x).toBeLessThan(titleBox!.x);
-    }
-
     const chartsBtn = page.getByTestId('open-dashboard-charts-btn');
     const newTxnBtn = page.getByTestId('new-transaction-btn');
+    const backBtn = page.getByTestId('budget-back-btn');
     const chartsBox = await chartsBtn.boundingBox();
     const newTxnBox = await newTxnBtn.boundingBox();
-    expect(Math.abs((chartsBox?.y ?? 0) - (newTxnBox?.y ?? 0))).toBeLessThanOrEqual(2);
+    const backBox = await backBtn.boundingBox();
+    expect(chartsBox).toBeTruthy();
+    expect(newTxnBox).toBeTruthy();
+    expect(backBox).toBeTruthy();
+    expect(Math.abs(chartsBox!.y - newTxnBox!.y)).toBeLessThanOrEqual(4);
+    expect(Math.abs(newTxnBox!.y - backBox!.y)).toBeLessThanOrEqual(4);
+    expect(backBox!.x).toBeGreaterThan(newTxnBox!.x);
 
     // Searchable select MUST NOT auto-focus search input when opened
     await page.locator('#filter-category').click();
@@ -911,5 +936,138 @@ test.describe('Lumo MVP Full-Stack E2E', () => {
     expect(loginFooterBox).toBeTruthy();
     expect(loginFooterBox!.y).toBeGreaterThan(loginBtnBox!.y + loginBtnBox!.height);
     expect(loginFooterBox!.width).toBeGreaterThanOrEqual(viewportW - 2);
+  });
+
+  test('income categories, separated beneficiary & origin, ZardUI date/month pickers and back button placement', async ({
+    page,
+  }) => {
+    const isDesktop = (page.viewportSize()?.width ?? 1440) >= 1024;
+    const suffix = Date.now().toString().slice(-4);
+    const beneficiaryName = `Tiago ${suffix}`;
+    const originName = `Hellen ${suffix}`;
+
+    // 1. Register both Tiago (beneficiary) and Hellen (origin) in Cadastros -> Beneficiários e Origens
+    await page.goto('/catalog');
+    const benTab = page.getByTestId('tab-beneficiaries');
+    await expect(benTab).toContainText('Beneficiários e Origens');
+    await benTab.click();
+
+    for (const name of [beneficiaryName, originName]) {
+      await page.getByTestId('new-beneficiary-btn').click();
+      await page.locator('#ben-name').fill(name);
+      await page.getByTestId('save-beneficiary-btn').click();
+      await expect(page.getByText(name)).toBeVisible();
+    }
+
+    // 2. Create monthly budget via <z-month-picker> (zero native month inputs)
+    await page.goto('/budgets');
+    await page.getByTestId('empty-create-budget-btn').click();
+    await expect(page.locator('input[type="month"]')).toHaveCount(0);
+    await selectMonthInPicker(page, page.locator('#competence-month'), '2026-11');
+    await page.getByTestId('confirm-create-budget-btn').click();
+    await expect(page).toHaveURL(/\/budgets\/[0-9a-f-]+$/);
+
+    // 3. Create INCOME transaction with Reembolso / Rateio, Beneficiário = Tiago, Origem = Hellen, and <z-date-picker>
+    await page.getByTestId('new-transaction-btn').click();
+    await expect(page.locator('input[type="date"]')).toHaveCount(0);
+    await expect(page.getByTestId('txn-origin-field')).toHaveCount(0);
+
+    // Switch type to Receita
+    await page.locator('#txn-type').click();
+    await page.getByRole('option', { name: 'Receita' }).click();
+
+    // Both Beneficiário and Origem fields are visible
+    await expect(page.getByTestId('txn-beneficiary-label')).toHaveText('Beneficiário');
+    await expect(page.getByTestId('txn-origin-label')).toHaveText('Origem');
+
+    // Fill description and amount
+    await page.getByTestId('txn-description-input').fill('Rateio Netflix');
+    await page.locator('#txn-amount').click();
+    await page.locator('#txn-amount').fill('27.95');
+
+    // Select due date via <z-date-picker>
+    await page.locator('#txn-due').click();
+    const datePanel = page.getByTestId('z-date-picker-panel');
+    await expect(datePanel).toBeVisible();
+    await datePanel.getByTestId('z-date-picker-today').click();
+    await expect(datePanel).toHaveCount(0);
+
+    // Select income category Reembolso / Rateio
+    await page.locator('#txn-category').click();
+    await expect(page.getByRole('option', { name: 'Moradia' })).toHaveCount(0);
+    await page.getByRole('option', { name: 'Reembolso / Rateio' }).click();
+
+    // Select Beneficiário = Tiago and Origem = Hellen
+    await page.locator('#txn-beneficiary').click();
+    await page.getByRole('option', { name: beneficiaryName }).click();
+
+    await page.locator('#txn-origin').click();
+    await page.getByRole('option', { name: originName }).click();
+
+    await page.getByTestId('txn-save-btn').click();
+
+    if (isDesktop) {
+      const row = page.getByTestId('txn-row-Rateio Netflix');
+      await expect(row).toBeVisible();
+      await expect(row.getByTestId('txn-beneficiary-cell')).toHaveText(beneficiaryName);
+      await expect(row.getByTestId('txn-origin-cell')).toHaveText(originName);
+    } else {
+      const mobileList = page.getByTestId('transactions-mobile-cards');
+      await expect(mobileList.getByText('Rateio Netflix')).toBeVisible();
+      await expect(mobileList.getByText(`Beneficiário: ${beneficiaryName}`)).toBeVisible();
+      await expect(mobileList.getByText(`Origem: ${originName}`)).toBeVisible();
+    }
+
+    // 4. Verify back button placement geometrically (right of new-transaction-btn on same row) & navigation
+    const newTxnBtn = page.getByTestId('new-transaction-btn');
+    const backBtn = page.getByTestId('budget-back-btn');
+    const newTxnBox = await newTxnBtn.boundingBox();
+    const backBox = await backBtn.boundingBox();
+    expect(newTxnBox).toBeTruthy();
+    expect(backBox).toBeTruthy();
+    expect(backBox!.x).toBeGreaterThan(newTxnBox!.x);
+    expect(Math.abs(newTxnBox!.y - backBox!.y)).toBeLessThanOrEqual(4);
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
+    if (isDesktop) {
+      await expect(backBtn).toContainText('Voltar');
+    }
+    await backBtn.click();
+    await expect(page).toHaveURL(/\/budgets$/);
+
+    // 5. Recurrences: switch to INCOME, verify Reembolso / Rateio + Beneficiário + Origem + <z-month-picker>
+    await page.goto('/recurrences');
+    await page.getByTestId('new-recurrence-btn').click();
+    await expect(page.locator('input[type="month"]')).toHaveCount(0);
+    await expect(page.getByTestId('rec-origin-field')).toHaveCount(0);
+
+    await page.locator('#rec-type').click();
+    await page.getByRole('option', { name: 'Receita' }).click();
+    await expect(page.getByTestId('rec-beneficiary-label')).toHaveText('Beneficiário');
+    await expect(page.getByTestId('rec-origin-label')).toHaveText('Origem');
+
+    await page.getByTestId('rec-description-input').fill(`Rateio Recorrente ${suffix}`);
+    await page.locator('#rec-amount').click();
+    await page.locator('#rec-amount').fill('30');
+    await selectMonthInPicker(page, page.locator('#rec-start-month'), '2026-11');
+
+    await page.locator('#rec-cat').click();
+    await page.getByRole('option', { name: 'Reembolso / Rateio' }).click();
+
+    await page.locator('#rec-ben').click();
+    await page.getByRole('option', { name: beneficiaryName }).click();
+
+    await page.locator('#rec-origin').click();
+    await page.getByRole('option', { name: originName }).click();
+
+    await page.getByTestId('rec-save-btn').click();
+    const recCard = page.getByTestId(`recurrence-card-Rateio Recorrente ${suffix}`);
+    await expect(recCard).toBeVisible();
+    await expect(recCard.getByTestId('recurrence-card-beneficiary')).toContainText(`Beneficiário: ${beneficiaryName}`);
+    await expect(recCard.getByTestId('recurrence-card-origin')).toContainText(`Origem: ${originName}`);
   });
 });

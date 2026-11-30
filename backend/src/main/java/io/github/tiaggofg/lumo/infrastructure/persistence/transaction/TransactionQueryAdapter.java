@@ -37,6 +37,8 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
                    c.color AS category_color,
                    t.beneficiary_id,
                    ben.name AS beneficiary_name,
+                   t.origin_id,
+                   orig.name AS origin_name,
                    t.source_recurring_transaction_id,
                    t.installment_current,
                    t.installment_total,
@@ -45,6 +47,7 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
             FROM transactions t
             LEFT JOIN categories c ON c.id = t.category_id
             LEFT JOIN beneficiaries ben ON ben.id = t.beneficiary_id
+            LEFT JOIN beneficiaries orig ON orig.id = t.origin_id
             """;
 
     private final EntityManager entityManager;
@@ -62,6 +65,7 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
             TransactionStatus status,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String search
     ) {
         StringBuilder sql = new StringBuilder(BASE_SELECT)
@@ -78,6 +82,9 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
         }
         if (beneficiaryId != null) {
             sql.append(" AND t.beneficiary_id = :beneficiaryId");
+        }
+        if (originId != null) {
+            sql.append(" AND t.origin_id = :originId");
         }
         boolean hasSearch = search != null && !search.isBlank();
         if (hasSearch) {
@@ -98,6 +105,9 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
         }
         if (beneficiaryId != null) {
             query.setParameter("beneficiaryId", beneficiaryId);
+        }
+        if (originId != null) {
+            query.setParameter("originId", originId);
         }
         if (hasSearch) {
             query.setParameter("search", "%" + search.trim().toLowerCase() + "%");
@@ -133,10 +143,12 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
                 toUuid(row[12]),
                 (String) row[13],
                 toUuid(row[14]),
-                row[15] != null ? ((Number) row[15]).intValue() : null,
-                row[16] != null ? ((Number) row[16]).intValue() : null,
-                toInstant(row[17]),
-                toInstant(row[18])
+                (String) row[15],
+                toUuid(row[16]),
+                row[17] != null ? ((Number) row[17]).intValue() : null,
+                row[18] != null ? ((Number) row[18]).intValue() : null,
+                toInstant(row[19]),
+                toInstant(row[20])
         );
     }
 

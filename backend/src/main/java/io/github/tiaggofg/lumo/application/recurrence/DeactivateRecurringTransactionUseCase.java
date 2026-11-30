@@ -57,9 +57,11 @@ public class DeactivateRecurringTransactionUseCase {
                 ? categoryRepository.findById(saved.getCategoryId()).orElse(null) : null;
         Beneficiary beneficiary = saved.getBeneficiaryId() != null
                 ? beneficiaryRepository.findById(saved.getBeneficiaryId()).orElse(null) : null;
+        Beneficiary origin = saved.getOriginId() != null
+                ? beneficiaryRepository.findById(saved.getOriginId()).orElse(null) : null;
 
         return new RecurringTransactionOutput.DeactivateOutput(
-                RecurringTransactionOutput.from(saved, category, beneficiary),
+                RecurringTransactionOutput.from(saved, category, beneficiary, origin),
                 removedCount
         );
     }

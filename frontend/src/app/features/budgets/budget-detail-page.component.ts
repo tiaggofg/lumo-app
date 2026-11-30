@@ -48,16 +48,8 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div
           data-testid="budget-title-row"
-          class="flex items-center flex-row-reverse justify-between sm:flex-row sm:justify-start gap-3"
+          class="flex items-center gap-3"
         >
-          <a
-            routerLink="/budgets"
-            data-testid="budget-back-btn"
-            class="p-2.5 rounded-xl text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors shrink-0"
-            aria-label="Voltar para orçamentos"
-          >
-            <i class="pi pi-arrow-left text-base" aria-hidden="true"></i>
-          </a>
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Orçamento Mensal
@@ -74,14 +66,14 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
 
         <div
           data-testid="budget-header-actions"
-          class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3"
+          class="flex items-center gap-2 sm:gap-3"
         >
           @if (detail(); as d) {
             <a
               [routerLink]="['/dashboard']"
               [queryParams]="{ budgetId: d.id }"
               data-testid="open-dashboard-charts-btn"
-              class="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-sm sm:text-[15px] font-semibold transition-colors whitespace-nowrap"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-sm sm:text-[15px] font-semibold transition-colors whitespace-nowrap"
             >
               <i class="pi pi-chart-pie text-sm" aria-hidden="true"></i>
               <span class="sm:hidden">Gráficos</span>
@@ -90,7 +82,7 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
           }
           <z-button
             icon="pi pi-plus"
-            class="w-full sm:w-auto"
+            class="flex-1 sm:flex-none sm:w-auto"
             styleClass="w-full sm:w-auto text-sm sm:text-[15px] whitespace-nowrap"
             data-testid="new-transaction-btn"
             (buttonClick)="openCreateDrawer()"
@@ -98,6 +90,15 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
             <span class="sm:hidden">Novo</span>
             <span class="hidden sm:inline">Novo Lançamento</span>
           </z-button>
+          <a
+            routerLink="/budgets"
+            data-testid="budget-back-btn"
+            class="inline-flex items-center justify-center gap-2 h-10 sm:h-auto px-3 sm:px-4 sm:py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm sm:text-[15px] font-medium transition-colors shrink-0 whitespace-nowrap"
+            aria-label="Voltar para orçamentos"
+          >
+            <i class="pi pi-arrow-left text-sm" aria-hidden="true"></i>
+            <span class="hidden sm:inline">Voltar</span>
+          </a>
         </div>
       </div>
 
@@ -260,7 +261,9 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
 
         <div
           data-testid="budget-filters-grid"
-          class="grid grid-cols-2 lg:grid-cols-5 gap-3"
+          class="grid grid-cols-2 gap-3"
+          [class.lg:grid-cols-6]="showOriginColumn()"
+          [class.lg:grid-cols-5]="!showOriginColumn()"
         >
           <input
             zInput
@@ -287,7 +290,7 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
             inputId="filter-category"
             [ngModel]="store.filters().categoryId"
             (ngModelChange)="onFilterChange({ categoryId: $event })"
-            [options]="catalogStore.categories()"
+            [options]="filteredCategoryOptions()"
             optionLabel="name"
             optionValue="id"
             placeholder="Categoria"
@@ -310,6 +313,23 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
             searchPlaceholder="Buscar beneficiário..."
             styleClass="w-full"
           />
+
+          @if (showOriginColumn()) {
+            <z-select
+              inputId="filter-origin"
+              data-testid="filter-origin"
+              [ngModel]="store.filters().originId"
+              (ngModelChange)="onFilterChange({ originId: $event })"
+              [options]="catalogStore.beneficiaries()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Origem"
+              [showClear]="true"
+              [searchable]="true"
+              searchPlaceholder="Buscar origem..."
+              styleClass="w-full"
+            />
+          }
 
           <z-button
             label="Limpar filtros"
@@ -344,7 +364,11 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
                   </span>
                 </th>
                 <th class="px-5 py-4">Descrição</th>
-                <th class="px-5 py-4">Categoria / Beneficiário</th>
+                <th class="px-5 py-4" data-testid="category-column-header">Categoria</th>
+                <th class="px-5 py-4" data-testid="beneficiary-column-header">Beneficiário</th>
+                @if (showOriginColumn()) {
+                  <th class="px-5 py-4" data-testid="origin-column-header">Origem</th>
+                }
                 <th class="px-5 py-4">Vencimento</th>
                 <th class="px-5 py-4 text-right">Valor</th>
                 <th class="px-5 py-4 text-right">Ações</th>
@@ -398,24 +422,33 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
                     }
                   </td>
                   <td class="px-5 py-4">
-                    <div class="flex flex-wrap items-center gap-2 text-sm">
-                      @if (txn.categoryName) {
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium">
-                          <span
-                            class="w-2.5 h-2.5 rounded-full"
-                            [style.background-color]="txn.categoryColor || '#4F46E5'"
-                          ></span>
-                          {{ txn.categoryName }}
+                    @if (txn.categoryName) {
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-medium whitespace-nowrap">
+                        <span
+                          class="w-2.5 h-2.5 rounded-full shrink-0"
+                          [style.background-color]="txn.categoryColor || '#4F46E5'"
+                        ></span>
+                        {{ txn.categoryName }}
+                      </span>
+                    } @else {
+                      <span class="text-sm text-slate-400">Sem categoria</span>
+                    }
+                  </td>
+                  <td class="px-5 py-4 text-sm text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap" data-testid="txn-beneficiary-cell">
+                    {{ txn.beneficiaryName || '—' }}
+                  </td>
+                  @if (showOriginColumn()) {
+                    <td class="px-5 py-4 text-sm whitespace-nowrap" data-testid="txn-origin-cell">
+                      @if (txn.type === 'INCOME' && txn.originName) {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-medium">
+                          <i class="pi pi-arrow-down-left text-[10px]" aria-hidden="true"></i>
+                          {{ txn.originName }}
                         </span>
                       } @else {
-                        <span class="text-slate-400">Sem categoria</span>
+                        <span class="text-slate-400">—</span>
                       }
-                      @if (txn.beneficiaryName) {
-                        <span class="text-slate-400">•</span>
-                        <span class="text-slate-600 dark:text-slate-300 font-medium">{{ txn.beneficiaryName }}</span>
-                      }
-                    </div>
-                  </td>
+                    </td>
+                  }
                   <td class="px-5 py-4 text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                     {{ txn.dueDate ? (txn.dueDate | date: 'dd/MM/yyyy') : '—' }}
                   </td>
@@ -466,12 +499,29 @@ import { TransactionFormDrawerComponent } from './transaction-form-drawer.compon
                       </span>
                     }
                   </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {{ txn.categoryName || 'Sem categoria' }}
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+                      {{ txn.categoryName || 'Sem categoria' }}
+                    </span>
                     @if (txn.beneficiaryName) {
-                      • {{ txn.beneficiaryName }}
+                      <span
+                        data-testid="mobile-txn-beneficiary"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-medium"
+                      >
+                        <i class="pi pi-user text-[10px] text-slate-400" aria-hidden="true"></i>
+                        {{ txn.type === 'INCOME' ? 'Beneficiário: ' + txn.beneficiaryName : txn.beneficiaryName }}
+                      </span>
                     }
-                  </p>
+                    @if (txn.type === 'INCOME' && txn.originName) {
+                      <span
+                        data-testid="mobile-txn-origin"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-medium"
+                      >
+                        <i class="pi pi-arrow-down-left text-[10px]" aria-hidden="true"></i>
+                        Origem: {{ txn.originName }}
+                      </span>
+                    }
+                  </div>
                 </div>
 
                 <div
@@ -571,6 +621,14 @@ export class BudgetDetailPageComponent implements OnInit {
     { label: 'Pago / Recebido', value: 'SETTLED' },
   ];
 
+  readonly showOriginColumn = computed(() => this.store.filters().type !== 'EXPENSE');
+
+  readonly filteredCategoryOptions = computed(() => {
+    const type = this.store.filters().type;
+    const categories = this.catalogStore.categories();
+    return type ? categories.filter((c) => c.type === type) : categories;
+  });
+
   readonly expensePaidPercent = computed(() => {
     const d = this.detail();
     if (!d || d.summary.plannedExpense <= 0) return 0;
@@ -592,11 +650,35 @@ export class BudgetDetailPageComponent implements OnInit {
   }
 
   setTypeTab(type: TransactionType | null): void {
-    void this.store.updateFilters(this.id(), { type });
+    const updates: Partial<{ type: TransactionType | null; categoryId: string | null; originId: string | null }> = {
+      type,
+    };
+    const currentCategoryId = this.store.filters().categoryId;
+    if (type && currentCategoryId) {
+      const selected = this.catalogStore.categories().find((c) => c.id === currentCategoryId);
+      if (selected && selected.type !== type) {
+        updates.categoryId = null;
+      }
+    }
+    if (type === 'EXPENSE' && this.store.filters().originId) {
+      updates.originId = null;
+    }
+    void this.store.updateFilters(this.id(), updates);
   }
 
-  onFilterChange(partial: Partial<{ status: unknown; categoryId: unknown; beneficiaryId: unknown; search: string }>): void {
-    void this.store.updateFilters(this.id(), partial as Partial<{ status: TransactionStatus | null; categoryId: string | null; beneficiaryId: string | null; search: string }>);
+  onFilterChange(
+    partial: Partial<{ status: unknown; categoryId: unknown; beneficiaryId: unknown; originId: unknown; search: string }>
+  ): void {
+    void this.store.updateFilters(
+      this.id(),
+      partial as Partial<{
+        status: TransactionStatus | null;
+        categoryId: string | null;
+        beneficiaryId: string | null;
+        originId: string | null;
+        search: string;
+      }>
+    );
   }
 
   clearFilters(): void {

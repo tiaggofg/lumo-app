@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   Transaction,
@@ -8,6 +8,7 @@ import {
 } from '../../core/models/api.models';
 import {
   ZButtonComponent,
+  ZDatePickerComponent,
   ZDialogComponent,
   ZInputDirective,
   ZInputNumberComponent,
@@ -22,6 +23,7 @@ import { CatalogStoreService } from '../catalog/catalog-store.service';
   imports: [
     FormsModule,
     ZButtonComponent,
+    ZDatePickerComponent,
     ZDialogComponent,
     ZInputNumberComponent,
     ZInputDirective,
@@ -42,7 +44,7 @@ import { CatalogStoreService } from '../catalog/catalog-store.service';
             <z-select
               inputId="txn-type"
               [(ngModel)]="form.type"
-              (ngModelChange)="onTypeChange()"
+              (ngModelChange)="onTypeChange($event)"
               [options]="typeOptions"
               optionLabel="label"
               optionValue="value"
@@ -92,11 +94,13 @@ import { CatalogStoreService } from '../catalog/catalog-store.service';
 
           <div class="flex flex-col gap-1.5">
             <label for="txn-due" class="text-sm font-medium">Vencimento (opcional)</label>
-            <input
-              id="txn-due"
-              zInput
-              type="date"
+            <z-date-picker
+              inputId="txn-due"
+              data-testid="txn-due-date-picker"
               [(ngModel)]="form.dueDate"
+              placeholder="Selecione uma data"
+              [showClear]="true"
+              styleClass="w-full"
             />
           </div>
         </div>
@@ -119,14 +123,16 @@ import { CatalogStoreService } from '../catalog/catalog-store.service';
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="txn-beneficiary" class="text-sm font-medium">Beneficiário</label>
+            <label for="txn-beneficiary" class="text-sm font-medium" data-testid="txn-beneficiary-label">
+              Beneficiário
+            </label>
             <z-select
               inputId="txn-beneficiary"
               [(ngModel)]="form.beneficiaryId"
               [options]="availableBeneficiaries()"
               optionLabel="name"
               optionValue="id"
-              placeholder="Selecione"
+              [placeholder]="beneficiaryPlaceholder()"
               [showClear]="true"
               [searchable]="true"
               searchPlaceholder="Buscar beneficiário..."
@@ -134,6 +140,26 @@ import { CatalogStoreService } from '../catalog/catalog-store.service';
             />
           </div>
         </div>
+
+        @if (selectedType() === 'INCOME') {
+          <div class="flex flex-col gap-1.5" data-testid="txn-origin-field">
+            <label for="txn-origin" class="text-sm font-medium" data-testid="txn-origin-label">
+              Origem
+            </label>
+            <z-select
+              inputId="txn-origin"
+              [(ngModel)]="form.originId"
+              [options]="availableOrigins()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="De quem / de onde vem?"
+              [showClear]="true"
+              [searchable]="true"
+              searchPlaceholder="Buscar origem..."
+              styleClass="w-full"
+            />
+          </div>
+        }
 
         <div class="flex flex-col gap-1.5">
           <label for="txn-notes" class="text-sm font-medium">Observações</label>
@@ -180,22 +206,30 @@ export class TransactionFormDrawerComponent {
     notes: string;
     categoryId: string | null;
     beneficiaryId: string | null;
+    originId: string | null;
   } = this.emptyForm();
+
+  readonly selectedType = signal<TransactionType>('EXPENSE');
 
   readonly typeOptions = [
     { label: 'Despesa', value: 'EXPENSE' as TransactionType },
     { label: 'Receita', value: 'INCOME' as TransactionType },
   ];
 
+  readonly beneficiaryPlaceholder = computed(() =>
+    this.selectedType() === 'INCOME' ? 'Quem recebe?' : 'Selecione'
+  );
+
   readonly availableCategories = computed(() => {
+    const type = this.selectedType();
     const base =
-      this.form.type === 'INCOME'
+      type === 'INCOME'
         ? this.catalogStore.activeIncomeCategories()
         : this.catalogStore.activeExpenseCategories();
     const editing = this.transaction();
     if (editing?.categoryId && !base.some((c) => c.id === editing.categoryId)) {
       const existing = this.catalogStore.categories().find((c) => c.id === editing.categoryId);
-      if (existing && existing.type === this.form.type) {
+      if (existing && existing.type === type) {
         return [existing, ...base];
       }
     }
@@ -216,11 +250,25 @@ export class TransactionFormDrawerComponent {
     return base;
   });
 
+  readonly availableOrigins = computed(() => {
+    const base = this.catalogStore.activeBeneficiaries();
+    const editing = this.transaction();
+    if (editing?.originId && !base.some((b) => b.id === editing.originId)) {
+      const existing = this.catalogStore
+        .beneficiaries()
+        .find((b) => b.id === editing.originId);
+      if (existing) {
+        return [existing, ...base];
+      }
+    }
+    return base;
+  });
+
   readonly statusOptions = computed(() => [
     { label: 'Estimado', value: 'ESTIMATED' as TransactionStatus },
     { label: 'Pendente', value: 'PENDING' as TransactionStatus },
     {
-      label: this.form.type === 'INCOME' ? 'Recebido' : 'Pago',
+      label: this.selectedType() === 'INCOME' ? 'Recebido' : 'Pago',
       value: 'SETTLED' as TransactionStatus,
     },
   ]);
@@ -239,15 +287,24 @@ export class TransactionFormDrawerComponent {
           notes: txn.notes ?? '',
           categoryId: txn.categoryId,
           beneficiaryId: txn.beneficiaryId,
+          originId: txn.type === 'INCOME' ? (txn.originId ?? null) : null,
         };
       } else {
         this.form = this.emptyForm();
       }
+      this.selectedType.set(this.form.type);
     });
   }
 
-  onTypeChange(): void {
+  onTypeChange(nextType?: TransactionType): void {
+    if (nextType) {
+      this.form.type = nextType;
+    }
+    this.selectedType.set(this.form.type);
     this.form.categoryId = null;
+    if (this.form.type !== 'INCOME') {
+      this.form.originId = null;
+    }
   }
 
   isValid(): boolean {
@@ -265,6 +322,7 @@ export class TransactionFormDrawerComponent {
       notes: this.form.notes.trim() || null,
       categoryId: this.form.categoryId,
       beneficiaryId: this.form.beneficiaryId,
+      originId: this.form.type === 'INCOME' ? this.form.originId : null,
     });
   }
 
@@ -278,6 +336,7 @@ export class TransactionFormDrawerComponent {
       notes: '',
       categoryId: null as string | null,
       beneficiaryId: null as string | null,
+      originId: null as string | null,
     };
   }
 }

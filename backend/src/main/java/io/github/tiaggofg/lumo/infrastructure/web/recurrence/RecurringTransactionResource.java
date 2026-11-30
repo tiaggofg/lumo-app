@@ -73,6 +73,7 @@ public class RecurringTransactionResource {
             Integer dueDay,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String notes
     ) {
     }
@@ -90,6 +91,7 @@ public class RecurringTransactionResource {
             Integer dueDay,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String notes,
             Boolean propagateToOpenTransactions
     ) {
@@ -123,6 +125,7 @@ public class RecurringTransactionResource {
                         request.dueDay(),
                         request.categoryId(),
                         request.beneficiaryId(),
+                        request.originId(),
                         request.notes()
                 )
         );
@@ -150,6 +153,7 @@ public class RecurringTransactionResource {
                         request.dueDay(),
                         request.categoryId(),
                         request.beneficiaryId(),
+                        request.originId(),
                         request.notes(),
                         Boolean.TRUE.equals(request.propagateToOpenTransactions())
                 )

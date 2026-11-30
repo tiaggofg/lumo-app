@@ -106,12 +106,20 @@
 - **Date**: 2026-11-28
 - **Status**: active
 
+### AD-014
+- **Decision**: Separar explicitamente **Beneficiário** (`beneficiary_id` — quem recebe a receita ou de quem é a despesa) e **Origem** (`origin_id` — de quem/de onde vem uma receita `INCOME`) em `transactions` e `recurring_transactions` (`005-add-origin-id.sql`), ambos referenciando o catálogo unificado `beneficiaries` (`Beneficiários e Origens`), com invariante de domínio garantindo `originId = null` para `EXPENSE`, proteção contra exclusão física de pessoa referenciada como `beneficiary_id` ou `origin_id`, filtro `?originId=` em `/api/v1/budgets/{id}/transactions`, e colunas/chips/filtros dedicados no frontend; além de padronizar 100% dos seletores de data e mês com componentes ZardUI próprios (`<z-date-picker>` e `<z-month-picker>` em PT-BR).
+- **Reason**: Refinamento solicitado pelo usuário após validação prática: em receitas como rateios (ex.: *"Tiago recebe da Hellen no rateio da Netflix"*), é necessário distinguir claramente quem recebe (`Beneficiário`) e de quem/de onde o valor vem (`Origem`) em colunas e chips separados, sem duplicar cadastros de pessoas.
+- **Trade-off**: Adiciona coluna nullable `origin_id` em `transactions` e `recurring_transactions` com índice parcial e amplia a tabela desktop de orçamento com a coluna condicional `Origem` (exibida em `Todas` e `Receitas`, oculta em `Despesas`).
+- **Scope**: Projeto inteiro (`backend/`, `frontend/`, `docs/`).
+- **Date**: 2026-11-29
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `08-mobile-ui-ux-polish`
-- **Phase / Task**: Completed (T1..T13 implementadas, aprovadas e publicadas em `main`)
-- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`
+- **Feature**: `09-income-categories-datepickers-ux`
+- **Phase / Task**: Completed & Approved (T1..T10 + refinamento `Beneficiário` / `Origem` concluídos, verificados e aprovados)
+- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`
 - **In-progress** (file:line): none
-- **Next step**: Pronto para próxima feature/spec
+- **Next step**: Pronto para a próxima feature
 - **Blockers**: none
 - **Branch**: main

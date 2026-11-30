@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/002-seed-catalog.sql
   - include:
       file: db/changelog/003-create-auth-schema.sql
+  - include:
+      file: db/changelog/004-seed-reimbursement-category.sql
+  - include:
+      file: db/changelog/005-add-origin-id.sql

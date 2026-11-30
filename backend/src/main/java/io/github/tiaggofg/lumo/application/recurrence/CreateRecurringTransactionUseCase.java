@@ -60,13 +60,33 @@ public class CreateRecurringTransactionUseCase {
             Integer dueDay,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String notes
     ) {
+        public Input(
+                TransactionType type,
+                String description,
+                BigDecimal amount,
+                RecurrenceAmountType amountType,
+                RecurrenceType recurrenceType,
+                String startMonth,
+                String endMonth,
+                Integer totalInstallments,
+                Integer startingInstallment,
+                Integer dueDay,
+                UUID categoryId,
+                UUID beneficiaryId,
+                String notes
+        ) {
+            this(type, description, amount, amountType, recurrenceType, startMonth, endMonth,
+                    totalInstallments, startingInstallment, dueDay, categoryId, beneficiaryId, null, notes);
+        }
     }
 
     public RecurringTransactionOutput.CreateOutput execute(Input input) {
         catalogValidator.validateCategory(input.categoryId(), input.type(), null);
         catalogValidator.validateBeneficiary(input.beneficiaryId(), null);
+        catalogValidator.validateOrigin(input.originId(), input.type(), null);
 
         RecurringTransaction rule = RecurringTransaction.create(
                 input.type(),
@@ -81,6 +101,7 @@ public class CreateRecurringTransactionUseCase {
                 input.dueDay(),
                 input.categoryId(),
                 input.beneficiaryId(),
+                input.originId(),
                 input.notes(),
                 clock.instant()
         );
@@ -92,9 +113,11 @@ public class CreateRecurringTransactionUseCase {
                 ? categoryRepository.findById(saved.getCategoryId()).orElse(null) : null;
         Beneficiary beneficiary = saved.getBeneficiaryId() != null
                 ? beneficiaryRepository.findById(saved.getBeneficiaryId()).orElse(null) : null;
+        Beneficiary origin = saved.getOriginId() != null
+                ? beneficiaryRepository.findById(saved.getOriginId()).orElse(null) : null;
 
         return new RecurringTransactionOutput.CreateOutput(
-                RecurringTransactionOutput.from(saved, category, beneficiary),
+                RecurringTransactionOutput.from(saved, category, beneficiary, origin),
                 materializedBudgetIds
         );
     }

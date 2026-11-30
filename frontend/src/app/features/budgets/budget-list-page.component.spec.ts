@@ -95,4 +95,76 @@ describe('BudgetListPageComponent', () => {
     expect(fixture.nativeElement.innerHTML).not.toContain('emerald-');
     expect(fixture.nativeElement.innerHTML).toContain('2xl:grid-cols-4');
   });
+
+  it('should render z-month-picker without native month input in create budget dialog', async () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/budgets').flush([]);
+    await Promise.resolve();
+
+    component.openCreateDialog();
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('input[type="month"]')).toBeNull();
+    expect(host.querySelector('z-month-picker[data-testid="competence-month-input"]')).toBeTruthy();
+  });
+
+  it('should select a competence month via z-month-picker and submit YYYY-MM to store', async () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/budgets').flush([]);
+    await Promise.resolve();
+
+    component.openCreateDialog();
+    component.newCompetenceMonth = '2026-11';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const trigger = host.querySelector<HTMLButtonElement>('[data-testid="z-month-picker-trigger"]');
+    trigger?.click();
+    fixture.detectChanges();
+
+    host.querySelector<HTMLButtonElement>('[data-testid="z-month-picker-month-08"]')?.click();
+    fixture.detectChanges();
+
+    expect(component.newCompetenceMonth).toBe('2026-08');
+    expect(component.isValidCompetenceMonth()).toBe(true);
+
+    const createSpy = vi.spyOn(store, 'createBudget').mockResolvedValue({
+      id: 'b-aug',
+      competenceMonth: '2026-08',
+      materializedCount: 0,
+      summary: {
+        plannedIncome: 0,
+        realizedIncome: 0,
+        plannedExpense: 0,
+        realizedExpense: 0,
+        plannedBalance: 0,
+        realizedBalance: 0,
+      },
+      createdAt: '',
+      updatedAt: '',
+    });
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    await component.createBudget();
+    expect(createSpy).toHaveBeenCalledWith('2026-08');
+  });
+
+  it('should disable submit when competence month is empty or invalid', async () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/budgets').flush([]);
+    await Promise.resolve();
+
+    component.openCreateDialog();
+    component.newCompetenceMonth = '';
+    fixture.detectChanges();
+
+    expect(component.isValidCompetenceMonth()).toBe(false);
+    const submitBtn = fixture.nativeElement.querySelector(
+      '[data-testid="confirm-create-budget-btn"] button'
+    ) as HTMLButtonElement | null;
+    expect(submitBtn?.disabled).toBe(true);
+  });
 });

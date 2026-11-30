@@ -57,6 +57,9 @@ public class TransactionJpaEntity {
     @Column(name = "beneficiary_id")
     private UUID beneficiaryId;
 
+    @Column(name = "origin_id")
+    private UUID originId;
+
     @Column(name = "source_recurring_transaction_id")
     private UUID sourceRecurringTransactionId;
 
@@ -88,6 +91,7 @@ public class TransactionJpaEntity {
         entity.notes = txn.getNotes();
         entity.categoryId = txn.getCategoryId();
         entity.beneficiaryId = txn.getBeneficiaryId();
+        entity.originId = txn.getOriginId();
         entity.sourceRecurringTransactionId = txn.getSourceRecurringTransactionId();
         if (txn.getInstallment() != null) {
             entity.installmentCurrent = txn.getInstallment().current();
@@ -114,6 +118,7 @@ public class TransactionJpaEntity {
                 notes,
                 categoryId,
                 beneficiaryId,
+                originId,
                 sourceRecurringTransactionId,
                 installment,
                 createdAt,

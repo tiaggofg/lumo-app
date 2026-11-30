@@ -86,7 +86,7 @@ class LiquibaseMigrationIT {
     }
 
     @Test
-    void shouldSeedTwelveDefaultCategoriesAndDefaultFamiliaBeneficiary() {
+    void shouldSeedDefaultCategoriesIncludingReimbursementAndDefaultFamiliaBeneficiary() {
         long expenseCount = ((Number) entityManager.createNativeQuery(
                 "SELECT COUNT(*) FROM categories WHERE type = 'EXPENSE'").getSingleResult()).longValue();
         long incomeCount = ((Number) entityManager.createNativeQuery(
@@ -96,7 +96,49 @@ class LiquibaseMigrationIT {
                 "SELECT name FROM beneficiaries").getResultList();
 
         assertThat(expenseCount).isEqualTo(9L);
-        assertThat(incomeCount).isEqualTo(3L);
+        assertThat(incomeCount).isEqualTo(4L);
         assertThat(beneficiaryNames).contains("Família");
+    }
+
+    @Test
+    void shouldSeedReimbursementIncomeCategoryActive() {
+        @SuppressWarnings("unchecked")
+        List<Object[]> rows = entityManager.createNativeQuery("""
+                SELECT name, type, color, icon, active
+                FROM categories
+                WHERE LOWER(name) = LOWER('Reembolso / Rateio')
+                  AND type = 'INCOME'
+                """).getResultList();
+
+        assertThat(rows).hasSize(1);
+        Object[] row = rows.getFirst();
+        assertThat(row[0]).isEqualTo("Reembolso / Rateio");
+        assertThat(row[1]).isEqualTo("INCOME");
+        assertThat(row[2]).isEqualTo("#0EA5E9");
+        assertThat(row[3]).isEqualTo("pi pi-users");
+        assertThat(row[4]).isEqualTo(Boolean.TRUE);
+    }
+
+    @Test
+    void shouldAddOriginIdColumnsAndPartialIndex() {
+        @SuppressWarnings("unchecked")
+        List<String> tablesWithOrigin = entityManager.createNativeQuery("""
+                SELECT table_name
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND column_name = 'origin_id'
+                """).getResultList();
+
+        assertThat(tablesWithOrigin).contains("transactions", "recurring_transactions");
+
+        @SuppressWarnings("unchecked")
+        List<String> indexDefs = entityManager.createNativeQuery("""
+                SELECT indexdef
+                FROM pg_indexes
+                WHERE schemaname = 'public'
+                  AND indexname = 'idx_transactions_origin_id'
+                """).getResultList();
+
+        assertThat(indexDefs).hasSize(1);
     }
 }

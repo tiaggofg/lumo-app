@@ -101,4 +101,49 @@ describe('CatalogPageComponent', () => {
 
     expect(fixture.nativeElement.innerHTML).not.toContain('emerald-');
   });
+
+  it('should label beneficiaries tab as Beneficiários e Origens with descriptive subtitle', async () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/categories').flush([]);
+    httpMock.expectOne('/api/v1/beneficiaries').flush([
+      { id: 'b1', name: 'Irmã', active: true, createdAt: '', updatedAt: '' },
+    ]);
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const benTab = host.querySelector('[data-testid="tab-beneficiaries"]');
+    expect(benTab?.textContent).toContain('Beneficiários e Origens (1)');
+
+    const subtitle = host.querySelector('[data-testid="catalog-subtitle"]');
+    expect(subtitle?.textContent).toContain('origens de receitas');
+  });
+
+  it('should allow switching to Beneficiários e Origens tab and creating a new origin/payer', async () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/categories').flush([]);
+    httpMock.expectOne('/api/v1/beneficiaries').flush([]);
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    host.querySelector<HTMLButtonElement>('[data-testid="tab-beneficiaries"]')?.click();
+    fixture.detectChanges();
+
+    expect(component.activeTab()).toBe('beneficiaries');
+    const newBtn = host.querySelector('[data-testid="new-beneficiary-btn"]');
+    expect(newBtn).toBeTruthy();
+
+    component.openBeneficiaryDialog();
+    component.beneficiaryName = 'Irmã';
+    const createSpy = vi.spyOn(store, 'createBeneficiary').mockResolvedValue({
+      id: 'b-new',
+      name: 'Irmã',
+      active: true,
+      createdAt: '',
+      updatedAt: '',
+    });
+    await component.saveBeneficiary();
+    expect(createSpy).toHaveBeenCalledWith('Irmã');
+  });
 });

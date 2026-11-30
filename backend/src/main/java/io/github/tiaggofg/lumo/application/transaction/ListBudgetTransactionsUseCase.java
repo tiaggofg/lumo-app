@@ -31,11 +31,14 @@ public class ListBudgetTransactionsUseCase {
             TransactionStatus status,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String search
     ) {
         if (budgetRepository.findById(budgetId).isEmpty()) {
             throw new ResourceNotFoundException("MonthlyBudget not found: " + budgetId);
         }
-        return transactionQueryPort.findByBudgetWithFilters(budgetId, type, status, categoryId, beneficiaryId, search);
+        return transactionQueryPort.findByBudgetWithFilters(
+                budgetId, type, status, categoryId, beneficiaryId, originId, search
+        );
     }
 }

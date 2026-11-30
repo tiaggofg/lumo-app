@@ -45,7 +45,9 @@ public class ActivateRecurringTransactionUseCase {
                 ? categoryRepository.findById(saved.getCategoryId()).orElse(null) : null;
         Beneficiary beneficiary = saved.getBeneficiaryId() != null
                 ? beneficiaryRepository.findById(saved.getBeneficiaryId()).orElse(null) : null;
+        Beneficiary origin = saved.getOriginId() != null
+                ? beneficiaryRepository.findById(saved.getOriginId()).orElse(null) : null;
 
-        return RecurringTransactionOutput.from(saved, category, beneficiary);
+        return RecurringTransactionOutput.from(saved, category, beneficiary, origin);
     }
 }

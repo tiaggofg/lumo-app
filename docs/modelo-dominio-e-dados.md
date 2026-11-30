@@ -17,6 +17,9 @@ classDiagram
     +TransactionStatus status
     +LocalDate dueDate
     +LocalDate paymentDate
+    +UUID categoryId
+    +UUID beneficiaryId
+    +UUID originId
     +Installment installment
   }
   class RecurringTransaction {
@@ -28,6 +31,9 @@ classDiagram
     +CompetenceMonth startMonth
     +CompetenceMonth endMonth
     +Integer dueDay
+    +UUID categoryId
+    +UUID beneficiaryId
+    +UUID originId
     +boolean active
     +boolean hasGeneratedTransactions
     +isEligibleFor(CompetenceMonth) boolean
@@ -72,9 +78,9 @@ classDiagram
 erDiagram
   USERS ||--o{ REFRESH_SESSIONS : owns
   CATEGORIES ||--o{ TRANSACTIONS : classifies
-  BENEFICIARIES ||--o{ TRANSACTIONS : assigns
+  BENEFICIARIES ||--o{ TRANSACTIONS : assigns_beneficiary_or_origin
   CATEGORIES ||--o{ RECURRING_TRANSACTIONS : classifies
-  BENEFICIARIES ||--o{ RECURRING_TRANSACTIONS : assigns
+  BENEFICIARIES ||--o{ RECURRING_TRANSACTIONS : assigns_beneficiary_or_origin
   MONTHLY_BUDGETS ||--o{ TRANSACTIONS : contains
   RECURRING_TRANSACTIONS ||--o{ TRANSACTIONS : materializes
   MONTHLY_BUDGETS ||--o{ RECURRING_OCCURRENCE_EXCLUSIONS : suppresses
@@ -93,6 +99,7 @@ erDiagram
   - `uq_transactions_budget_recurring`: índice único parcial `UNIQUE (monthly_budget_id, source_recurring_transaction_id) WHERE source_recurring_transaction_id IS NOT NULL`
   - `idx_transactions_budget_type_status`: `(monthly_budget_id, type, status)`
   - `idx_transactions_budget_order`: `(monthly_budget_id, due_date ASC NULLS LAST, created_at ASC)`
+  - `idx_transactions_origin_id`: índice parcial `(origin_id) WHERE origin_id IS NOT NULL` (`origin_id` referencia `beneficiaries(id)` apenas para receitas `INCOME`, também presente em `recurring_transactions`)
 - `recurring_occurrence_exclusions`: `PRIMARY KEY (monthly_budget_id, recurring_transaction_id)` com `ON DELETE CASCADE`.
 
 ## 4. Máquina de Estados (`TransactionStatus`)

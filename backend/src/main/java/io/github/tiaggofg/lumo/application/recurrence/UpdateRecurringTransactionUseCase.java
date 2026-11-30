@@ -72,9 +72,31 @@ public class UpdateRecurringTransactionUseCase {
             Integer dueDay,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String notes,
             boolean propagateToOpenTransactions
     ) {
+        public Input(
+                UUID id,
+                TransactionType type,
+                String description,
+                BigDecimal amount,
+                RecurrenceAmountType amountType,
+                RecurrenceType recurrenceType,
+                String startMonth,
+                String endMonth,
+                Integer totalInstallments,
+                Integer startingInstallment,
+                Integer dueDay,
+                UUID categoryId,
+                UUID beneficiaryId,
+                String notes,
+                boolean propagateToOpenTransactions
+        ) {
+            this(id, type, description, amount, amountType, recurrenceType, startMonth, endMonth,
+                    totalInstallments, startingInstallment, dueDay, categoryId, beneficiaryId, null,
+                    notes, propagateToOpenTransactions);
+        }
     }
 
     public RecurringTransactionOutput.UpdateOutput execute(Input input) {
@@ -83,6 +105,7 @@ public class UpdateRecurringTransactionUseCase {
 
         catalogValidator.validateCategory(input.categoryId(), input.type(), rule.getCategoryId());
         catalogValidator.validateBeneficiary(input.beneficiaryId(), rule.getBeneficiaryId());
+        catalogValidator.validateOrigin(input.originId(), input.type(), rule.getOriginId());
 
         Instant now = clock.instant();
         rule.updateDefinition(
@@ -98,6 +121,7 @@ public class UpdateRecurringTransactionUseCase {
                 input.dueDay(),
                 input.categoryId(),
                 input.beneficiaryId(),
+                input.originId(),
                 input.notes(),
                 now
         );
@@ -119,6 +143,7 @@ public class UpdateRecurringTransactionUseCase {
                         newDueDate,
                         saved.getCategoryId(),
                         saved.getBeneficiaryId(),
+                        saved.getOriginId(),
                         saved.getNotes(),
                         now
                 );
@@ -131,9 +156,11 @@ public class UpdateRecurringTransactionUseCase {
                 ? categoryRepository.findById(saved.getCategoryId()).orElse(null) : null;
         Beneficiary beneficiary = saved.getBeneficiaryId() != null
                 ? beneficiaryRepository.findById(saved.getBeneficiaryId()).orElse(null) : null;
+        Beneficiary origin = saved.getOriginId() != null
+                ? beneficiaryRepository.findById(saved.getOriginId()).orElse(null) : null;
 
         return new RecurringTransactionOutput.UpdateOutput(
-                RecurringTransactionOutput.from(saved, category, beneficiary),
+                RecurringTransactionOutput.from(saved, category, beneficiary, origin),
                 propagatedCount
         );
     }

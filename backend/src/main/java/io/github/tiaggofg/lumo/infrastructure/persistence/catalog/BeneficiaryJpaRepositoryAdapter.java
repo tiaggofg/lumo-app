@@ -66,9 +66,11 @@ public class BeneficiaryJpaRepositoryAdapter implements BeneficiaryRepository {
     public boolean isReferencedInAnyRecord(UUID beneficiaryId) {
         Number count = (Number) entityManager.createNativeQuery("""
                 SELECT (
-                    SELECT COUNT(*) FROM transactions WHERE beneficiary_id = :beneficiaryId
+                    SELECT COUNT(*) FROM transactions
+                    WHERE beneficiary_id = :beneficiaryId OR origin_id = :beneficiaryId
                 ) + (
-                    SELECT COUNT(*) FROM recurring_transactions WHERE beneficiary_id = :beneficiaryId
+                    SELECT COUNT(*) FROM recurring_transactions
+                    WHERE beneficiary_id = :beneficiaryId OR origin_id = :beneficiaryId
                 )
                 """)
                 .setParameter("beneficiaryId", beneficiaryId)

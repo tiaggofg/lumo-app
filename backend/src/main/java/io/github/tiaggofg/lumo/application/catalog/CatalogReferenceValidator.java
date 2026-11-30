@@ -17,6 +17,8 @@ import java.util.UUID;
 @ApplicationScoped
 public class CatalogReferenceValidator {
 
+    private static final String INACTIVE_SUFFIX = "' is inactive and cannot be assigned.";
+
     private final CategoryRepository categoryRepository;
     private final BeneficiaryRepository beneficiaryRepository;
 
@@ -44,7 +46,7 @@ public class CatalogReferenceValidator {
         boolean unchanged = Objects.equals(categoryId, previousCategoryId);
         if (!category.isActive() && !unchanged) {
             throw new BusinessRuleViolationException(
-                    "Category '" + category.getName() + "' is inactive and cannot be assigned.");
+                    "Category '" + category.getName() + INACTIVE_SUFFIX);
         }
     }
 
@@ -57,7 +59,20 @@ public class CatalogReferenceValidator {
         boolean unchanged = Objects.equals(beneficiaryId, previousBeneficiaryId);
         if (!beneficiary.isActive() && !unchanged) {
             throw new BusinessRuleViolationException(
-                    "Beneficiary '" + beneficiary.getName() + "' is inactive and cannot be assigned.");
+                    "Beneficiary '" + beneficiary.getName() + INACTIVE_SUFFIX);
+        }
+    }
+
+    public void validateOrigin(UUID originId, TransactionType type, UUID previousOriginId) {
+        if (originId == null || type != TransactionType.INCOME) {
+            return;
+        }
+        Beneficiary origin = beneficiaryRepository.findById(originId)
+                .orElseThrow(() -> new ResourceNotFoundException("Origin not found: " + originId));
+        boolean unchanged = Objects.equals(originId, previousOriginId);
+        if (!origin.isActive() && !unchanged) {
+            throw new BusinessRuleViolationException(
+                    "Origin '" + origin.getName() + INACTIVE_SUFFIX);
         }
     }
 }

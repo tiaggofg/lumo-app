@@ -99,6 +99,8 @@ export interface Transaction {
   categoryColor: string | null;
   beneficiaryId: string | null;
   beneficiaryName: string | null;
+  originId?: string | null;
+  originName?: string | null;
   sourceRecurringTransactionId: string | null;
   installmentCurrent: number | null;
   installmentTotal: number | null;
@@ -116,6 +118,7 @@ export interface TransactionPayload {
   notes?: string | null;
   categoryId?: string | null;
   beneficiaryId?: string | null;
+  originId?: string | null;
 }
 
 export interface ConfirmEstimatePayload {
@@ -142,6 +145,8 @@ export interface RecurringTransaction {
   categoryColor: string | null;
   beneficiaryId: string | null;
   beneficiaryName: string | null;
+  originId?: string | null;
+  originName?: string | null;
   notes: string | null;
   active: boolean;
   hasGeneratedTransactions: boolean;
@@ -162,6 +167,7 @@ export interface RecurringTransactionPayload {
   dueDay?: number | null;
   categoryId?: string | null;
   beneficiaryId?: string | null;
+  originId?: string | null;
   notes?: string | null;
   propagateToOpenTransactions?: boolean;
 }

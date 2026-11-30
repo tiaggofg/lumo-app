@@ -224,7 +224,7 @@ class RecurringUseCasesTest {
         when(recurringRepository.findById(rule.getId())).thenReturn(Optional.of(rule));
         when(queryPort.findOutputById(txn.getId())).thenReturn(Optional.of(new TransactionQueryPort.TransactionOutput(
                 txn.getId(), budgetId, TransactionType.EXPENSE, "Água", new BigDecimal("195.64"),
-                TransactionStatus.PENDING, txn.getDueDate(), null, null, null, null, null, null, null,
+                TransactionStatus.PENDING, txn.getDueDate(), null, null, null, null, null, null, null, null, null,
                 rule.getId(), null, null, txn.getCreatedAt(), txn.getUpdatedAt())));
 
         ConfirmEstimateUseCase useCase = new ConfirmEstimateUseCase(
@@ -236,5 +236,47 @@ class RecurringUseCasesTest {
         assertThat(output.amount()).isEqualByComparingTo("195.64");
         assertThat(rule.getAmount().amount()).isEqualByComparingTo("195.64");
         verify(recurringRepository).save(eq(rule));
+    }
+
+    @Test
+    void shouldMaterializeOriginIdForIncomeRecurrenceAndClearForExpense() {
+        UUID budgetId = UUID.randomUUID();
+        UUID beneficiaryId = UUID.randomUUID();
+        UUID originId = UUID.randomUUID();
+
+        RecurringTransaction incomeRule = RecurringTransaction.create(
+                TransactionType.INCOME, "Rateio Netflix", Money.positive(new BigDecimal("27.95")),
+                RecurrenceAmountType.FIXED, RecurrenceType.INDEFINITE,
+                CompetenceMonth.parse("2026-11"), null, null, null, 10, null, beneficiaryId, originId,
+                null, FIXED_CLOCK.instant());
+        Transaction materialized = incomeRule.materializeFor(budgetId, CompetenceMonth.parse("2026-11"), FIXED_CLOCK.instant());
+        assertThat(materialized.getBeneficiaryId()).isEqualTo(beneficiaryId);
+        assertThat(materialized.getOriginId()).isEqualTo(originId);
+
+        RecurringTransaction expenseRule = RecurringTransaction.create(
+                TransactionType.EXPENSE, "Netflix", Money.positive(new BigDecimal("55.90")),
+                RecurrenceAmountType.FIXED, RecurrenceType.INDEFINITE,
+                CompetenceMonth.parse("2026-11"), null, null, null, 10, null, beneficiaryId, originId,
+                null, FIXED_CLOCK.instant());
+        assertThat(expenseRule.getOriginId()).isNull();
+
+        // Manual transaction originId lifecycle (create, update to EXPENSE clears originId, propagate preserves)
+        Transaction manualIncome = Transaction.createManual(
+                budgetId, TransactionType.INCOME, "Rateio Netflix", Money.positive(new BigDecimal("27.95")),
+                TransactionStatus.PENDING, null, null, null, null, beneficiaryId, originId,
+                java.time.LocalDate.of(2026, 11, 29), FIXED_CLOCK.instant());
+        assertThat(manualIncome.getOriginId()).isEqualTo(originId);
+
+        manualIncome.updateDetails(
+                TransactionType.EXPENSE, "Netflix", Money.positive(new BigDecimal("55.90")),
+                TransactionStatus.PENDING, null, null, null, null, beneficiaryId, originId,
+                java.time.LocalDate.of(2026, 11, 29), FIXED_CLOCK.instant());
+        assertThat(manualIncome.getOriginId()).isNull();
+
+        UUID newOriginId = UUID.randomUUID();
+        materialized.applyRecurrencePropagation(
+                "Rateio Netflix Atualizado", Money.positive(new BigDecimal("30.00")), null,
+                null, beneficiaryId, newOriginId, null, FIXED_CLOCK.instant());
+        assertThat(materialized.getOriginId()).isEqualTo(newOriginId);
     }
 }

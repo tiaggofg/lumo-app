@@ -18,6 +18,7 @@ public interface TransactionQueryPort {
             TransactionStatus status,
             UUID categoryId,
             UUID beneficiaryId,
+            UUID originId,
             String search
     );
 
@@ -38,6 +39,8 @@ public interface TransactionQueryPort {
             String categoryColor,
             UUID beneficiaryId,
             String beneficiaryName,
+            UUID originId,
+            String originName,
             UUID sourceRecurringTransactionId,
             Integer installmentCurrent,
             Integer installmentTotal,

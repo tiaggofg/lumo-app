@@ -29,6 +29,8 @@ public record RecurringTransactionOutput(
         String categoryColor,
         UUID beneficiaryId,
         String beneficiaryName,
+        UUID originId,
+        String originName,
         String notes,
         boolean active,
         boolean hasGeneratedTransactions,
@@ -38,7 +40,8 @@ public record RecurringTransactionOutput(
     public static RecurringTransactionOutput from(
             RecurringTransaction rule,
             Category category,
-            Beneficiary beneficiary
+            Beneficiary beneficiary,
+            Beneficiary origin
     ) {
         return new RecurringTransactionOutput(
                 rule.getId(),
@@ -57,6 +60,8 @@ public record RecurringTransactionOutput(
                 category != null ? category.getColor() : null,
                 rule.getBeneficiaryId(),
                 beneficiary != null ? beneficiary.getName() : null,
+                rule.getOriginId(),
+                origin != null ? origin.getName() : null,
                 rule.getNotes(),
                 rule.isActive(),
                 rule.hasGeneratedTransactions(),

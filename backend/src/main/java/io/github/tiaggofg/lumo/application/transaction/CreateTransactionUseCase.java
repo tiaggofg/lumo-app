@@ -50,7 +50,8 @@ public class CreateTransactionUseCase {
             LocalDate paymentDate,
             String notes,
             UUID categoryId,
-            UUID beneficiaryId
+            UUID beneficiaryId,
+            UUID originId
     ) {
     }
 
@@ -61,6 +62,7 @@ public class CreateTransactionUseCase {
 
         catalogValidator.validateCategory(input.categoryId(), input.type(), null);
         catalogValidator.validateBeneficiary(input.beneficiaryId(), null);
+        catalogValidator.validateOrigin(input.originId(), input.type(), null);
 
         Transaction transaction = Transaction.createManual(
                 input.monthlyBudgetId(),
@@ -73,6 +75,7 @@ public class CreateTransactionUseCase {
                 input.notes(),
                 input.categoryId(),
                 input.beneficiaryId(),
+                input.originId(),
                 LocalDate.now(clock),
                 clock.instant()
         );

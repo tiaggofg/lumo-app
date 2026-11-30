@@ -50,7 +50,8 @@ public class BudgetTransactionResource {
             LocalDate paymentDate,
             String notes,
             UUID categoryId,
-            UUID beneficiaryId
+            UUID beneficiaryId,
+            UUID originId
     ) {
     }
 
@@ -61,9 +62,10 @@ public class BudgetTransactionResource {
             @QueryParam("status") TransactionStatus status,
             @QueryParam("categoryId") UUID categoryId,
             @QueryParam("beneficiaryId") UUID beneficiaryId,
+            @QueryParam("originId") UUID originId,
             @QueryParam("search") String search
     ) {
-        return listBudgetTransactionsUseCase.execute(budgetId, type, status, categoryId, beneficiaryId, search);
+        return listBudgetTransactionsUseCase.execute(budgetId, type, status, categoryId, beneficiaryId, originId, search);
     }
 
     @POST
@@ -82,7 +84,8 @@ public class BudgetTransactionResource {
                         request.paymentDate(),
                         request.notes(),
                         request.categoryId(),
-                        request.beneficiaryId()
+                        request.beneficiaryId(),
+                        request.originId()
                 )
         );
         return Response.status(Response.Status.CREATED).entity(created).build();

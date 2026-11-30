@@ -47,7 +47,7 @@ flowchart LR
   Shell --> Detail["/budgets/:id — BudgetDetailPageComponent (Botão Voltar Responsivo + 3 KPIs com Tooltip Previsto + Filtros 2 Colunas Mobile + Tabela Status 1-clique)"]
   Shell --> Rec["/recurrences — RecurrencesPageComponent (Cards em 3 zonas + Ações compactas com [zTooltip])"]
   Shell --> Cat["/catalog — CatalogPageComponent"]
-  Shell --> ZUI["shared/ui/ — ZardUI Primitives (z-button, z-dialog/z-confirm-dialog bottom-sheet mobile, z-toast-viewport, z-select viewport-fixed sem auto-foco, zTooltip touch+clamping, z-input-number)"]
+  Shell --> ZUI["shared/ui/ — ZardUI Primitives (z-button, z-dialog/z-confirm-dialog bottom-sheet mobile, z-toast-viewport, z-select viewport-fixed sem auto-foco, z-date-picker/z-month-picker PT-BR, zTooltip touch+clamping, z-input-number)"]
   Shell --> Theme["ThemeService (system | light | dark + matchMedia + localStorage + cross-tab sync)"]
   Dash --> Store["BudgetsStoreService (Signals)"]
   Budgets --> Store
