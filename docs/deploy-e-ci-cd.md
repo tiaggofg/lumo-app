@@ -107,6 +107,8 @@ O repositório oferece dois arquivos Compose dedicados de produção (ambos com 
 | `LUMO_AUTH_COOKIE_SECURE` | Não | `true` | Marca cookies `HttpOnly` como `Secure` (obrigatório `true` quando `SameSite=NONE`) |
 | `LUMO_AUTH_COOKIE_SAME_SITE` | Não | `LAX` | Política `SameSite` dos cookies (`LAX`, `NONE` ou `STRICT`) — veja tabela abaixo |
 | `LUMO_ALLOWED_EMAILS` | Não | `""` | Allowlist opcional de e-mails separados por vírgula (vazio = confia nos *Test users* do Google Cloud) |
+| `LUMO_OPEN_FINANCE_ENCRYPTION_KEY` | Não | `""` | Chave mestra (≥ 32 bytes) para criptografar `clientSecret`/`webhookSecret` da Pluggy com `AES-256-GCM` (quando ausente em `%prod`, apenas operações Open Finance retornam `503`) |
+| `LUMO_BACKEND_PUBLIC_URL` | Não | `""` | URL pública HTTPS do backend usada para montar a URL pronta de Webhook exibida na aba `Conexões` (ex.: `https://api.lumo.seudominio.com`) |
 | `JAVA_OPTS_APPEND` | Não | Ver tabela acima | Flags extras da JVM (heap, GC, propriedades Quarkus) |
 
 ---

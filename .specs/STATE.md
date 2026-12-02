@@ -114,12 +114,20 @@
 - **Date**: 2026-11-29
 - **Status**: active
 
+### AD-015
+- **Decision**: Pivotar definitivamente da leitura de arquivos PDF/CSV/OFX de extratos e faturas para integração direta via **Open Finance Brasil com a Pluggy API / Meu Pluggy (`meu.pluggy.ai`, `https://api.pluggy.ai`)** em um bounded context isolado (`openfinance`), adotando: (1) suporte a múltiplas credenciais Pluggy cadastráveis na UI com segredos (`clientSecret`, `webhookSecret`) criptografados em repouso via `AES-256-GCM` (`LUMO_OPEN_FINANCE_ENCRYPTION_KEY`) + vínculo manual de `itemId` e Widget `pluggy-connect-sdk`; (2) consumo exclusivo de `GET /v2/transactions` (cursor `after`) e `GET /bills` com sincronização manual + Webhooks validados por `X-Pluggy-Signature` (`HMAC-SHA256`, janela de 5 min) em `/api/v1/open-finance/webhooks/pluggy/{connectionId}`; (3) **Caixa de Entrada (Inbox)** obrigatória para revisão/importação/conciliação com `MonthlyBudget` sem duplicar `RecurringTransaction`; e (4) modelo de **fatura consolidada** para cartões de crédito (1 lançamento no mês de vencimento, incluindo fatura aberta `ESTIMATED` atualizável até o fechamento sem nunca tocar `SETTLED`, mantendo compras detalhadas na tela do cartão).
+- **Reason**: Parsers de arquivos variam entre bancos e carecem de IDs estáveis; o Meu Pluggy oferece acesso gratuito pessoal ao Open Finance (até 5 conexões por conta) com dados estruturados, e a separação Inbox + fatura consolidada preserva integralmente o modelo de orçamento mensal e recorrências do Lumo (`AD-004`, `AD-006`) dentro dos limites de RAM da VPS (`AD-013`).
+- **Trade-off**: Introduz dependência externa da Pluggy (limite de 5 bancos por conta pessoal Meu Pluggy), exige gerenciamento de chave mestra de criptografia `LUMO_OPEN_FINANCE_ENCRYPTION_KEY` em produção e adiciona o pacote `pluggy-connect-sdk` no frontend.
+- **Scope**: Projeto inteiro (`backend/`, `frontend/`, `docker-compose*.yml`, `docs/`).
+- **Date**: 2026-12-01
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `09-income-categories-datepickers-ux`
-- **Phase / Task**: Completed & Approved (T1..T10 + refinamento `Beneficiário` / `Origem` concluídos, verificados e aprovados)
-- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`
+- **Feature**: `10-pluggy-open-finance` (`.specs/features/10-pluggy-open-finance/`)
+- **Phase / Task**: Implementation & Verification Complete (`T1..T32` implementadas e verificadas; aguardando aprovação do usuário para commit/push)
+- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `10-pluggy-open-finance` (awaiting commit/push approval)
 - **In-progress** (file:line): none
-- **Next step**: Pronto para a próxima feature
+- **Next step**: Aguardar aprovação explícita do usuário para realizar `git add`, `git commit` (Conventional Commits) e `git push`.
 - **Blockers**: none
 - **Branch**: main

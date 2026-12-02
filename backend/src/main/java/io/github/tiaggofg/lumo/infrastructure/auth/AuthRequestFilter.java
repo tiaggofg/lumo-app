@@ -18,10 +18,15 @@ import jakarta.ws.rs.ext.Provider;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Provider
 @Priority(Priorities.AUTHENTICATION)
 public class AuthRequestFilter implements ContainerRequestFilter {
+
+    private static final Pattern PLUGGY_WEBHOOK_PATH = Pattern.compile(
+            "^/api/v1/open-finance/webhooks/pluggy/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    );
 
     private static final Set<String> PUBLIC_API_PATHS = Set.of(
             "/api/v1/auth/providers",
@@ -54,7 +59,9 @@ public class AuthRequestFilter implements ContainerRequestFilter {
         }
 
         String path = normalizePath(requestContext.getUriInfo().getPath());
-        if (!path.startsWith("/api/v1/") || PUBLIC_API_PATHS.contains(path)) {
+        if (!path.startsWith("/api/v1/")
+                || PUBLIC_API_PATHS.contains(path)
+                || ("POST".equalsIgnoreCase(requestContext.getMethod()) && PLUGGY_WEBHOOK_PATH.matcher(path).matches())) {
             return;
         }
 

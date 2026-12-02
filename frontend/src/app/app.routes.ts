@@ -52,6 +52,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/catalog/catalog-page.component').then((m) => m.CatalogPageComponent),
       },
+      {
+        path: 'open-finance',
+        loadComponent: () =>
+          import('./features/open-finance/open-finance-page.component').then(
+            (m) => m.OpenFinancePageComponent
+          ),
+      },
     ],
   },
   {

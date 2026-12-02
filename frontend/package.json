@@ -20,6 +20,7 @@
     "@angular/router": "^22.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "chart.js": "^4.6.2",
+    "pluggy-connect-sdk": "^2.16.0",
     "postcss": "^8.5.33",
     "primeicons": "^8.0.2",
     "rxjs": "~7.8.0",

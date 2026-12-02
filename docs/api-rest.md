@@ -63,3 +63,34 @@
 | `PATCH` | `/api/v1/recurring-transactions/{id}/deactivate` | Desativa regra com `removeFutureOpenTransactions` opt-in |
 | `PATCH` | `/api/v1/recurring-transactions/{id}/activate` | Reativa regra |
 | `DELETE` | `/api/v1/recurring-transactions/{id}` | Exclui regra se nunca gerou transações (`204`, `409`) |
+
+### Open Finance — Pluggy / Meu Pluggy (`/api/v1/open-finance`, `AD-015`)
+> Todos os endpoints exigem cookie `lumo_access`, exceto `POST /api/v1/open-finance/webhooks/pluggy/{connectionId}` que autentica via assinatura `X-Pluggy-Signature` (`HMAC-SHA256`, tolerância de 5 min).
+
+| Método | Endpoint | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/open-finance/connections` | Lista conexões Pluggy (`encryptionConfigured`, `webhookUrl`, `hasWebhookSecret`, `items[]`; sem segredos) |
+| `POST` | `/api/v1/open-finance/connections` | Valida via Pluggy `/auth`, criptografa segredos (`AES-256-GCM`) e cria conexão (`201`, `400`, `409`, `422`, `503`) |
+| `PUT` | `/api/v1/open-finance/connections/{id}` | Atualiza conexão preservando segredos omitidos (`200`, `404`, `422`, `503`) |
+| `DELETE` | `/api/v1/open-finance/connections/{id}` | Remove conexão e espelho Open Finance preservando `MonthlyBudget` (`204`, `404`) |
+| `POST` | `/api/v1/open-finance/connections/{id}/connect-token` | Emite `connectToken` (opcional `?itemId=` para `updateItem`) |
+| `POST` | `/api/v1/open-finance/connections/{id}/items` | Vincula `itemId` (`GET /items/{id}`) e executa sincronização inicial (`201`, `400`, `409`) |
+| `DELETE` | `/api/v1/open-finance/items/{itemId}` | Remove item preservando `MonthlyBudget` (`204`, `404`) |
+| `POST` | `/api/v1/open-finance/items/{itemId}/sync` | Sincroniza item sob demanda (cooldown 5m em `PATCH /items/{id}`, `409` se em andamento) |
+| `POST` | `/api/v1/open-finance/sync` | Sincroniza todos os itens ativos com isolamento de falhas parciais |
+| `POST` | `/api/v1/open-finance/webhooks/pluggy/{connectionId}` | Recebe webhooks Pluggy validados por `X-Pluggy-Signature` (`200`, `401`) |
+| `GET` | `/api/v1/open-finance/overview` | Saldo bancário consolidado, contas `BANK`, cartões `CREDIT_CARD` e `pendingInboxCount` |
+| `PATCH` | `/api/v1/open-finance/accounts/{accountId}` | Edita apelido (`customName`), `defaultBeneficiaryId` e `syncToInbox` |
+| `GET` | `/api/v1/open-finance/accounts/{accountId}/credit-card` | Detalhe do cartão: faturas (`OPEN` primeiro) e compras filtráveis sem acentos (`?billId=&search=`) |
+| `GET` | `/api/v1/open-finance/inbox` | Lista Caixa de Entrada filtrável (`?status=&accountId=&sourceType=&competenceMonth=&search=`) |
+| `GET` | `/api/v1/open-finance/inbox/{sourceType}/{id}/candidates` | Candidatos ranqueados do `MonthlyBudget` para conciliação (`?competenceMonth=`) |
+| `POST` | `/api/v1/open-finance/inbox/{sourceType}/{id}/import` | Importa item como nova `Transaction` criando `MonthlyBudget` se ausente (`201`, `409`) |
+| `POST` | `/api/v1/open-finance/inbox/batch-import` | Importação em lote com isolamento de falhas individuais |
+| `POST` | `/api/v1/open-finance/inbox/{sourceType}/{id}/reconcile` | Concilia item com `Transaction` existente atualizando valor, status e `paymentDate` |
+| `PATCH` | `/api/v1/open-finance/inbox/{sourceType}/{id}/ignore` | Marca item `PENDING_REVIEW` como `IGNORED` |
+| `POST` | `/api/v1/open-finance/inbox/batch-ignore` | Ignora lote de itens `PENDING_REVIEW` |
+| `PATCH` | `/api/v1/open-finance/inbox/{sourceType}/{id}/restore` | Restaura item `IGNORED` para `PENDING_REVIEW` |
+| `GET` | `/api/v1/open-finance/category-mappings` | Lista categorias Pluggy PT-BR e mapeamentos ativos (`?search=`) |
+| `POST` | `/api/v1/open-finance/categories/sync` | Sincroniza catálogo `GET /categories` da Pluggy |
+| `PUT` | `/api/v1/open-finance/category-mappings/{pluggyCategoryId}` | Cria/atualiza mapeamento Pluggy → categoria ativa do Lumo |
+| `DELETE` | `/api/v1/open-finance/category-mappings/{pluggyCategoryId}` | Remove mapeamento (`204`, `404`) |

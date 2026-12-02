@@ -8,6 +8,7 @@ import io.github.tiaggofg.lumo.domain.transaction.TransactionRepository;
 import jakarta.inject.Inject;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.UUID;
 
 @Command
@@ -15,16 +16,27 @@ public class DeleteTransactionUseCase {
 
     private final TransactionRepository transactionRepository;
     private final RecurringOccurrenceExclusionPort exclusionPort;
+    private final OpenFinanceUnlinkPort openFinanceUnlinkPort;
     private final Clock clock;
 
-    @Inject
     public DeleteTransactionUseCase(
             TransactionRepository transactionRepository,
             RecurringOccurrenceExclusionPort exclusionPort,
             Clock clock
     ) {
+        this(transactionRepository, exclusionPort, (txId, now) -> { }, clock);
+    }
+
+    @Inject
+    public DeleteTransactionUseCase(
+            TransactionRepository transactionRepository,
+            RecurringOccurrenceExclusionPort exclusionPort,
+            OpenFinanceUnlinkPort openFinanceUnlinkPort,
+            Clock clock
+    ) {
         this.transactionRepository = transactionRepository;
         this.exclusionPort = exclusionPort;
+        this.openFinanceUnlinkPort = openFinanceUnlinkPort;
         this.clock = clock;
     }
 
@@ -32,13 +44,15 @@ public class DeleteTransactionUseCase {
         Transaction transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found: " + id));
 
+        Instant now = clock.instant();
         if (transaction.getSourceRecurringTransactionId() != null) {
             exclusionPort.recordExclusion(
                     transaction.getMonthlyBudgetId(),
                     transaction.getSourceRecurringTransactionId(),
-                    clock.instant()
+                    now
             );
         }
+        openFinanceUnlinkPort.unlinkTransaction(id, now);
         transactionRepository.deleteById(id);
     }
 }

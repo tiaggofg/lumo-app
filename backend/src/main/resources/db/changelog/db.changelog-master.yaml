@@ -9,3 +9,7 @@ databaseChangeLog:
       file: db/changelog/004-seed-reimbursement-category.sql
   - include:
       file: db/changelog/005-add-origin-id.sql
+  - include:
+      file: db/changelog/006-create-open-finance-schema.sql
+  - include:
+      file: db/changelog/007-seed-pluggy-category-mappings.sql

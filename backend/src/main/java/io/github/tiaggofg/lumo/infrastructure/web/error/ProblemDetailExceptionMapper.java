@@ -4,6 +4,9 @@ import io.github.tiaggofg.lumo.domain.auth.AccountDisabledException;
 import io.github.tiaggofg.lumo.domain.auth.DevLoginDisabledException;
 import io.github.tiaggofg.lumo.domain.auth.EmailNotAllowedException;
 import io.github.tiaggofg.lumo.domain.auth.UnauthorizedException;
+import io.github.tiaggofg.lumo.domain.openfinance.InvalidWebhookSignatureException;
+import io.github.tiaggofg.lumo.domain.openfinance.OpenFinanceUnavailableException;
+import io.github.tiaggofg.lumo.domain.openfinance.PluggyGatewayException;
 import io.github.tiaggofg.lumo.domain.shared.BusinessRuleViolationException;
 import io.github.tiaggofg.lumo.domain.shared.DomainValidationException;
 import io.github.tiaggofg.lumo.domain.shared.ResourceConflictException;
@@ -65,15 +68,50 @@ public class ProblemDetailExceptionMapper implements ExceptionMapper<Throwable> 
             );
         }
 
-        if (exception instanceof UnauthorizedException unauthorizedEx) {
+        if (exception instanceof UnauthorizedException || exception instanceof InvalidWebhookSignatureException) {
             return buildResponse(
                     Response.Status.UNAUTHORIZED.getStatusCode(),
                     "https://lumo.local/problems/unauthorized",
                     "Unauthorized",
-                    unauthorizedEx.getMessage(),
+                    exception.getMessage(),
                     instance,
                     null
             );
+        }
+
+        if (exception instanceof OpenFinanceUnavailableException unavailableEx) {
+            return buildResponse(
+                    Response.Status.SERVICE_UNAVAILABLE.getStatusCode(),
+                    "https://lumo.local/problems/service-unavailable",
+                    "Service Unavailable",
+                    unavailableEx.getMessage(),
+                    instance,
+                    null
+            );
+        }
+
+        if (exception instanceof PluggyGatewayException gatewayEx) {
+            int status = gatewayEx.getHttpStatus() >= 400 ? gatewayEx.getHttpStatus() : 502;
+            String title = switch (status) {
+                case 429 -> "Too Many Requests";
+                case 504 -> "Gateway Timeout";
+                default -> "Bad Gateway";
+            };
+            ProblemDetail body = new ProblemDetail(
+                    "https://lumo.local/problems/open-finance-gateway",
+                    title,
+                    status,
+                    gatewayEx.getMessage(),
+                    instance,
+                    null
+            );
+            Response.ResponseBuilder builder = Response.status(status)
+                    .type(PROBLEM_JSON)
+                    .entity(body);
+            if (gatewayEx.getRetryAfterSeconds() != null && gatewayEx.getRetryAfterSeconds() > 0) {
+                builder.header("Retry-After", gatewayEx.getRetryAfterSeconds());
+            }
+            return builder.build();
         }
 
         if (exception instanceof AccountDisabledException || exception instanceof EmailNotAllowedException) {

@@ -327,6 +327,7 @@ export class AppShellComponent {
     { label: 'Dashboard', route: '/dashboard', icon: 'pi pi-chart-pie' },
     { label: 'Orçamentos', route: '/budgets', icon: 'pi pi-wallet' },
     { label: 'Recorrências', route: '/recurrences', icon: 'pi pi-sync' },
+    { label: 'Open Finance', route: '/open-finance', icon: 'pi pi-building-columns' },
     { label: 'Cadastros', route: '/catalog', icon: 'pi pi-tags' },
   ];
 

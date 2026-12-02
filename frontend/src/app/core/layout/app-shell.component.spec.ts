@@ -48,11 +48,12 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     const navRoutes = fixture.componentInstance.navItems.map((i) => i.route);
-    expect(navRoutes).toEqual(['/dashboard', '/budgets', '/recurrences', '/catalog']);
+    expect(navRoutes).toEqual(['/dashboard', '/budgets', '/recurrences', '/open-finance', '/catalog']);
 
     expect(fixture.nativeElement.textContent).toContain('Dashboard');
     expect(fixture.nativeElement.textContent).toContain('Orçamentos');
     expect(fixture.nativeElement.textContent).toContain('Recorrências');
+    expect(fixture.nativeElement.textContent).toContain('Open Finance');
     expect(fixture.nativeElement.textContent).toContain('Cadastros');
     expect(fixture.nativeElement.querySelector('app-lumo-logo')).toBeTruthy();
 

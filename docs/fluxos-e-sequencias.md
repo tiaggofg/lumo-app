@@ -43,7 +43,7 @@ sequenceDiagram
   FE-->>U: Redireciona para /budgets/:id
 ```
 
-## 2. Confirmação de Estimativa + Atualização Opcional de Template
+## 3. Confirmação de Estimativa + Atualização Opcional de Template
 
 ```mermaid
 sequenceDiagram
@@ -62,4 +62,37 @@ sequenceDiagram
   end
   API-->>FE: 200 OK
   FE-->>U: Atualiza lista e cards Previsto vs. Realizado
+```
+
+## 4. Open Finance (Pluggy / Meu Pluggy): Sync Incremental, Fatura Aberta e Caixa de Entrada (`AD-013`)
+
+```mermaid
+sequenceDiagram
+  actor U as Usuário
+  participant FE as Angular SPA (/open-finance)
+  participant API as Open Finance Resources
+  participant SYNC as SyncBankItemUseCase
+  participant PLG as Pluggy API (api.pluggy.ai)
+  participant DB as PostgreSQL
+
+  Note over PLG,API: Gatilho via Webhook HMAC-SHA256 (POST /webhooks/pluggy/{id}) ou clique em "Sincronizar agora"
+  FE->>API: POST /api/v1/open-finance/items/{id}/sync
+  API->>SYNC: syncItem(bankItemId, allowRemoteRefresh=true)
+  SYNC->>PLG: PATCH /items/{id} (fallback GET /items/{id} se 403 no Meu Pluggy)
+  SYNC->>PLG: GET /accounts?itemId=...
+  loop Para cada conta de cartão de crédito
+    SYNC->>PLG: GET /bills?accountId=... (e /bills/{id}/transactions com fallback 403/404)
+    SYNC->>PLG: GET /v2/transactions?accountId=...&dateFrom=... (paginação cursor `after`)
+    SYNC->>SYNC: Separa parcelas futuras (date > openDueDate) e calcula fatura OPEN = balance - parcelasFuturas
+    SYNC->>DB: Upsert CreditCardBill + atualiza Transaction ESTIMATED vinculada (OF-22)
+  end
+  loop Para cada conta bancária
+    SYNC->>PLG: GET /v2/transactions?accountId=...&dateFrom=... (overlap 7 dias)
+    SYNC->>SYNC: Aplica InboxHeuristicClassifier (pagamento de fatura / transferência entre contas)
+    SYNC->>DB: Upsert BankTransaction preservando IMPORTED / RECONCILED / IGNORED
+  end
+  API-->>FE: 200 SyncSummary
+  U->>FE: Revisa Caixa de Entrada (Importar, Conciliar ou Ignorar)
+  FE->>API: POST /api/v1/open-finance/inbox/{sourceType}/{id}/import|reconcile
+  API->>DB: Cria/vincula Transaction no orçamento mensal correspondente
 ```

@@ -19,3 +19,8 @@
 
 ## Evolução Futura
 - Isolamento multi-tenant por `Household` nas tabelas financeiras.
+
+## Segurança Open Finance (`AD-015`)
+- **Criptografia de Segredos em Repouso**: `clientSecret` e `webhookSecret` das aplicações Pluggy são criptografados com **`AES-256-GCM`** (IV aleatório de 12 bytes por operação, prefixo `v1:`) usando chave derivada via SHA-256 de `LUMO_OPEN_FINANCE_ENCRYPTION_KEY` (mínimo 32 bytes). Quando a variável está ausente ou curta em `%prod`, o restante do Lumo opera normalmente e operações Open Finance que exigem criptografia respondem `503 Service Unavailable` (RFC 9457).
+- **Segredos Write-Only**: A API nunca retorna `clientSecret`, `webhookSecret` nem `apiKey` em respostas HTTP ou logs; expõe apenas `hasClientSecret` e `hasWebhookSecret`.
+- **Autenticação de Webhooks Pluggy**: `POST /api/v1/open-finance/webhooks/pluggy/{connectionId}` é a única rota Open Finance liberada do cookie `lumo_access` em `AuthRequestFilter`, autenticada estritamente por `X-Pluggy-Signature` (`HMAC-SHA256` sobre `<t>.<rawBody>`, comparação tempo-constante via `MessageDigest.isEqual` e janela de tolerância de 300 segundos). Requisições sem segredo configurado, com assinatura inválida ou timestamp expirado recebem `401 Unauthorized`.
