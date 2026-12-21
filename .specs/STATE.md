@@ -124,10 +124,11 @@
 
 ## Handoff
 
-- **Feature**: `10-pluggy-open-finance` (`.specs/features/10-pluggy-open-finance/`)
-- **Phase / Task**: Implementation & Verification Complete (`T1..T32` implementadas e verificadas; aguardando aprovação do usuário para commit/push)
-- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `10-pluggy-open-finance` (awaiting commit/push approval)
+- **Feature**: `12-neon-scale-to-zero` (`.specs/features/12-neon-scale-to-zero/`)
+- **Phase / Task**: Completed (`T1..T8` concluídas, verificadas e aprovadas)
+- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `10-pluggy-open-finance`, `12-neon-scale-to-zero`
+- **Draft (paused)**: `11-credit-card-future-bills`
 - **In-progress** (file:line): none
-- **Next step**: Aguardar aprovação explícita do usuário para realizar `git add`, `git commit` (Conventional Commits) e `git push`.
+- **Next step**: Pronto para a próxima feature (ou retomar `11-credit-card-future-bills`).
 - **Blockers**: none
-- **Branch**: main
+- **Branch**: feat/open-finance
