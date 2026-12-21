@@ -25,7 +25,7 @@ services:
       LUMO_ALLOWED_EMAILS: ${LUMO_ALLOWED_EMAILS:-}
       JAVA_OPTS_APPEND: ${JAVA_OPTS_APPEND:--Dquarkus.http.host=0.0.0.0 -Xms64m -Xmx220m}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/q/health/ready || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/q/health/live || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 10

@@ -75,7 +75,7 @@ flowchart LR
 
 ## 2. Configuração do Backend no Portainer CE (Git Stack)
 
-O repositório oferece dois arquivos Compose dedicados de produção (ambos com serviço único `backend`, imagem multi-arch `ghcr.io/tiaggofg/lumo-backend:latest`, usuário não-root `appuser`, `extra_hosts: host.docker.internal:host-gateway` e healthcheck em `/q/health/ready`):
+O repositório oferece dois arquivos Compose dedicados de produção (ambos com serviço único `backend`, imagem multi-arch `ghcr.io/tiaggofg/lumo-backend:latest`, usuário não-root `appuser`, `extra_hosts: host.docker.internal:host-gateway` e healthcheck em `/q/health/live`):
 
 | Arquivo | Arquitetura | Uso Recomendado | `JAVA_OPTS_APPEND` Padrão |
 | --- | --- | --- | --- |
@@ -164,6 +164,29 @@ O workflow `.github/workflows/deploy-backend.yml` é disparado automaticamente e
 
 > [!IMPORTANT]
 > Se o pacote `lumo-backend` no GHCR for privado, configure as credenciais do registry `ghcr.io` no Portainer CE (**Registries → Add registry**) para que o `pullImage: true` funcione.
+
+---
+
+## 6. PostgreSQL Serverless (Neon) e Scale-to-Zero
+
+O backend já vem ajustado em `backend/src/main/resources/application.properties` e nos arquivos Docker Compose para permitir que bancos PostgreSQL serverless (como o **Neon**, com *auto-suspend* de 5 minutos) entrem em hibernação real durante períodos sem uso — evitando esgotar a cota gratuita mensal de compute hours (`CU-hrs`):
+
+- **Healthcheck sem tocar o banco**:
+  - `quarkus.datasource.health.enabled=false` omite o bean `DataSourceHealthCheck` do Agroal em tempo de build, de modo que `/q/health/live` e `/q/health/ready` respondem `200 OK` em memória sem abrir conexões SQL.
+  - Todos os arquivos Compose (`docker-compose.prod.amd64.yml`, `docker-compose.prod.arm64.yml` e `docker-compose.yml`) sondam `/q/health/live` (mantendo fail-fast de banco no startup via Liquibase e validação de schema do Hibernate antes da abertura da porta `8080`).
+- **Pool Agroal em `%prod`**:
+  - `%prod.quarkus.datasource.jdbc.min-size=0` e `%prod.quarkus.datasource.jdbc.initial-size=0` (zero conexões fixas em repouso).
+  - `%prod.quarkus.datasource.jdbc.background-validation-interval=0` (desliga pings periódicos em conexões ociosas).
+  - `%prod.quarkus.datasource.jdbc.idle-removal-interval=PT1M` (fecha conexões ociosas em 1 minuto, bem abaixo da janela de 5 min de *auto-suspend*).
+  - `%prod.quarkus.datasource.jdbc.max-lifetime=PT10M` (recicla conexões longevas de forma segura).
+  - `%prod.quarkus.datasource.jdbc.acquisition-timeout=PT15S` (absorve o *cold start* de 1–3s do Neon ao acordar sem falhar no timeout padrão de 5s).
+  - Caso precise ajustar qualquer intervalo em runtime no Portainer CE sem rebuild da imagem, utilize o override nativo do SmallRye Config (`QUARKUS_DATASOURCE_JDBC_IDLE_REMOVAL_INTERVAL`, `QUARKUS_DATASOURCE_JDBC_ACQUISITION_TIMEOUT`, `QUARKUS_DATASOURCE_JDBC_MAX_LIFETIME`).
+
+### Checklist Operacional no Console do Neon
+- **Auto-suspend**: manter ativo em **5 minutos** (padrão do plano gratuito).
+- **Tamanho do Compute**: travar o compute mínimo em **0.25 CU** (e configurar *Spending Limit* para evitar cobranças inesperadas).
+- **Endpoint `-pooler` (opcional)**: pode ser usado em `DB_URL` para suavizar picos de conexão; o pool do Lumo já opera com `min-size=0` e libera conexões em 1 minuto tanto no endpoint direto quanto no `-pooler`.
+- **Evitar conexões externas contínuas**: não deixar clientes SQL (DBeaver, DataGrip, pgAdmin) ou monitores externos com sessões abertas/polling periódico contra o banco, pois qualquer query reinicia o temporizador de *auto-suspend*.
 
 ---
 
