@@ -153,7 +153,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | SHOP-08 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
 | SHOP-09 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
 | SHOP-10 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
-| SHOP-11 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
+| SHOP-11 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
 | SHOP-12 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
 | SHOP-13 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
 | SHOP-14 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |

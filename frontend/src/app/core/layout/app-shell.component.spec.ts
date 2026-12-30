@@ -48,12 +48,19 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     const navRoutes = fixture.componentInstance.navItems.map((i) => i.route);
-    expect(navRoutes).toEqual(['/dashboard', '/budgets', '/recurrences', '/catalog']);
+    expect(navRoutes).toEqual([
+      '/dashboard',
+      '/budgets',
+      '/recurrences',
+      '/catalog',
+      '/shopping-lists',
+    ]);
 
     expect(fixture.nativeElement.textContent).toContain('Dashboard');
     expect(fixture.nativeElement.textContent).toContain('Orçamentos');
     expect(fixture.nativeElement.textContent).toContain('Recorrências');
     expect(fixture.nativeElement.textContent).toContain('Cadastros');
+    expect(fixture.nativeElement.textContent).toContain('Lista de Compras');
     expect(fixture.nativeElement.querySelector('app-lumo-logo')).toBeTruthy();
 
     const footer: HTMLElement = fixture.nativeElement.querySelector(
@@ -124,6 +131,7 @@ describe('AppShellComponent', () => {
 
     const navLinks = asideEl.querySelectorAll('nav a');
     expect(navLinks[0].getAttribute('data-tooltip')).toBe('Dashboard');
+    expect(navLinks[4].getAttribute('data-tooltip')).toBe('Lista de Compras');
 
     const controlsRow = asideEl.querySelector('[data-testid="sidebar-footer-controls-desktop"]');
     expect(controlsRow?.className).toContain('flex-col');
@@ -163,6 +171,7 @@ describe('AppShellComponent', () => {
     );
     expect(drawer).toBeTruthy();
     expect(drawer?.textContent).toContain('Dashboard');
+    expect(drawer?.textContent).toContain('Lista de Compras');
     const drawerLogo = drawer?.querySelector('[data-testid="lumo-logo"]');
     expect(drawerLogo?.getAttribute('data-variant')).toBe('full');
     expect(drawer?.querySelector('[data-testid="sidebar-footer-mobile"]')).toBeNull();

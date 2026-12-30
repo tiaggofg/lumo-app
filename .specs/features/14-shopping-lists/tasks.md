@@ -412,9 +412,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Routes lazy-load both shopping pages under `authGuard`; desktop sidebar (expanded + collapsed tooltip) and mobile drawer render `"Lista de Compras"`
-- [ ] `app-shell.component.spec.ts` asserts `/shopping-lists` and `"Lista de Compras"`
-- [ ] Gate passes: `cd frontend && npm run lint && npm run build && npm test -- --watch=false`
+- [x] Routes lazy-load both shopping pages under `authGuard`; desktop sidebar (expanded + collapsed tooltip) and mobile drawer render `"Lista de Compras"`
+- [x] `app-shell.component.spec.ts` asserts `/shopping-lists` and `"Lista de Compras"`
+- [x] Gate passes: `cd frontend && npm run lint && npm run build && npm test -- --watch=false`
 
 **Tests**: unit
 **Gate**: quick

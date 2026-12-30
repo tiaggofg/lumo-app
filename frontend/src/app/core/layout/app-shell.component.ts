@@ -328,6 +328,7 @@ export class AppShellComponent {
     { label: 'Orçamentos', route: '/budgets', icon: 'pi pi-wallet' },
     { label: 'Recorrências', route: '/recurrences', icon: 'pi pi-sync' },
     { label: 'Cadastros', route: '/catalog', icon: 'pi pi-tags' },
+    { label: 'Lista de Compras', route: '/shopping-lists', icon: 'pi pi-shopping-cart' },
   ];
 
   toggleSidebar(): void {

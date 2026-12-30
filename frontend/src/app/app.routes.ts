@@ -52,6 +52,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/catalog/catalog-page.component').then((m) => m.CatalogPageComponent),
       },
+      {
+        path: 'shopping-lists',
+        loadComponent: () =>
+          import('./features/shopping/shopping-lists-page.component').then(
+            (m) => m.ShoppingListsPageComponent
+          ),
+      },
+      {
+        path: 'shopping-lists/:id',
+        loadComponent: () =>
+          import('./features/shopping/shopping-list-detail-page.component').then(
+            (m) => m.ShoppingListDetailPageComponent
+          ),
+      },
     ],
   },
   {
