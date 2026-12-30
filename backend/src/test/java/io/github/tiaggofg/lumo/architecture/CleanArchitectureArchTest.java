@@ -77,4 +77,24 @@ class CleanArchitectureArchTest {
                 .allowEmptyShould(true)
                 .check(importedClasses);
     }
+
+    @Test
+    void shoppingDomainShouldStayIsolatedFromFrameworksAndFinancialDomains() {
+        noClasses()
+                .that().resideInAPackage("..domain.shopping..")
+                .should().dependOnClassesThat()
+                .resideInAnyPackage(
+                        "io.quarkus..",
+                        "jakarta..",
+                        "org.hibernate..",
+                        "com.fasterxml..",
+                        "..application..",
+                        "..infrastructure..",
+                        "..domain.budget..",
+                        "..domain.transaction..",
+                        "..domain.recurrence..",
+                        "..domain.catalog.."
+                )
+                .check(importedClasses);
+    }
 }

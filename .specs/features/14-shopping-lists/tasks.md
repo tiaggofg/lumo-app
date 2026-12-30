@@ -110,9 +110,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `ShoppingList` enforces `title` (`1..120`), optional `notes` (`<= 500`), `complete`, `reopen`, `ensureActiveForMutation`, `update`, and `touch`
-- [ ] `CleanArchitectureArchTest.java` asserts `..domain.shopping..` has zero dependencies on financial domain packages or frameworks
-- [ ] `ShoppingListTest.java` passes (`>= 8` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListTest,CleanArchitectureArchTest`
+- [x] `ShoppingList` enforces `title` (`1..120`), optional `notes` (`<= 500`), `complete`, `reopen`, `ensureActiveForMutation`, `update`, and `touch`
+- [x] `CleanArchitectureArchTest.java` asserts `..domain.shopping..` has zero dependencies on financial domain packages or frameworks
+- [x] `ShoppingListTest.java` passes (`>= 8` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListTest,CleanArchitectureArchTest`
 
 **Tests**: unit
 **Gate**: quick
