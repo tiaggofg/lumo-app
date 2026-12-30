@@ -19,7 +19,8 @@ class AuthProtectionIT {
                 "/api/v1/budgets/00000000-0000-0000-0000-000000000001/transactions",
                 "/api/v1/categories",
                 "/api/v1/beneficiaries",
-                "/api/v1/recurring-transactions"
+                "/api/v1/recurring-transactions",
+                "/api/v1/shopping-lists"
         };
 
         for (String path : protectedPaths) {

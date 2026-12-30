@@ -230,9 +230,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Endpoints return exact status codes and RFC 9457 `application/problem+json` errors (including `400` on invalid `?status=`)
-- [ ] `AuthProtectionIT` asserts `401` on `/api/v1/shopping-lists`; `ShoppingListResourceIT` covers full lifecycle, `404`, `422`, and cascade delete
-- [ ] Gate passes: `cd backend && ./mvnw verify -DskipUTs -Dit.test=AuthProtectionIT,ShoppingListResourceIT`
+- [x] Endpoints return exact status codes and RFC 9457 `application/problem+json` errors (including `400` on invalid `?status=`)
+- [x] `AuthProtectionIT` asserts `401` on `/api/v1/shopping-lists`; `ShoppingListResourceIT` covers full lifecycle, `404`, `422`, and cascade delete
+- [x] Gate passes: `cd backend && ./mvnw verify -DskipUTs -Dit.test=AuthProtectionIT,ShoppingListResourceIT`
 
 **Tests**: integration
 **Gate**: full
