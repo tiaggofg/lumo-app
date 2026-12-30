@@ -250,8 +250,8 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Supports quick-add defaults, duplicate item names, free-text `section`, idempotent `PATCH .../purchased`, and strict bounds/ownership/read-only enforcement
-- [ ] `ShoppingListItemResourceIT.java` passes (`>= 6` tests) via `cd backend && ./mvnw verify -DskipUTs -Dit.test=ShoppingListItemResourceIT`
+- [x] Supports quick-add defaults, duplicate item names, free-text `section`, idempotent `PATCH .../purchased`, and strict bounds/ownership/read-only enforcement
+- [x] `ShoppingListItemResourceIT.java` passes (`>= 6` tests) via `cd backend && ./mvnw verify -DskipUTs -Dit.test=ShoppingListItemResourceIT`
 
 **Tests**: integration
 **Gate**: full
