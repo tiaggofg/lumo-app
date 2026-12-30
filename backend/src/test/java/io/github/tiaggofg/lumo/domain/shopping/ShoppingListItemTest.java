@@ -72,10 +72,21 @@ class ShoppingListItemTest {
                 LIST_ID, "Sacola", BigDecimal.ONE, ShoppingItemUnit.UN,
                 null, BigDecimal.ZERO, null, T1
         );
+        // Exact .xx5 ties distinguish HALF_UP from HALF_EVEN (0.025 -> 0.03, 1.005 -> 1.01)
+        ShoppingListItem tieEven = ShoppingListItem.create(
+                LIST_ID, "Granel", new BigDecimal("2.500"), ShoppingItemUnit.KG,
+                null, new BigDecimal("0.01"), null, T1
+        );
+        ShoppingListItem tieOne = ShoppingListItem.create(
+                LIST_ID, "Unidade", new BigDecimal("1.005"), ShoppingItemUnit.KG,
+                null, new BigDecimal("1.00"), null, T1
+        );
 
         assertThat(cheese.subtotal().amount()).isEqualTo(new BigDecimal("9.96"));
         assertThat(meat.subtotal().amount()).isEqualTo(new BigDecimal("19.95"));
         assertThat(free.subtotal().amount()).isEqualTo(new BigDecimal("0.00"));
+        assertThat(tieEven.subtotal().amount()).isEqualTo(new BigDecimal("0.03"));
+        assertThat(tieOne.subtotal().amount()).isEqualTo(new BigDecimal("1.01"));
     }
 
     @Test
@@ -147,6 +158,18 @@ class ShoppingListItemTest {
 
         assertThatThrownBy(() -> ShoppingListItem.create(
                 LIST_ID, "Item", BigDecimal.ONE, ShoppingItemUnit.UN, null, new BigDecimal("100000000.00"), null, T1))
+                .isInstanceOf(DomainValidationException.class)
+                .extracting(ex -> ((DomainValidationException) ex).getField())
+                .isEqualTo("unitPrice");
+
+        assertThatThrownBy(() -> ShoppingListItem.create(
+                LIST_ID, "Item", BigDecimal.ONE, ShoppingItemUnit.UN, null, new BigDecimal("1.235"), null, T1))
+                .isInstanceOf(DomainValidationException.class)
+                .extracting(ex -> ((DomainValidationException) ex).getField())
+                .isEqualTo("unitPrice");
+
+        assertThatThrownBy(() -> ShoppingListItem.create(
+                LIST_ID, "Item", BigDecimal.ONE, ShoppingItemUnit.UN, null, new BigDecimal("0.004"), null, T1))
                 .isInstanceOf(DomainValidationException.class)
                 .extracting(ex -> ((DomainValidationException) ex).getField())
                 .isEqualTo("unitPrice");

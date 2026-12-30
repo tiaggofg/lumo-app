@@ -94,7 +94,7 @@ public class ShoppingListResource {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response create(@Valid CreateShoppingListRequest request) {
+    public Response create(@NotNull @Valid CreateShoppingListRequest request) {
         ShoppingListReadModelPort.ShoppingListSummaryOutput created =
                 createShoppingListUseCase.execute(request.title(), request.notes());
         return Response.status(Response.Status.CREATED).entity(created).build();
@@ -111,7 +111,7 @@ public class ShoppingListResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public ShoppingListReadModelPort.ShoppingListSummaryOutput update(
             @PathParam("id") UUID id,
-            @Valid UpdateShoppingListRequest request
+            @NotNull @Valid UpdateShoppingListRequest request
     ) {
         return updateShoppingListUseCase.execute(id, request.title(), request.notes());
     }
@@ -140,7 +140,7 @@ public class ShoppingListResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response duplicate(
             @PathParam("id") UUID id,
-            @Valid DuplicateShoppingListRequest request
+            @NotNull @Valid DuplicateShoppingListRequest request
     ) {
         ShoppingListReadModelPort.ShoppingListSummaryOutput created =
                 duplicateShoppingListUseCase.execute(id, request.title(), request.keepPrices());

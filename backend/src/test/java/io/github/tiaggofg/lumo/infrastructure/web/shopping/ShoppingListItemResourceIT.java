@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -42,8 +43,8 @@ class ShoppingListItemResourceIT {
     @Test
     void shouldQuickAddWithDefaultsAllowDuplicateNamesAndTouchList() {
         String listId = createList("Mercado");
-        Instant initialUpdatedAt = Instant.parse(
-                given().get("/api/v1/shopping-lists/" + listId).then().extract().path("updatedAt"));
+        Instant initialUpdatedAt = Instant.parse("2026-01-01T10:00:00Z");
+        setListUpdatedAt(UUID.fromString(listId), initialUpdatedAt);
 
         given()
                 .contentType(ContentType.JSON)
@@ -80,7 +81,7 @@ class ShoppingListItemResourceIT {
                 given().get("/api/v1/shopping-lists/" + listId).then()
                         .body("totalItemsCount", equalTo(2))
                         .extract().path("updatedAt"));
-        assertThat(afterAddUpdatedAt).isAfterOrEqualTo(initialUpdatedAt);
+        assertThat(afterAddUpdatedAt).isAfter(initialUpdatedAt);
     }
 
     @Test
@@ -175,22 +176,33 @@ class ShoppingListItemResourceIT {
     void shouldIdempotentlySetPurchasedTrueAndFalse() {
         String listId = createList("Padaria");
         String itemId = addItem(listId, "{\"name\": \"Pão francês\"}");
+        Instant oldTs = Instant.parse("2026-01-01T10:00:00Z");
+        setListUpdatedAt(UUID.fromString(listId), oldTs);
+        setItemUpdatedAt(UUID.fromString(itemId), oldTs);
 
-        given()
+        String itemAfterFirst = given()
                 .contentType(ContentType.JSON)
                 .body("{\"purchased\": true}")
                 .patch("/api/v1/shopping-lists/" + listId + "/items/" + itemId + "/purchased")
                 .then()
                 .statusCode(200)
-                .body("purchased", equalTo(true));
+                .body("purchased", equalTo(true))
+                .extract().path("updatedAt");
+        String listAfterFirst = given().get("/api/v1/shopping-lists/" + listId).then().extract().path("updatedAt");
+        assertThat(Instant.parse(itemAfterFirst)).isAfter(oldTs);
+        assertThat(Instant.parse(listAfterFirst)).isAfter(oldTs);
 
-        given()
+        setListUpdatedAt(UUID.fromString(listId), oldTs);
+        setItemUpdatedAt(UUID.fromString(itemId), oldTs);
+        String itemAfterRepeat = given()
                 .contentType(ContentType.JSON)
                 .body("{\"purchased\": true}")
                 .patch("/api/v1/shopping-lists/" + listId + "/items/" + itemId + "/purchased")
                 .then()
                 .statusCode(200)
-                .body("purchased", equalTo(true));
+                .body("purchased", equalTo(true))
+                .extract().path("updatedAt");
+        assertThat(Instant.parse(itemAfterRepeat)).isAfter(oldTs);
 
         given()
                 .contentType(ContentType.JSON)
@@ -231,6 +243,8 @@ class ShoppingListItemResourceIT {
                 "/api/v1/shopping-lists/" + listId + "/items", "unitPrice", "POST");
         assertBadRequest("{\"name\": \"A\", \"unitPrice\": 100000000.00}",
                 "/api/v1/shopping-lists/" + listId + "/items", "unitPrice", "POST");
+        assertBadRequest("{\"name\": \"A\", \"unitPrice\": 1.235}",
+                "/api/v1/shopping-lists/" + listId + "/items", "unitPrice", "POST");
         assertBadRequest("{\"name\": \"A\", \"notes\": \"" + "n".repeat(301) + "\"}",
                 "/api/v1/shopping-lists/" + listId + "/items", "notes", "POST");
 
@@ -243,6 +257,17 @@ class ShoppingListItemResourceIT {
         // Missing purchased boolean -> 400
         assertBadRequest("{}",
                 "/api/v1/shopping-lists/" + listId + "/items/" + itemId + "/purchased", "purchased", "PATCH");
+
+        // Null/empty request bodies -> 400 (not 500)
+        given().contentType(ContentType.JSON).body("null")
+                .post("/api/v1/shopping-lists/" + listId + "/items")
+                .then().statusCode(400).contentType("application/problem+json");
+        given().contentType(ContentType.JSON).body("null")
+                .put("/api/v1/shopping-lists/" + listId + "/items/" + itemId)
+                .then().statusCode(400).contentType("application/problem+json");
+        given().contentType(ContentType.JSON).body("null")
+                .patch("/api/v1/shopping-lists/" + listId + "/items/" + itemId + "/purchased")
+                .then().statusCode(400).contentType("application/problem+json");
     }
 
     @Test
@@ -347,6 +372,22 @@ class ShoppingListItemResourceIT {
                 .then()
                 .statusCode(201)
                 .extract().path("id");
+    }
+
+    @Transactional
+    void setListUpdatedAt(UUID listId, Instant updatedAt) {
+        entityManager.createNativeQuery("UPDATE shopping_lists SET updated_at = :ts WHERE id = :id")
+                .setParameter("ts", Timestamp.from(updatedAt))
+                .setParameter("id", listId)
+                .executeUpdate();
+    }
+
+    @Transactional
+    void setItemUpdatedAt(UUID itemId, Instant updatedAt) {
+        entityManager.createNativeQuery("UPDATE shopping_list_items SET updated_at = :ts WHERE id = :id")
+                .setParameter("ts", Timestamp.from(updatedAt))
+                .setParameter("id", itemId)
+                .executeUpdate();
     }
 
     private void assertBadRequest(String body, String path, String field, String method) {

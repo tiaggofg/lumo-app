@@ -95,15 +95,22 @@ class ShoppingListReadModelIT {
                 null, null, null, T4
         );
 
-        itemRepository.saveAll(List.of(cheese, meat, bread, salt));
+        // Exact .xx5 tie (2.500 * 0.01 = 0.025 -> HALF_UP = 0.03, distinguishing from HALF_EVEN = 0.02)
+        ShoppingListItem spice = ShoppingListItem.create(
+                list.getId(), "Tempero", new BigDecimal("2.500"), ShoppingItemUnit.KG,
+                null, new BigDecimal("0.01"), null, T4.plusSeconds(10)
+        );
+        spice.markPurchased(true, T4.plusSeconds(10));
+
+        itemRepository.saveAll(List.of(cheese, meat, bread, salt, spice));
 
         var detail = readModelPort.findDetailById(list.getId()).orElseThrow();
-        assertThat(detail.totalItemsCount()).isEqualTo(4L);
-        assertThat(detail.purchasedItemsCount()).isEqualTo(2L);
-        assertThat(detail.pricedItemsCount()).isEqualTo(2L);
-        assertThat(detail.cartTotal()).isEqualTo(cheese.subtotal().amount());
-        assertThat(detail.cartTotal()).isEqualTo(new BigDecimal("9.96"));
-        assertThat(detail.estimatedTotal()).isEqualTo(new BigDecimal("29.91"));
+        assertThat(detail.totalItemsCount()).isEqualTo(5L);
+        assertThat(detail.purchasedItemsCount()).isEqualTo(3L);
+        assertThat(detail.pricedItemsCount()).isEqualTo(3L);
+        assertThat(detail.cartTotal()).isEqualTo(cheese.subtotal().add(spice.subtotal()).amount());
+        assertThat(detail.cartTotal()).isEqualTo(new BigDecimal("9.99"));
+        assertThat(detail.estimatedTotal()).isEqualTo(new BigDecimal("29.94"));
 
         var cheeseOutput = detail.items().getFirst();
         assertThat(cheeseOutput.quantity()).isEqualTo(new BigDecimal("0.333"));
@@ -111,6 +118,7 @@ class ShoppingListReadModelIT {
         assertThat(cheeseOutput.subtotal()).isEqualTo(new BigDecimal("9.96"));
         assertThat(detail.items().get(1).quantity()).isEqualTo(new BigDecimal("0.5"));
         assertThat(detail.items().get(2).subtotal()).isNull();
+        assertThat(detail.items().get(4).subtotal()).isEqualTo(new BigDecimal("0.03"));
     }
 
     @Test

@@ -72,7 +72,7 @@ public class ShoppingListItemResource {
     @POST
     public Response add(
             @PathParam("listId") UUID listId,
-            @Valid AddItemRequest request
+            @NotNull @Valid AddItemRequest request
     ) {
         ShoppingItemUnit unit = (request.unit() == null || request.unit().isBlank())
                 ? null
@@ -96,7 +96,7 @@ public class ShoppingListItemResource {
     public ShoppingListReadModelPort.ShoppingListItemOutput update(
             @PathParam("listId") UUID listId,
             @PathParam("itemId") UUID itemId,
-            @Valid UpdateItemRequest request
+            @NotNull @Valid UpdateItemRequest request
     ) {
         ShoppingItemUnit unit = ShoppingItemUnit.parse(request.unit());
         return updateShoppingListItemUseCase.execute(
@@ -128,7 +128,7 @@ public class ShoppingListItemResource {
     public ShoppingListReadModelPort.ShoppingListItemOutput setPurchased(
             @PathParam("listId") UUID listId,
             @PathParam("itemId") UUID itemId,
-            @Valid SetPurchasedRequest request
+            @NotNull @Valid SetPurchasedRequest request
     ) {
         return setShoppingListItemPurchasedUseCase.execute(listId, itemId, request.purchased());
     }

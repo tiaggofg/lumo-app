@@ -111,6 +111,27 @@ class ShoppingListResourceIT {
                 .contentType("application/problem+json")
                 .body("status", equalTo(400))
                 .body("errors[0].field", equalTo("status"));
+
+        // Empty/null request body -> 400 RFC 9457 (not 500 NPE)
+        given()
+                .contentType(ContentType.JSON)
+                .body("null")
+                .when()
+                .post("/api/v1/shopping-lists")
+                .then()
+                .statusCode(400)
+                .contentType("application/problem+json")
+                .body("status", equalTo(400));
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("")
+                .when()
+                .post("/api/v1/shopping-lists")
+                .then()
+                .statusCode(400)
+                .contentType("application/problem+json")
+                .body("status", equalTo(400));
     }
 
     @Test
@@ -118,16 +139,20 @@ class ShoppingListResourceIT {
         String olderActiveId = createList("Ativa Antiga", null);
         String newerActiveId = createList("Ativa Recente", "obs");
         String olderCompletedId = createList("Concluída Antiga", null);
-        String newerCompletedId = createList("Concluída Recente", null);
+        String tieCompletedNewerUpdatedId = createList("Concluída Empate Recente", null);
+        String tieCompletedOlderUpdatedId = createList("Concluída Empate Antiga", null);
 
         Instant base = Instant.parse("2026-12-01T10:00:00Z");
         updateTimestamps(UUID.fromString(olderActiveId), "ACTIVE", null, base, base.plusSeconds(10));
         updateTimestamps(UUID.fromString(newerActiveId), "ACTIVE", null, base, base.plusSeconds(30));
         updateTimestamps(UUID.fromString(olderCompletedId), "COMPLETED", base.plusSeconds(20), base, base.plusSeconds(50));
-        updateTimestamps(UUID.fromString(newerCompletedId), "COMPLETED", base.plusSeconds(40), base, base.plusSeconds(40));
+        updateTimestamps(UUID.fromString(tieCompletedOlderUpdatedId), "COMPLETED", base.plusSeconds(40), base, base.plusSeconds(40));
+        updateTimestamps(UUID.fromString(tieCompletedNewerUpdatedId), "COMPLETED", base.plusSeconds(40), base, base.plusSeconds(45));
 
-        insertItem(UUID.fromString(newerActiveId), "Segundo", new BigDecimal("1"), "UN", false, base.plusSeconds(2));
-        insertItem(UUID.fromString(newerActiveId), "Primeiro", new BigDecimal("2"), "KG", true, base.plusSeconds(1));
+        insertItemWithIdAndPrice(UUID.fromString("00000000-0000-0000-0000-000000000002"),
+                UUID.fromString(newerActiveId), "Segundo", new BigDecimal("1"), "UN", new BigDecimal("10.00"), false, base.plusSeconds(2));
+        insertItemWithIdAndPrice(UUID.fromString("00000000-0000-0000-0000-000000000001"),
+                UUID.fromString(newerActiveId), "Primeiro", new BigDecimal("0.333"), "KG", new BigDecimal("29.90"), true, base.plusSeconds(2));
 
         given()
                 .queryParam("status", "ACTIVE")
@@ -135,7 +160,10 @@ class ShoppingListResourceIT {
                 .get("/api/v1/shopping-lists")
                 .then()
                 .statusCode(200)
-                .body("title", contains("Ativa Recente", "Ativa Antiga"));
+                .body("title", contains("Ativa Recente", "Ativa Antiga"))
+                .body("[0].cartTotal", equalTo(9.96f))
+                .body("[0].estimatedTotal", equalTo(19.96f))
+                .body("[0].pricedItemsCount", equalTo(2));
 
         given()
                 .queryParam("status", "COMPLETED")
@@ -143,7 +171,7 @@ class ShoppingListResourceIT {
                 .get("/api/v1/shopping-lists")
                 .then()
                 .statusCode(200)
-                .body("title", contains("Concluída Recente", "Concluída Antiga"));
+                .body("title", contains("Concluída Empate Recente", "Concluída Empate Antiga", "Concluída Antiga"));
 
         given()
                 .when()
@@ -152,6 +180,9 @@ class ShoppingListResourceIT {
                 .statusCode(200)
                 .body("totalItemsCount", equalTo(2))
                 .body("purchasedItemsCount", equalTo(1))
+                .body("pricedItemsCount", equalTo(2))
+                .body("cartTotal", equalTo(9.96f))
+                .body("estimatedTotal", equalTo(19.96f))
                 .body("items.name", contains("Primeiro", "Segundo"));
 
         given()
@@ -166,10 +197,12 @@ class ShoppingListResourceIT {
     @Test
     void shouldUpdateCompleteBlockReadOnlyReopenAndCascadeDelete() {
         String id = createList("Feira", "Sábado");
-        insertItem(UUID.fromString(id), "Tomate", new BigDecimal("1.5"), "KG", false, Instant.parse("2026-12-01T10:00:00Z"));
+        String itemId = insertItemReturningId(UUID.fromString(id), "Tomate", new BigDecimal("1.5"), "KG", false, Instant.parse("2026-12-01T10:00:00Z"));
+        Instant oldUpdatedAt = Instant.parse("2026-01-01T10:00:00Z");
+        updateTimestamps(UUID.fromString(id), "ACTIVE", null, oldUpdatedAt, oldUpdatedAt);
 
-        // Update active list -> 200
-        given()
+        // Update active list -> 200 and strictly advances updatedAt
+        String updatedAtStr = given()
                 .contentType(ContentType.JSON)
                 .body("""
                         {"title": "Feira de Domingo", "notes": "   "}
@@ -179,7 +212,15 @@ class ShoppingListResourceIT {
                 .then()
                 .statusCode(200)
                 .body("title", equalTo("Feira de Domingo"))
-                .body("notes", nullValue());
+                .body("notes", nullValue())
+                .extract().path("updatedAt");
+        assertThat(Instant.parse(updatedAtStr)).isAfter(oldUpdatedAt);
+
+        // Null body on PUT and duplicate -> 400 (not 500)
+        given().contentType(ContentType.JSON).body("null").put("/api/v1/shopping-lists/" + id)
+                .then().statusCode(400).contentType("application/problem+json");
+        given().contentType(ContentType.JSON).body("null").post("/api/v1/shopping-lists/" + id + "/duplicate")
+                .then().statusCode(400).contentType("application/problem+json");
 
         // Complete even with unpurchased items -> 200
         given()
@@ -201,25 +242,35 @@ class ShoppingListResourceIT {
                 .contentType("application/problem+json")
                 .body("status", equalTo(422));
 
-        // Update completed list -> 422 without changing title
-        given()
-                .contentType(ContentType.JSON)
-                .body("""
-                        {"title": "Alterada"}
-                        """)
-                .when()
+        // All 7 mutating endpoints on COMPLETED list -> 422 without modifying state
+        given().contentType(ContentType.JSON).body("{\"title\": \"Alterada\"}")
                 .put("/api/v1/shopping-lists/" + id)
-                .then()
-                .statusCode(422)
-                .contentType("application/problem+json")
-                .body("status", equalTo(422));
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
+        given().contentType(ContentType.JSON).body("{\"name\": \"Novo\"}")
+                .post("/api/v1/shopping-lists/" + id + "/items")
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
+        given().contentType(ContentType.JSON).body("{\"name\": \"Tomate 2\", \"quantity\": 2, \"unit\": \"KG\"}")
+                .put("/api/v1/shopping-lists/" + id + "/items/" + itemId)
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
+        given().delete("/api/v1/shopping-lists/" + id + "/items/" + itemId)
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
+        given().contentType(ContentType.JSON).body("{\"purchased\": true}")
+                .patch("/api/v1/shopping-lists/" + id + "/items/" + itemId + "/purchased")
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
+        given().post("/api/v1/shopping-lists/" + id + "/clear-purchased")
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
+        given().post("/api/v1/shopping-lists/" + id + "/uncheck-all")
+                .then().statusCode(422).contentType("application/problem+json").body("status", equalTo(422));
 
         given()
                 .when()
                 .get("/api/v1/shopping-lists/" + id)
                 .then()
                 .statusCode(200)
-                .body("title", equalTo("Feira de Domingo"));
+                .body("title", equalTo("Feira de Domingo"))
+                .body("totalItemsCount", equalTo(1))
+                .body("items[0].name", equalTo("Tomate"))
+                .body("items[0].purchased", equalTo(false));
 
         // Reopen -> 200
         given()
@@ -238,6 +289,12 @@ class ShoppingListResourceIT {
                 .statusCode(422)
                 .contentType("application/problem+json")
                 .body("status", equalTo(422));
+
+        // DELETE works on ACTIVE list with items and cascades
+        String activeDeleteId = createList("Ativa para deletar", null);
+        insertItem(UUID.fromString(activeDeleteId), "Pera", BigDecimal.ONE, "KG", false, Instant.parse("2026-12-01T10:00:00Z"));
+        given().delete("/api/v1/shopping-lists/" + activeDeleteId).then().statusCode(204);
+        assertThat(countItemsForList(UUID.fromString(activeDeleteId))).isZero();
 
         // Complete again and verify DELETE works on COMPLETED and cascades items
         given().patch("/api/v1/shopping-lists/" + id + "/complete").then().statusCode(200);
@@ -312,15 +369,28 @@ class ShoppingListResourceIT {
 
     @Transactional
     void insertItem(UUID listId, String name, BigDecimal quantity, String unit, boolean purchased, Instant createdAt) {
+        insertItemWithIdAndPrice(UUID.randomUUID(), listId, name, quantity, unit, null, purchased, createdAt);
+    }
+
+    @Transactional
+    String insertItemReturningId(UUID listId, String name, BigDecimal quantity, String unit, boolean purchased, Instant createdAt) {
+        UUID itemId = UUID.randomUUID();
+        insertItemWithIdAndPrice(itemId, listId, name, quantity, unit, null, purchased, createdAt);
+        return itemId.toString();
+    }
+
+    @Transactional
+    void insertItemWithIdAndPrice(UUID itemId, UUID listId, String name, BigDecimal quantity, String unit, BigDecimal unitPrice, boolean purchased, Instant createdAt) {
         entityManager.createNativeQuery("""
-                        INSERT INTO shopping_list_items (id, shopping_list_id, name, quantity, unit, purchased, created_at, updated_at)
-                        VALUES (:id, :listId, :name, :qty, :unit, :purchased, :createdAt, :updatedAt)
+                        INSERT INTO shopping_list_items (id, shopping_list_id, name, quantity, unit, unit_price, purchased, created_at, updated_at)
+                        VALUES (:id, :listId, :name, :qty, :unit, :unitPrice, :purchased, :createdAt, :updatedAt)
                         """)
-                .setParameter("id", UUID.randomUUID())
+                .setParameter("id", itemId)
                 .setParameter("listId", listId)
                 .setParameter("name", name)
                 .setParameter("qty", quantity)
                 .setParameter("unit", unit)
+                .setParameter("unitPrice", unitPrice)
                 .setParameter("purchased", purchased)
                 .setParameter("createdAt", Timestamp.from(createdAt))
                 .setParameter("updatedAt", Timestamp.from(createdAt))

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -172,8 +173,8 @@ class ShoppingListBatchActionsIT {
         addItem(listId, "{\"name\": \"Pera\"}");
         setPurchased(listId, item1, true);
         setPurchased(listId, item2, true);
-        Instant before = Instant.parse(
-                given().get("/api/v1/shopping-lists/" + listId).then().extract().path("updatedAt"));
+        Instant before = Instant.parse("2026-01-01T10:00:00Z");
+        setListUpdatedAt(UUID.fromString(listId), before);
 
         given()
                 .post("/api/v1/shopping-lists/" + listId + "/clear-purchased")
@@ -187,7 +188,7 @@ class ShoppingListBatchActionsIT {
                         .body("purchasedItemsCount", equalTo(0))
                         .body("items.name", contains("Pera"))
                         .extract().path("updatedAt"));
-        assertThat(after).isAfterOrEqualTo(before);
+        assertThat(after).isAfter(before);
 
         // Idempotent second call -> removedCount: 0
         given()
@@ -230,8 +231,8 @@ class ShoppingListBatchActionsIT {
         addItem(listId, "{\"name\": \"Picanha\"}");
         setPurchased(listId, item1, true);
         setPurchased(listId, item2, true);
-        Instant before = Instant.parse(
-                given().get("/api/v1/shopping-lists/" + listId).then().extract().path("updatedAt"));
+        Instant before = Instant.parse("2026-01-01T10:00:00Z");
+        setListUpdatedAt(UUID.fromString(listId), before);
 
         given()
                 .post("/api/v1/shopping-lists/" + listId + "/uncheck-all")
@@ -245,7 +246,7 @@ class ShoppingListBatchActionsIT {
                         .body("purchasedItemsCount", equalTo(0))
                         .body("items.purchased", contains(false, false, false))
                         .extract().path("updatedAt"));
-        assertThat(after).isAfterOrEqualTo(before);
+        assertThat(after).isAfter(before);
 
         // Idempotent second call -> updatedCount: 0
         given()
@@ -299,6 +300,14 @@ class ShoppingListBatchActionsIT {
                 .then()
                 .statusCode(201)
                 .extract().path("id");
+    }
+
+    @Transactional
+    void setListUpdatedAt(UUID listId, Instant updatedAt) {
+        entityManager.createNativeQuery("UPDATE shopping_lists SET updated_at = :ts WHERE id = :id")
+                .setParameter("ts", Timestamp.from(updatedAt))
+                .setParameter("id", listId)
+                .executeUpdate();
     }
 
     private void setPurchased(String listId, String itemId, boolean purchased) {

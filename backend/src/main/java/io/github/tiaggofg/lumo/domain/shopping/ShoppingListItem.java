@@ -20,6 +20,7 @@ public final class ShoppingListItem implements AggregateRoot<UUID> {
     public static final BigDecimal MAX_UNIT_PRICE = new BigDecimal("99999999.99");
     private static final String NOW_REQUIRED = "now must not be null";
     private static final String FIELD_QUANTITY = "quantity";
+    private static final String FIELD_UNIT_PRICE = "unitPrice";
 
     private final UUID id;
     private final UUID shoppingListId;
@@ -212,11 +213,17 @@ public final class ShoppingListItem implements AggregateRoot<UUID> {
         }
         if (value.compareTo(BigDecimal.ZERO) < 0 || value.compareTo(MAX_UNIT_PRICE) > 0) {
             throw new DomainValidationException(
-                    "unitPrice",
+                    FIELD_UNIT_PRICE,
                     "Unit price must be between 0 and 99999999.99."
             );
         }
-        return value.setScale(Money.SCALE, RoundingMode.HALF_UP);
+        if (value.stripTrailingZeros().scale() > Money.SCALE) {
+            throw new DomainValidationException(
+                    FIELD_UNIT_PRICE,
+                    "Unit price must have at most " + Money.SCALE + " decimal places."
+            );
+        }
+        return value.setScale(Money.SCALE, RoundingMode.UNNECESSARY);
     }
 
     private static String normalizeOptionalText(String value, int maxLength, String field, String label) {
