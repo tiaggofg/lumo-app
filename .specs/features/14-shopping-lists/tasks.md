@@ -351,8 +351,8 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Clicking a chip fills `"Seção / Grupo"`, custom text (`<= 60`) and clearing work, and live `Subtotal` updates as quantity/price change
-- [ ] `shopping-item-form-dialog.component.spec.ts` passes (`>= 5` tests) via `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-item-form-dialog.component.spec.ts"`
+- [x] Clicking a chip fills `"Seção / Grupo"`, custom text (`<= 60`) and clearing work, and live `Subtotal` updates as quantity/price change
+- [x] `shopping-item-form-dialog.component.spec.ts` passes (`>= 5` tests) via `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-item-form-dialog.component.spec.ts"`
 
 **Tests**: unit
 **Gate**: quick
