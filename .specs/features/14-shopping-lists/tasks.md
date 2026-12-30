@@ -432,9 +432,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Covers generic flat list, supermarket + custom section (`"Quarto"`) grouping & chip reuse, sequential `Enter` quick-add, edit modal live subtotal, checkbox toggle + totals, pending-items conclusion confirmation, read-only `COMPLETED`, reopen, duplicate (`keepPrices: true/false`), uncheck all, clear purchased, delete, and `404`
-- [ ] Asserts zero console/page errors and `scrollWidth <= clientWidth` on both `desktop` and `mobile`
-- [ ] Build gate passes: `cd backend && ./mvnw verify && cd ../frontend && npm run lint && npm run build && npm test -- --watch=false && npx playwright test e2e/shopping-lists.spec.ts --reporter=list`
+- [x] Covers generic flat list, supermarket + custom section (`"Quarto"`) grouping & chip reuse, sequential `Enter` quick-add, edit modal live subtotal, checkbox toggle + totals, pending-items conclusion confirmation, read-only `COMPLETED`, reopen, duplicate (`keepPrices: true/false`), uncheck all, clear purchased, delete, and `404`
+- [x] Asserts zero console/page errors and `scrollWidth <= clientWidth` on both `desktop` and `mobile`
+- [x] Build gate passes: `cd backend && ./mvnw verify && cd ../frontend && npm run lint && npm run build && npm test -- --watch=false && npx playwright test e2e/shopping-lists.spec.ts --reporter=list`
 
 **Tests**: e2e
 **Gate**: build
