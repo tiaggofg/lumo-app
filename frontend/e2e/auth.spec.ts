@@ -68,11 +68,9 @@ test.describe('Lumo Authentication E2E', () => {
       await page.locator('main').click({ position: { x: 20, y: 20 } });
       await expect(popover).toHaveCount(0);
     } else {
-      await expect(page.locator('header').getByTestId('theme-toggle-mobile')).toHaveCount(0);
-      await page.getByTestId('mobile-menu-toggle').click();
-      const drawer = page.getByTestId('mobile-drawer');
-      const avatarBtn = drawer.getByTestId('user-profile-mobile');
-      const themeBtn = drawer.getByTestId('theme-toggle-mobile');
+      const header = page.locator('header');
+      const avatarBtn = header.getByTestId('user-profile-mobile');
+      const themeBtn = header.getByTestId('theme-toggle-mobile');
       await expect(avatarBtn).toBeVisible();
       await expect(themeBtn).toBeVisible();
 
@@ -81,7 +79,7 @@ test.describe('Lumo Authentication E2E', () => {
       expect(Math.abs((avatarBox?.y ?? 0) - (themeBox?.y ?? 0))).toBeLessThanOrEqual(4);
 
       await avatarBtn.click();
-      const popover = drawer.getByTestId('user-profile-popover');
+      const popover = header.getByTestId('user-profile-popover');
       await expect(popover).toBeVisible();
       await expect(popover.getByTestId('profile-popover-initial')).toHaveText('D');
       await expect(popover.getByTestId('profile-popover-name')).toContainText('Desenvolvedor Lumo');
@@ -90,6 +88,11 @@ test.describe('Lumo Authentication E2E', () => {
 
       await page.keyboard.press('Escape');
       await expect(popover).toHaveCount(0);
+
+      // Drawer keeps navigation clean without duplicated footer controls
+      await page.getByTestId('mobile-menu-toggle').click();
+      const drawer = page.getByTestId('mobile-drawer');
+      await expect(drawer.getByTestId('sidebar-footer-mobile')).toHaveCount(0);
       await page.getByLabel('Fechar menu').click();
     }
 
@@ -101,12 +104,11 @@ test.describe('Lumo Authentication E2E', () => {
     await page.goto('/login');
     await expect(page).toHaveURL(/\/dashboard$/);
 
-    // Logout from profile popover (desktop sidebar or mobile drawer)
+    // Logout from profile popover (desktop sidebar or mobile topbar)
     if (isDesktop) {
       await page.getByTestId('user-profile-desktop').click();
       await page.getByTestId('profile-popover-logout').click();
     } else {
-      await page.getByTestId('mobile-menu-toggle').click();
       await page.getByTestId('user-profile-mobile').click();
       await page.getByTestId('profile-popover-logout').click();
     }

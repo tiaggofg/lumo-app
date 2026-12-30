@@ -47,7 +47,7 @@
 ### Transações
 | Método | Endpoint | Descrição |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/budgets/{budgetId}/transactions` | Lista filtrada (`?type=&status=&categoryId=&beneficiaryId=&originId=&search=`) |
+| `GET` | `/api/v1/budgets/{budgetId}/transactions` | Lista filtrada (`?type=&status=&categoryId=&beneficiaryId=&originId=&search=`), retornando `{ "incomes": [...], "expenses": [...] }` com ambos os arrays ordenados por `amount DESC, due_date ASC NULLS LAST, created_at ASC` (filtros aplicados antes do particionamento; erros `401`/`404` em RFC 9457) |
 | `POST` | `/api/v1/budgets/{budgetId}/transactions` | Cria lançamento manual (`originId` opcional para `INCOME`; `201`, `400`, `404`, `422`) |
 | `PUT` | `/api/v1/transactions/{id}` | Atualiza lançamento (`monthlyBudgetId` imutável) |
 | `PATCH` | `/api/v1/transactions/{id}/status` | Altera status (`SETTLED` preenche `paymentDate`; reversão limpa) |

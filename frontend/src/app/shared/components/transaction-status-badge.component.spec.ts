@@ -44,5 +44,27 @@ describe('TransactionStatusBadgeComponent', () => {
     expect(badge.textContent).toContain('Estimado');
     expect(badge.className).toContain('bg-amber-100');
     expect(badge.className).toContain('text-amber-800');
+    expect(badge.querySelector('.pi-arrow-right-arrow-left')).toBeNull();
+  });
+
+  it('should render ring and toggle icon when interactive is true', () => {
+    const fixture = TestBed.createComponent(TransactionStatusBadgeComponent);
+    fixture.componentRef.setInput('status', 'PENDING');
+    fixture.componentRef.setInput('type', 'EXPENSE');
+    fixture.componentRef.setInput('interactive', true);
+    fixture.detectChanges();
+
+    const badge: HTMLElement = fixture.nativeElement.querySelector('span');
+    expect(badge.className).toContain('ring-1');
+    expect(badge.className).toContain('ring-indigo-200');
+    expect(badge.querySelector('.pi-arrow-right-arrow-left')).toBeTruthy();
+
+    fixture.componentRef.setInput('status', 'SETTLED');
+    fixture.detectChanges();
+    expect(badge.className).toContain('ring-sky-200');
+
+    fixture.componentRef.setInput('status', 'ESTIMATED');
+    fixture.detectChanges();
+    expect(badge.className).toContain('ring-amber-300/80');
   });
 });

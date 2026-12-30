@@ -42,14 +42,15 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Shell["AppShellComponent (h-dvh Sticky Dark Sidebar + Collapsible w-20 Rail + UserProfilePopoverComponent + ThemeSelectorComponent + AppFooterComponent + <app-lumo-logo>)"] --> Dash["/dashboard — DashboardPageComponent (KPIs Previsto/Recebido/Pago + Controles Mobile Lado a Lado + 4 <z-chart-container> shadcn Charts)"]
-  Shell --> Budgets["/budgets — BudgetListPageComponent"]
-  Shell --> Detail["/budgets/:id — BudgetDetailPageComponent (Botão Voltar Responsivo + 3 KPIs com Tooltip Previsto + Filtros 2 Colunas Mobile + Tabela Status 1-clique)"]
-  Shell --> Rec["/recurrences — RecurrencesPageComponent (Cards em 3 zonas + Ações compactas com [zTooltip])"]
-  Shell --> Cat["/catalog — CatalogPageComponent"]
-  Shell --> ZUI["shared/ui/ — ZardUI Primitives (z-button, z-dialog/z-confirm-dialog bottom-sheet mobile, z-toast-viewport, z-select viewport-fixed sem auto-foco, z-date-picker/z-month-picker PT-BR, zTooltip touch+clamping, z-input-number)"]
+  Shell["AppShellComponent (h-dvh Sticky Dark Sidebar + Collapsible w-20 Rail + UserProfilePopoverComponent + ThemeSelectorComponent + AppFooterComponent + <app-lumo-logo>)"] --> Boot["AppBootSkeletonComponent (cold-start shell/login skeleton + aviso >2s)"]
+  Shell --> Dash["/dashboard — DashboardPageComponent (KPIs Previsto/Recebido/Pago + Skeletons + Controles Mobile Lado a Lado + 4 <z-chart-container> shadcn Charts)"]
+  Shell --> Budgets["/budgets — BudgetListPageComponent (Cards Skeleton)"]
+  Shell --> Detail["/budgets/:id — BudgetDetailPageComponent (Card Único 2×2 Cartesiano Mobile + 3 KPIs Compactos Desktop + Filtros Recolhíveis + Lista Agrupada Receitas→Despesas + Skeletons)"]
+  Shell --> Rec["/recurrences — RecurrencesPageComponent (Cards em 3 zonas + Skeletons + Ações compactas com [zTooltip])"]
+  Shell --> Cat["/catalog — CatalogPageComponent (Skeletons por aba sem contagem (0))"]
+  Shell --> ZUI["shared/ui/ — ZardUI Primitives (z-button, z-skeleton, z-dialog/z-confirm-dialog bottom-sheet mobile, z-toast-viewport, z-select viewport-fixed sem auto-foco, z-date-picker/z-month-picker PT-BR, zTooltip touch+clamping, z-input-number)"]
   Shell --> Theme["ThemeService (system | light | dark + matchMedia + localStorage + cross-tab sync)"]
-  Dash --> Store["BudgetsStoreService (Signals)"]
+  Dash --> Store["BudgetsStoreService (Signals, Grouped incomes/expenses & stale-response guards)"]
   Budgets --> Store
   Detail --> Store
   Dash --> Palette["chart-palette.ts (LUMO_CHART_PALETTE 10 cores sem verde)"]

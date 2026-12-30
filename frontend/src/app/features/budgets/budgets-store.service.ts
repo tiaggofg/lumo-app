@@ -1,9 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   ConfirmEstimatePayload,
   CreateMonthlyBudgetResponse,
+  GroupedTransactionsResponse,
   MonthlyBudgetDetail,
   MonthlyBudgetListItem,
   Transaction,
@@ -36,10 +37,16 @@ export class BudgetsStoreService {
 
   readonly budgets = signal<MonthlyBudgetListItem[]>([]);
   readonly currentDetail = signal<MonthlyBudgetDetail | null>(null);
-  readonly transactions = signal<Transaction[]>([]);
+  readonly incomes = signal<Transaction[]>([]);
+  readonly expenses = signal<Transaction[]>([]);
+  readonly transactions = computed<Transaction[]>(() => [...this.incomes(), ...this.expenses()]);
   readonly loadingList = signal<boolean>(false);
   readonly loadingDetail = signal<boolean>(false);
+  readonly loadingTransactions = signal<boolean>(false);
   readonly filters = signal<TransactionFilters>({ ...DEFAULT_FILTERS });
+
+  private detailRequestSeq = 0;
+  private txnsRequestSeq = 0;
 
   async loadBudgets(): Promise<void> {
     this.loadingList.set(true);
@@ -65,30 +72,45 @@ export class BudgetsStoreService {
   }
 
   async loadBudgetDetail(budgetId: string): Promise<void> {
+    const detailSeq = ++this.detailRequestSeq;
+    const txnsSeq = ++this.txnsRequestSeq;
+    const switchingBudget = this.currentDetail()?.id !== budgetId;
+    if (switchingBudget) {
+      this.currentDetail.set(null);
+      this.incomes.set([]);
+      this.expenses.set([]);
+    }
+    this.loadingTransactions.set(false);
     this.loadingDetail.set(true);
     try {
-      const [detail, txns] = await Promise.all([
+      const [detail, grouped] = await Promise.all([
         firstValueFrom(this.http.get<MonthlyBudgetDetail>(`/api/v1/budgets/${budgetId}`)),
         this.fetchFilteredTransactions(budgetId, this.filters()),
       ]);
-      this.currentDetail.set(detail);
-      this.transactions.set(txns);
+      if (detailSeq === this.detailRequestSeq) {
+        this.currentDetail.set(detail);
+      }
+      if (txnsSeq === this.txnsRequestSeq) {
+        this.incomes.set(grouped.incomes ?? []);
+        this.expenses.set(grouped.expenses ?? []);
+      }
     } finally {
-      this.loadingDetail.set(false);
+      if (detailSeq === this.detailRequestSeq) {
+        this.loadingDetail.set(false);
+      }
     }
   }
 
   async updateFilters(budgetId: string, partial: Partial<TransactionFilters>): Promise<void> {
     const next = { ...this.filters(), ...partial };
     this.filters.set(next);
-    const txns = await this.fetchFilteredTransactions(budgetId, next);
-    this.transactions.set(txns);
+    await this.reloadTransactions(budgetId, next);
   }
 
   async resetFilters(budgetId: string): Promise<void> {
-    this.filters.set({ ...DEFAULT_FILTERS });
-    const txns = await this.fetchFilteredTransactions(budgetId, this.filters());
-    this.transactions.set(txns);
+    const next = { ...DEFAULT_FILTERS };
+    this.filters.set(next);
+    await this.reloadTransactions(budgetId, next);
   }
 
   async createTransaction(budgetId: string, payload: TransactionPayload): Promise<Transaction> {
@@ -144,10 +166,26 @@ export class BudgetsStoreService {
     await this.loadBudgetDetail(budgetId);
   }
 
+  private async reloadTransactions(budgetId: string, filters: TransactionFilters): Promise<void> {
+    const seq = ++this.txnsRequestSeq;
+    this.loadingTransactions.set(true);
+    try {
+      const grouped = await this.fetchFilteredTransactions(budgetId, filters);
+      if (seq === this.txnsRequestSeq) {
+        this.incomes.set(grouped.incomes ?? []);
+        this.expenses.set(grouped.expenses ?? []);
+      }
+    } finally {
+      if (seq === this.txnsRequestSeq) {
+        this.loadingTransactions.set(false);
+      }
+    }
+  }
+
   private async fetchFilteredTransactions(
     budgetId: string,
     filters: TransactionFilters
-  ): Promise<Transaction[]> {
+  ): Promise<GroupedTransactionsResponse> {
     let params = new HttpParams();
     if (filters.type) params = params.set('type', filters.type);
     if (filters.status) params = params.set('status', filters.status);
@@ -157,7 +195,9 @@ export class BudgetsStoreService {
     if (filters.search.trim()) params = params.set('search', filters.search.trim());
 
     return firstValueFrom(
-      this.http.get<Transaction[]>(`/api/v1/budgets/${budgetId}/transactions`, { params })
+      this.http.get<GroupedTransactionsResponse>(`/api/v1/budgets/${budgetId}/transactions`, {
+        params,
+      })
     );
   }
 }

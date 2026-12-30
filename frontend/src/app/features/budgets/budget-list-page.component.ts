@@ -9,6 +9,7 @@ import {
   ZConfirmService,
   ZDialogComponent,
   ZMonthPickerComponent,
+  ZSkeletonComponent,
   ZToastService,
 } from '../../shared/ui';
 import { BudgetsStoreService } from './budgets-store.service';
@@ -21,6 +22,7 @@ import { BudgetsStoreService } from './budgets-store.service';
     ZButtonComponent,
     ZDialogComponent,
     ZMonthPickerComponent,
+    ZSkeletonComponent,
     BrlCurrencyPipe,
     CompetenceMonthPipe,
   ],
@@ -43,9 +45,46 @@ import { BudgetsStoreService } from './budgets-store.service';
       </div>
 
       @if (store.loadingList() && store.budgets().length === 0) {
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5"
+          data-testid="budgets-list-skeleton"
+          aria-busy="true"
+        >
           @for (n of [1, 2, 3, 4]; track n) {
-            <div class="h-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 animate-pulse"></div>
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 shadow-sm space-y-5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-2">
+                  <z-skeleton styleClass="h-6 w-36" />
+                  <z-skeleton styleClass="h-3.5 w-24" />
+                </div>
+                <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+              </div>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                  <z-skeleton styleClass="h-4 w-24" />
+                  <z-skeleton styleClass="h-4 w-20" />
+                </div>
+                <div class="flex justify-between items-center">
+                  <z-skeleton styleClass="h-4 w-24" />
+                  <z-skeleton styleClass="h-4 w-20" />
+                </div>
+                <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                  <z-skeleton styleClass="h-4 w-24" />
+                  <z-skeleton styleClass="h-5 w-24" />
+                </div>
+                <div class="flex justify-between items-center">
+                  <z-skeleton styleClass="h-3.5 w-24" />
+                  <z-skeleton styleClass="h-3.5 w-20" />
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between">
+                  <z-skeleton styleClass="h-3 w-20" />
+                  <z-skeleton styleClass="h-3 w-8" />
+                </div>
+                <z-skeleton shape="pill" styleClass="h-2 w-full" />
+              </div>
+            </div>
           }
         </div>
       } @else if (store.budgets().length === 0) {
@@ -194,7 +233,7 @@ export class BudgetListPageComponent implements OnInit {
   newCompetenceMonth = this.currentYearMonth();
 
   ngOnInit(): void {
-    void this.store.loadBudgets();
+    void this.store.loadBudgets().catch(() => undefined);
   }
 
   openCreateDialog(): void {

@@ -15,7 +15,9 @@ import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
@@ -83,12 +85,13 @@ class TransactionResourceIT {
                 .post("/api/v1/budgets/" + budgetId + "/transactions")
                 .then().statusCode(201);
 
-        // Verify ordering: dueDate ASC NULLS LAST
+        // Verify ordering: amount DESC, dueDate ASC NULLS LAST
         given()
                 .get("/api/v1/budgets/" + budgetId + "/transactions")
                 .then()
                 .statusCode(200)
-                .body("description", contains("Aluguel", "Água", "Sem Data"));
+                .body("incomes", empty())
+                .body("expenses.description", contains("Aluguel", "Água", "Sem Data"));
 
         // Verify search over notes (case-insensitive)
         given()
@@ -96,7 +99,8 @@ class TransactionResourceIT {
                 .get("/api/v1/budgets/" + budgetId + "/transactions")
                 .then()
                 .statusCode(200)
-                .body("description", contains("Sem Data"));
+                .body("incomes", empty())
+                .body("expenses.description", contains("Sem Data"));
 
         // Confirm estimate -> PENDING with new amount
         given()
@@ -281,9 +285,10 @@ class TransactionResourceIT {
                 .get("/api/v1/budgets/" + budgetId + "/transactions")
                 .then()
                 .statusCode(200)
-                .body("size()", equalTo(1))
-                .body("[0].description", equalTo("Rateio Netflix"))
-                .body("[0].originName", equalTo("Hellen IT"));
+                .body("incomes", hasSize(1))
+                .body("expenses", empty())
+                .body("incomes[0].description", equalTo("Rateio Netflix"))
+                .body("incomes[0].originName", equalTo("Hellen IT"));
 
         // Deleting Hellen while referenced as origin_id -> 409 Conflict
         given()
@@ -291,5 +296,68 @@ class TransactionResourceIT {
                 .then()
                 .statusCode(409)
                 .contentType("application/problem+json");
+    }
+
+    @Test
+    void shouldReturnGroupedTransactionsOrderedByAmountDescWithTieBreakersFiltersAnd404() {
+        String budgetId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"competenceMonth": "2027-03"}
+                        """)
+                .post("/api/v1/budgets")
+                .then().statusCode(201).extract().path("id");
+
+        // Incomes out of order with tie on amount 1000.00 (dueDate ASC NULLS LAST)
+        postTxn(budgetId, "INCOME", "Freelance", "1000.00", "2027-03-25");
+        postTxn(budgetId, "INCOME", "Salário", "6500.00", "2027-03-05");
+        postTxn(budgetId, "INCOME", "Bônus", "1000.00", "2027-03-10");
+        postTxn(budgetId, "INCOME", "Reembolso Sem Data", "1000.00", null);
+
+        // Expenses out of order with tie on amount 500.00 (dueDate ASC NULLS LAST)
+        postTxn(budgetId, "EXPENSE", "Internet", "150.00", "2027-03-02");
+        postTxn(budgetId, "EXPENSE", "Aluguel", "1800.00", "2027-03-20");
+        postTxn(budgetId, "EXPENSE", "Condomínio", "500.00", null);
+        postTxn(budgetId, "EXPENSE", "Academia", "500.00", "2027-03-08");
+
+        given()
+                .get("/api/v1/budgets/" + budgetId + "/transactions")
+                .then()
+                .statusCode(200)
+                .body("incomes.description", contains("Salário", "Bônus", "Freelance", "Reembolso Sem Data"))
+                .body("expenses.description", contains("Aluguel", "Academia", "Condomínio", "Internet"));
+
+        given()
+                .queryParam("type", "INCOME")
+                .get("/api/v1/budgets/" + budgetId + "/transactions")
+                .then()
+                .statusCode(200)
+                .body("incomes.description", contains("Salário", "Bônus", "Freelance", "Reembolso Sem Data"))
+                .body("expenses", empty());
+
+        given()
+                .queryParam("type", "EXPENSE")
+                .get("/api/v1/budgets/" + budgetId + "/transactions")
+                .then()
+                .statusCode(200)
+                .body("incomes", empty())
+                .body("expenses.description", contains("Aluguel", "Academia", "Condomínio", "Internet"));
+
+        given()
+                .get("/api/v1/budgets/" + UUID.randomUUID() + "/transactions")
+                .then()
+                .statusCode(404)
+                .contentType("application/problem+json");
+    }
+
+    private void postTxn(String budgetId, String type, String description, String amount, String dueDate) {
+        String dueDateField = dueDate == null ? "null" : "\"" + dueDate + "\"";
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"type": "%s", "description": "%s", "amount": %s, "status": "PENDING", "dueDate": %s}
+                        """.formatted(type, description, amount, dueDateField))
+                .post("/api/v1/budgets/" + budgetId + "/transactions")
+                .then().statusCode(201);
     }
 }

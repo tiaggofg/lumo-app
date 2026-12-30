@@ -21,7 +21,6 @@ import jakarta.ws.rs.core.Response;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 @Path("/api/v1/budgets/{budgetId}/transactions")
@@ -56,7 +55,7 @@ public class BudgetTransactionResource {
     }
 
     @GET
-    public List<TransactionQueryPort.TransactionOutput> listByBudget(
+    public TransactionQueryPort.GroupedTransactionsOutput listByBudget(
             @PathParam("budgetId") UUID budgetId,
             @QueryParam("type") TransactionType type,
             @QueryParam("status") TransactionStatus status,
@@ -65,7 +64,9 @@ public class BudgetTransactionResource {
             @QueryParam("originId") UUID originId,
             @QueryParam("search") String search
     ) {
-        return listBudgetTransactionsUseCase.execute(budgetId, type, status, categoryId, beneficiaryId, originId, search);
+        return listBudgetTransactionsUseCase.executeGrouped(
+                budgetId, type, status, categoryId, beneficiaryId, originId, search
+        );
     }
 
     @POST

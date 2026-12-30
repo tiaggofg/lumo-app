@@ -90,7 +90,7 @@ public class TransactionQueryAdapter implements TransactionQueryPort {
         if (hasSearch) {
             sql.append(" AND (LOWER(t.description) LIKE :search OR LOWER(COALESCE(t.notes, '')) LIKE :search)");
         }
-        sql.append(" ORDER BY t.due_date ASC NULLS LAST, t.created_at ASC");
+        sql.append(" ORDER BY t.amount DESC, t.due_date ASC NULLS LAST, t.created_at ASC");
 
         Query query = entityManager.createNativeQuery(sql.toString())
                 .setParameter("budgetId", budgetId);

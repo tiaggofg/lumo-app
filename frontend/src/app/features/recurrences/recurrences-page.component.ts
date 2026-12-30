@@ -17,12 +17,13 @@ import {
   ZInputNumberComponent,
   ZMonthPickerComponent,
   ZSelectComponent,
+  ZSkeletonComponent,
   ZTextareaDirective,
   ZToastService,
   ZTooltipDirective,
 } from '../../shared/ui';
 import { CatalogStoreService } from '../catalog/catalog-store.service';
-import { RecurrencesStoreService } from './recurrences-store.service';
+import { RecurrenceFilters, RecurrencesStoreService } from './recurrences-store.service';
 
 @Component({
   selector: 'app-recurrences-page',
@@ -36,6 +37,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
     ZInputDirective,
     ZMonthPickerComponent,
     ZSelectComponent,
+    ZSkeletonComponent,
     ZTextareaDirective,
     ZTooltipDirective,
     BrlCurrencyPipe,
@@ -63,7 +65,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 shadow-sm">
         <z-select
           [ngModel]="store.filters().active"
-          (ngModelChange)="store.updateFilters({ active: $event })"
+          (ngModelChange)="onFilterChange({ active: $event })"
           [options]="activeFilterOptions"
           optionLabel="label"
           optionValue="value"
@@ -74,7 +76,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
 
         <z-select
           [ngModel]="store.filters().type"
-          (ngModelChange)="store.updateFilters({ type: $event })"
+          (ngModelChange)="onFilterChange({ type: $event })"
           [options]="typeOptions"
           optionLabel="label"
           optionValue="value"
@@ -85,7 +87,7 @@ import { RecurrencesStoreService } from './recurrences-store.service';
 
         <z-select
           [ngModel]="store.filters().recurrenceType"
-          (ngModelChange)="store.updateFilters({ recurrenceType: $event })"
+          (ngModelChange)="onFilterChange({ recurrenceType: $event })"
           [options]="recurrenceModeOptions"
           optionLabel="label"
           optionValue="value"
@@ -95,8 +97,48 @@ import { RecurrencesStoreService } from './recurrences-store.service';
         />
       </div>
 
-      <!-- Recurrence Cards -->
-      @if (store.recurrences().length === 0) {
+      <!-- Recurrence Cards / Skeleton -->
+      @if (store.loading()) {
+        <div
+          class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5 items-stretch"
+          data-testid="recurrences-skeleton"
+          aria-busy="true"
+        >
+          @for (n of [1, 2, 3]; track n) {
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-4">
+                <div class="space-y-2 flex-1 min-w-0">
+                  <z-skeleton styleClass="h-5 w-40" />
+                  <z-skeleton shape="pill" styleClass="h-3.5 w-16" />
+                </div>
+                <div class="flex flex-col items-end space-y-1.5 shrink-0">
+                  <z-skeleton styleClass="h-6 w-24" />
+                  <z-skeleton styleClass="h-3.5 w-14" />
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap gap-2">
+                  <z-skeleton styleClass="h-6 w-24 rounded-lg" />
+                  <z-skeleton styleClass="h-6 w-28 rounded-lg" />
+                  <z-skeleton styleClass="h-6 w-16 rounded-lg" />
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <z-skeleton styleClass="h-6 w-28 rounded-lg" />
+                  <z-skeleton styleClass="h-6 w-20 rounded-lg" />
+                </div>
+              </div>
+              <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <z-skeleton styleClass="h-6 w-20 rounded-lg" />
+                <div class="flex items-center gap-1.5">
+                  <z-skeleton styleClass="h-8 w-16 rounded-lg" />
+                  <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                  <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (store.recurrences().length === 0) {
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center space-y-3 shadow-sm">
           <p class="text-base text-slate-500 dark:text-slate-400">
             Nenhuma recorrência cadastrada ainda.
@@ -649,8 +691,12 @@ export class RecurrencesPageComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    void this.catalogStore.loadAll();
-    void this.store.loadRecurrences();
+    void this.catalogStore.loadAll().catch(() => undefined);
+    void this.store.loadRecurrences().catch(() => undefined);
+  }
+
+  onFilterChange(partial: Partial<RecurrenceFilters>): void {
+    void this.store.updateFilters(partial).catch(() => undefined);
   }
 
   onTypeChange(nextType?: TransactionType): void {

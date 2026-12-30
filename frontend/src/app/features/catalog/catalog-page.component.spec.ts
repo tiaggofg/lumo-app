@@ -146,4 +146,39 @@ describe('CatalogPageComponent', () => {
     await component.saveBeneficiary();
     expect(createSpy).toHaveBeenCalledWith('Irmã');
   });
+
+  it('should show catalog-skeleton and omit (0) count on both tabs during initial load and clear on HTTP error', async () => {
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+
+    const catReq = httpMock.expectOne('/api/v1/categories');
+    const benReq = httpMock.expectOne('/api/v1/beneficiaries');
+
+    // Categories tab loading
+    expect(host.querySelector('[data-testid="catalog-skeleton"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="tab-categories"]')?.textContent?.trim()).toBe('Categorias');
+    expect(host.querySelector('[data-testid="tab-beneficiaries"]')?.textContent?.trim()).toBe(
+      'Beneficiários e Origens'
+    );
+
+    // Beneficiaries tab loading
+    component.activeTab.set('beneficiaries');
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="catalog-skeleton"]')).toBeTruthy();
+
+    // Error clears both skeletons and restores counts
+    catReq.flush({ detail: 'error' }, { status: 500, statusText: 'Error' });
+    benReq.flush({ detail: 'error' }, { status: 500, statusText: 'Error' });
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(store.loadingCategories()).toBe(false);
+    expect(store.loadingBeneficiaries()).toBe(false);
+    expect(host.querySelector('[data-testid="catalog-skeleton"]')).toBeNull();
+    expect(host.querySelector('[data-testid="tab-categories"]')?.textContent?.trim()).toBe('Categorias (0)');
+    expect(host.querySelector('[data-testid="tab-beneficiaries"]')?.textContent?.trim()).toBe(
+      'Beneficiários e Origens (0)'
+    );
+  });
 });

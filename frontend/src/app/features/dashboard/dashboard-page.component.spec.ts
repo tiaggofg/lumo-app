@@ -536,4 +536,74 @@ describe('DashboardPageComponent', () => {
     expect(expenseInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
     expect(balanceInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
   });
+
+  it('should render header, 4 KPI and 4 chart skeletons while loading list or mismatched detail, and clear on error', async () => {
+    let resolveList!: () => void;
+    vi.spyOn(store, 'loadBudgets').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          store.loadingList.set(true);
+          resolveList = () => {
+            store.budgets.set([
+              {
+                id: 'b-dec',
+                competenceMonth: '2026-12',
+                transactionCount: 1,
+                summary: {
+                  plannedIncome: 5000,
+                  realizedIncome: 5000,
+                  plannedExpense: 2000,
+                  realizedExpense: 1000,
+                  plannedBalance: 3000,
+                  realizedBalance: 4000,
+                },
+                createdAt: '',
+                updatedAt: '',
+              },
+            ]);
+            store.loadingList.set(false);
+            resolve();
+          };
+        })
+    );
+
+    let rejectDetail!: (err: unknown) => void;
+    vi.spyOn(store, 'loadBudgetDetail').mockImplementation(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          store.loadingDetail.set(true);
+          rejectDetail = (err) => {
+            store.loadingDetail.set(false);
+            reject(err);
+          };
+        })
+    );
+
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-testid="dashboard-header-skeleton"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="dashboard-skeleton"]')).toBeTruthy();
+    expect(host.querySelectorAll('[data-testid="dashboard-kpi-skeleton-card"]')).toHaveLength(4);
+    expect(host.querySelectorAll('[data-testid="dashboard-chart-skeleton-card"]')).toHaveLength(4);
+    expect(host.querySelector('[data-testid="dashboard-empty-state"]')).toBeNull();
+
+    // Finish list load -> detail still pending (mismatched) keeps dashboard-skeleton without stale data
+    resolveList();
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(host.querySelector('[data-testid="dashboard-skeleton"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="dashboard-kpi-cards"]')).toBeNull();
+
+    // Error during detail load clears skeleton so UI is never stuck
+    rejectDetail(new Error('500'));
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(component.loadFailed()).toBe(true);
+    expect(host.querySelector('[data-testid="dashboard-skeleton"]')).toBeNull();
+  });
 });

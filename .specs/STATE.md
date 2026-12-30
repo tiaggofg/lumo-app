@@ -116,9 +116,9 @@
 
 ## Handoff
 
-- **Feature**: `12-neon-scale-to-zero` (`.specs/features/12-neon-scale-to-zero/`)
-- **Phase / Task**: Completed (`T1..T8` concluídas, verificadas e aprovadas)
-- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `12-neon-scale-to-zero`
+- **Feature**: `13-mobile-ux-transactions-skeletons` (`.specs/features/13-mobile-ux-transactions-skeletons/`)
+- **Phase / Task**: Completed (`T1..T18` + refinamentos pós-revisão de UI concluídos, verificados e aprovados)
+- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `12-neon-scale-to-zero`, `13-mobile-ux-transactions-skeletons`
 - **In-progress** (file:line): none
 - **Next step**: Pronto para a próxima feature
 - **Blockers**: none

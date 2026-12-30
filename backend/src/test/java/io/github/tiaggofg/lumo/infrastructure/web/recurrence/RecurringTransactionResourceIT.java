@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.YearMonth;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -116,11 +117,12 @@ class RecurringTransactionResourceIT {
                 .get("/api/v1/budgets/" + febId + "/transactions")
                 .then()
                 .statusCode(200)
-                .body("size()", equalTo(3))
-                .body("find { it.description == 'Aluguel' }.dueDate", equalTo("2027-02-28"))
-                .body("find { it.description == 'Dentista - Tiago' }.status", equalTo("ESTIMATED"))
-                .body("find { it.description == 'Cartão Sogra' }.installmentCurrent", equalTo(5))
-                .body("find { it.description == 'Cartão Sogra' }.installmentTotal", equalTo(6));
+                .body("incomes", empty())
+                .body("expenses", hasSize(3))
+                .body("expenses.find { it.description == 'Aluguel' }.dueDate", equalTo("2027-02-28"))
+                .body("expenses.find { it.description == 'Dentista - Tiago' }.status", equalTo("ESTIMATED"))
+                .body("expenses.find { it.description == 'Cartão Sogra' }.installmentCurrent", equalTo(5))
+                .body("expenses.find { it.description == 'Cartão Sogra' }.installmentTotal", equalTo(6));
 
         // Create 2027-04 budget -> only Aluguel is still eligible
         given()
@@ -187,7 +189,7 @@ class RecurringTransactionResourceIT {
         // Mark current month's transaction as SETTLED
         String currentTxnId = given()
                 .get("/api/v1/budgets/" + currentBudgetId + "/transactions")
-                .then().statusCode(200).extract().path("[0].id");
+                .then().statusCode(200).extract().path("expenses[0].id");
 
         given()
                 .contentType(ContentType.JSON)
@@ -219,14 +221,14 @@ class RecurringTransactionResourceIT {
 
         // Verify current (SETTLED) remained 100.00, next (PENDING) updated to 120.00
         given().get("/api/v1/budgets/" + currentBudgetId + "/transactions")
-                .then().body("[0].amount", equalTo(100.0f));
+                .then().body("expenses[0].amount", equalTo(100.0f));
         given().get("/api/v1/budgets/" + nextBudgetId + "/transactions")
-                .then().body("[0].amount", equalTo(120.0f));
+                .then().body("expenses[0].amount", equalTo(120.0f));
 
         // Delete next month's materialized transaction -> records exclusion in recurring_occurrence_exclusions
         String nextTxnId = given()
                 .get("/api/v1/budgets/" + nextBudgetId + "/transactions")
-                .then().statusCode(200).extract().path("[0].id");
+                .then().statusCode(200).extract().path("expenses[0].id");
         given().delete("/api/v1/transactions/" + nextTxnId).then().statusCode(204);
 
         long exclusionCount = ((Number) entityManager.createNativeQuery(

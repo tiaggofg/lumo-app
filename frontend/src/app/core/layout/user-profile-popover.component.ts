@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { AuthUser } from '../auth/auth.models';
 
-export type ProfilePopoverPosition = 'above' | 'right';
+export type ProfilePopoverPosition = 'above' | 'right' | 'below-right';
 
 @Component({
   selector: 'app-user-profile-popover',
@@ -56,7 +56,7 @@ export type ProfilePopoverPosition = 'above' | 'right';
           type="button"
           data-testid="profile-popover-logout"
           (click)="logout.emit()"
-          class="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-rose-600 dark:hover:text-rose-300 transition-colors cursor-pointer"
+          class="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-rose-600 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 transition-colors cursor-pointer"
         >
           <i class="pi pi-sign-out text-sm shrink-0" aria-hidden="true"></i>
           <span>Sair</span>
@@ -83,9 +83,14 @@ export class UserProfilePopoverComponent {
   readonly containerClasses = computed(() => {
     const base =
       'absolute z-50 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-2xl ring-1 ring-slate-950/5 dark:ring-white/5';
-    const placement =
-      this.position() === 'right' ? 'bottom-0 left-full ml-3' : 'bottom-full left-0 mb-2.5';
-    return `${base} ${placement}`;
+    const pos = this.position();
+    if (pos === 'right') {
+      return `${base} bottom-0 left-full ml-3`;
+    }
+    if (pos === 'below-right') {
+      return `${base} top-full right-0 mt-2.5`;
+    }
+    return `${base} bottom-full left-0 mb-2.5`;
   });
 
   @HostListener('document:keydown.escape')

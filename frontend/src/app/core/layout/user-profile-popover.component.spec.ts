@@ -123,4 +123,16 @@ describe('UserProfilePopoverComponent', () => {
     expect(popover?.className).toContain('left-full');
     expect(popover?.className).toContain('ml-3');
   });
+
+  it('should support below-right placement for mobile topbar', () => {
+    const fixture = TestBed.createComponent(UserProfilePopoverComponent);
+    fixture.componentRef.setInput('user', defaultUser);
+    fixture.componentRef.setInput('position', 'below-right');
+    fixture.detectChanges();
+
+    const popover = fixture.nativeElement.querySelector('[data-testid="user-profile-popover"]');
+    expect(popover?.className).toContain('top-full');
+    expect(popover?.className).toContain('right-0');
+    expect(popover?.className).toContain('mt-2.5');
+  });
 });

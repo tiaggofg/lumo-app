@@ -76,7 +76,8 @@ describe('BudgetDetailPageComponent', () => {
       createdAt: '',
       updatedAt: '',
     });
-    store.transactions.set([sampleTxn]);
+    store.incomes.set([]);
+    store.expenses.set([sampleTxn]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Novembro 2026');
@@ -172,7 +173,8 @@ describe('BudgetDetailPageComponent', () => {
       status: 'PENDING',
     };
 
-    store.transactions.set([sampleTxn, settledIncomeTxn, pendingIncomeTxn]);
+    store.incomes.set([settledIncomeTxn, pendingIncomeTxn]);
+    store.expenses.set([sampleTxn]);
     fixture.detectChanges();
 
     const hostEl: HTMLElement = fixture.nativeElement;
@@ -183,7 +185,7 @@ describe('BudgetDetailPageComponent', () => {
     // 2. Shortcut button to /dashboard must be present
     const dashboardBtn: HTMLElement | null = hostEl.querySelector('[data-testid="open-dashboard-charts-btn"]');
     expect(dashboardBtn).toBeTruthy();
-    expect(dashboardBtn?.textContent).toContain('Ver Gráficos no Dashboard');
+    expect(dashboardBtn?.textContent).toContain('Ver gráficos');
 
     // 3. Status column header must render "Status" with info icon and tooltip, not "Status (1-clique)"
     expect(hostEl.textContent).not.toContain('Status (1-clique)');
@@ -292,7 +294,7 @@ describe('BudgetDetailPageComponent', () => {
     expect(hostEl.querySelector('[data-testid="z-select-search"]')).toBeTruthy();
   });
 
-  it('should place back button inside budget-header-actions immediately after new-transaction-btn and outside budget-title-row', () => {
+  it('should place back link inside budget-title-row at top-left and keep main actions in budget-header-actions', () => {
     vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
     vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
     fixture.detectChanges();
@@ -306,22 +308,19 @@ describe('BudgetDetailPageComponent', () => {
     const newBtn = actions.querySelector(
       '[data-testid="new-transaction-btn"]'
     ) as HTMLElement;
-    const backBtn = actions.querySelector(
+    const backBtn = titleRow.querySelector(
       '[data-testid="budget-back-btn"]'
     ) as HTMLElement;
 
     expect(titleRow).toBeTruthy();
-    expect(titleRow.querySelector('[data-testid="budget-back-btn"]')).toBeNull();
-    expect(actions).toBeTruthy();
-    expect(newBtn).toBeTruthy();
     expect(backBtn).toBeTruthy();
-    expect(newBtn.nextElementSibling).toBe(backBtn);
+    expect(actions.querySelector('[data-testid="budget-back-btn"]')).toBeNull();
+    expect(newBtn).toBeTruthy();
     expect(backBtn.getAttribute('aria-label')).toBe('Voltar para orçamentos');
-    expect(backBtn.textContent).toContain('Voltar');
-    expect(backBtn.querySelector('span.hidden.sm\\:inline')?.textContent?.trim()).toBe('Voltar');
+    expect(backBtn.textContent).toContain('Orçamentos');
   });
 
-  it('should render single-row responsive header actions with concise labels and back button', () => {
+  it('should render single-row responsive header actions with concise labels', () => {
     vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
     vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
     store.currentDetail.set({
@@ -359,28 +358,47 @@ describe('BudgetDetailPageComponent', () => {
     expect(actions.className).toContain('flex');
     expect(actions.className).toContain('items-center');
     expect(chartsBtn.textContent).toContain('Gráficos');
-    expect(chartsBtn.textContent).toContain('Ver Gráficos no Dashboard');
+    expect(chartsBtn.textContent).toContain('Ver gráficos');
     expect(newBtn.textContent).toContain('Novo');
     expect(newBtn.textContent).toContain('Novo Lançamento');
     expect(backBtn).toBeTruthy();
   });
 
-  it('should arrange filters in a compact 2-column mobile grid with full-width search', () => {
+  it('should render collapsible mobile filters behind Filtros toggle with proportional inline lg:contents layout and accessible controls', () => {
     vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
     vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
     fixture.detectChanges();
 
-    const filtersGrid = fixture.nativeElement.querySelector(
-      '[data-testid="budget-filters-grid"]'
-    ) as HTMLElement;
-    const searchInput = fixture.nativeElement.querySelector(
-      '[data-testid="filter-search"]'
-    ) as HTMLElement;
+    const host: HTMLElement = fixture.nativeElement;
+    const filtersGrid = host.querySelector('[data-testid="budget-filters-grid"]') as HTMLElement;
+    const toggleBtn = host.querySelector('[data-testid="budget-filters-toggle"]') as HTMLButtonElement;
+    const advancedPanel = host.querySelector('[data-testid="budget-advanced-filters"]') as HTMLElement;
+    const searchInput = host.querySelector('[data-testid="filter-search"]') as HTMLElement;
+    const tablist = host.querySelector('[role="tablist"]') as HTMLElement;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 
-    expect(filtersGrid.className).toContain('grid-cols-2');
-    expect(filtersGrid.className).toContain('lg:grid-cols-6');
-    expect(searchInput.className).toContain('col-span-2');
-    expect(searchInput.className).toContain('lg:col-span-1');
+    expect(tablist).toBeTruthy();
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+    expect(searchInput.getAttribute('aria-label')).toBe('Buscar lançamento por descrição ou observação');
+    expect(searchInput.getAttribute('autocomplete')).toBe('off');
+    expect(filtersGrid.className).toContain('lg:grid');
+    expect(filtersGrid.className).toContain('lg:grid-cols-[minmax(190px,1.5fr)_repeat(4,minmax(0,1fr))_auto]');
+    expect(searchInput.className).toContain('flex-1');
+    expect(toggleBtn).toBeTruthy();
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(toggleBtn.textContent).toContain('Filtros');
+    expect(advancedPanel.className).toContain('hidden');
+    expect(advancedPanel.className).toContain('lg:contents');
+
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(toggleBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(advancedPanel.className).toContain('grid-cols-2');
+    expect(advancedPanel.className).toContain('lg:contents');
+    expect(advancedPanel.className).not.toContain('hidden');
   });
 
   it('should render Recebido and Pago labels without parentheses and planned tooltip indicators on KPI cards', () => {
@@ -416,9 +434,9 @@ describe('BudgetDetailPageComponent', () => {
     const incomeInfo = cards.querySelector('[data-testid="budget-kpi-planned-info-income"]');
     const expenseInfo = cards.querySelector('[data-testid="budget-kpi-planned-info-expense"]');
     const balanceInfo = cards.querySelector('[data-testid="budget-kpi-planned-info-balance"]');
-    expect(incomeInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
-    expect(expenseInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
-    expect(balanceInfo?.getAttribute('data-tooltip')).toContain('Valor previsto');
+    expect(incomeInfo?.getAttribute('data-tooltip')).toContain('previsto do mês');
+    expect(expenseInfo?.getAttribute('data-tooltip')).toContain('previsto do mês');
+    expect(balanceInfo?.getAttribute('data-tooltip')).toContain('previsto do mês');
   });
 
   it('should filter category options by active tab, clear incompatible categoryId/originId, and show Origem column/filter only for ALL and INCOME', () => {
@@ -478,7 +496,8 @@ describe('BudgetDetailPageComponent', () => {
       originName: 'Hellen',
     };
 
-    store.transactions.set([sampleTxn, incomeTxn]);
+    store.incomes.set([incomeTxn]);
+    store.expenses.set([sampleTxn]);
     fixture.detectChanges();
 
     const table = fixture.nativeElement.querySelector('[data-testid="transactions-table"]') as HTMLElement;
@@ -492,7 +511,192 @@ describe('BudgetDetailPageComponent', () => {
     expect(incomeRow.querySelector('[data-testid="txn-beneficiary-cell"]')?.textContent?.trim()).toBe('Tiago');
     expect(incomeRow.querySelector('[data-testid="txn-origin-cell"]')?.textContent?.trim()).toBe('Hellen');
 
-    expect(mobileCards.textContent).toContain('Beneficiário: Tiago');
-    expect(mobileCards.textContent).toContain('Origem: Hellen');
+    const mobileBenChip = mobileCards.querySelector('[data-testid="mobile-txn-beneficiary"]') as HTMLElement;
+    expect(mobileBenChip.textContent?.trim()).toBe('Tiago');
+    expect(mobileBenChip.getAttribute('aria-label')).toBe('Beneficiário: Tiago');
+    expect(mobileCards.querySelector('[data-testid="mobile-txn-origin"]')?.textContent).toContain('Origem: Hellen');
+    expect(mobileCards.querySelector('[data-testid="mobile-txn-due-date"]')?.textContent).toContain('20/11');
+    expect(mobileCards.querySelector('[data-testid="mobile-txn-notes"]')?.textContent).toContain('conta mensal');
+  });
+
+  it('should render consolidated mobile KPI card, align tabs order, group incomes and expenses on Todas tab, and update advanced filter badge', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+
+    store.currentDetail.set({
+      id: 'b1',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 6500,
+        realizedIncome: 5000,
+        plannedExpense: 2000,
+        realizedExpense: 1000,
+        plannedBalance: 4500,
+        realizedBalance: 4000,
+      },
+      statusCounts: { estimated: 0, pending: 1, settled: 1 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    });
+
+    const incHigh: Transaction = { ...sampleTxn, id: 'i1', type: 'INCOME', description: 'Salário', amount: 6500 };
+    const incLow: Transaction = { ...sampleTxn, id: 'i2', type: 'INCOME', description: 'Bônus', amount: 500 };
+    const expHigh: Transaction = { ...sampleTxn, id: 'e1', type: 'EXPENSE', description: 'Aluguel', amount: 1800 };
+    const expLow: Transaction = { ...sampleTxn, id: 'e2', type: 'EXPENSE', description: 'Internet', amount: 150 };
+    store.incomes.set([incHigh, incLow]);
+    store.expenses.set([expHigh, expLow]);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+
+    // Tab order: Todas, Receitas, Despesas
+    const tabLabels = Array.from(host.querySelectorAll('[data-testid^="tab-type-"]')).map((el) =>
+      el.textContent?.trim()
+    );
+    expect(tabLabels).toEqual(['Todas', 'Receitas', 'Despesas']);
+
+    // Mobile single Cartesian 2x2 KPI card & compact desktop 3-card grid classes
+    const mobileGrid = host.querySelector('[data-testid="budget-summary-mobile-grid"]') as HTMLElement;
+    const desktopCards = host.querySelector('[data-testid="budget-summary-cards"]') as HTMLElement;
+    expect(mobileGrid).toBeTruthy();
+    expect(mobileGrid.className).toContain('md:hidden');
+    expect(mobileGrid.className).toContain('rounded-2xl');
+    expect(mobileGrid.className).toContain('grid-cols-2');
+    const qIncome = mobileGrid.querySelector('[data-testid="mobile-kpi-card-income"]') as HTMLElement;
+    const qExpense = mobileGrid.querySelector('[data-testid="mobile-kpi-card-expense"]') as HTMLElement;
+    const qBalance = mobileGrid.querySelector('[data-testid="mobile-kpi-card-balance"]') as HTMLElement;
+    const qProgress = mobileGrid.querySelector('[data-testid="mobile-kpi-card-progress"]') as HTMLElement;
+    expect(qIncome.className).toContain('border-r');
+    expect(qIncome.className).toContain('border-b');
+    expect(qExpense.className).toContain('border-b');
+    expect(qBalance.className).toContain('border-r');
+    expect(qProgress).toBeTruthy();
+    expect(mobileGrid.querySelector('[data-testid="mobile-summary-planned-balance"]')?.textContent).toContain('4.500,00');
+    expect(mobileGrid.querySelector('[data-testid="mobile-summary-realized-balance"]')?.textContent).toContain('4.000,00');
+    expect(mobileGrid.querySelector('[data-testid="mobile-summary-planned-income"]')?.textContent).toContain('6.500,00');
+    expect(mobileGrid.querySelector('[data-testid="mobile-summary-planned-expense"]')?.textContent).toContain('2.000,00');
+    expect(mobileGrid.querySelector('[data-testid="mobile-expense-paid-progress"]')?.textContent).toContain('50% pago');
+    expect(mobileGrid.querySelector('[data-testid="mobile-summary-remaining-expense"]')?.textContent).toContain('1.000,00');
+    expect(mobileGrid.querySelector('[data-testid="mobile-kpi-planned-info-balance"]')?.getAttribute('data-tooltip')).toContain('previsto');
+    expect(desktopCards.className).toContain('hidden');
+    expect(desktopCards.className).toContain('md:grid');
+    expect(desktopCards.querySelector('.p-4')).toBeTruthy();
+    expect(desktopCards.querySelector('[data-testid="summary-planned-income"]')?.className).toContain('text-2xl');
+
+    // Grouped headers on Todas tab: incomes first, then expenses
+    expect(host.querySelector('[data-testid="txn-group-header-INCOME"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="txn-group-header-EXPENSE"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="mobile-txn-group-header-INCOME"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="mobile-txn-group-header-EXPENSE"]')).toBeTruthy();
+
+    const desktopRows = Array.from(
+      host.querySelectorAll('[data-testid="transactions-table"] tbody tr[data-testid^="txn-row-"]')
+    ).map((r) => r.getAttribute('data-testid'));
+    expect(desktopRows).toEqual([
+      'txn-row-Salário',
+      'txn-row-Bônus',
+      'txn-row-Aluguel',
+      'txn-row-Internet',
+    ]);
+
+    const mobileText = host.querySelector('[data-testid="transactions-mobile-cards"]')?.textContent ?? '';
+    expect(mobileText.indexOf('Salário')).toBeLessThan(mobileText.indexOf('Bônus'));
+    expect(mobileText.indexOf('Bônus')).toBeLessThan(mobileText.indexOf('Aluguel'));
+    expect(mobileText.indexOf('Aluguel')).toBeLessThan(mobileText.indexOf('Internet'));
+
+    // Badge count & clearing originId on EXPENSE tab (also hides group headers)
+    expect(host.querySelector('[data-testid="budget-filters-badge"]')).toBeNull();
+    store.filters.set({
+      type: null,
+      status: 'PENDING',
+      categoryId: null,
+      beneficiaryId: null,
+      originId: 'b-hellen',
+      search: '',
+    });
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="budget-filters-badge"]')?.textContent?.trim()).toBe('2');
+
+    // Switch to EXPENSE -> originId ignored/cleared, badge decrements, and group headers hidden
+    const updateSpy = vi.spyOn(store, 'updateFilters').mockImplementation(async (_id, partial) => {
+      store.filters.update((f) => ({ ...f, ...partial }));
+    });
+    component.setTypeTab('EXPENSE');
+    fixture.detectChanges();
+    expect(updateSpy).toHaveBeenCalledWith('b1', { type: 'EXPENSE', originId: null });
+    expect(host.querySelector('[data-testid="budget-filters-badge"]')?.textContent?.trim()).toBe('1');
+    expect(host.querySelector('[data-testid="txn-group-header-INCOME"]')).toBeNull();
+    expect(host.querySelector('[data-testid="txn-group-header-EXPENSE"]')).toBeNull();
+  });
+
+  it('should render initial/switch skeletons without stale data or empty state, and list-only skeleton on filter reload', () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadBudgetDetail').mockResolvedValue();
+
+    // Switching to b1 while store holds stale b-other detail
+    store.currentDetail.set({
+      id: 'b-other',
+      competenceMonth: '2026-09',
+      summary: {
+        plannedIncome: 100,
+        realizedIncome: 0,
+        plannedExpense: 0,
+        realizedExpense: 0,
+        plannedBalance: 100,
+        realizedBalance: 0,
+      },
+      statusCounts: { estimated: 0, pending: 1, settled: 0 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    });
+    store.loadingDetail.set(true);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('[data-testid="budget-title-skeleton"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="budget-kpi-skeleton"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="budget-transactions-skeleton"]')).toBeTruthy();
+    expect(host.textContent).not.toContain('Setembro 2026');
+    expect(host.textContent).not.toContain('Nenhum lançamento encontrado');
+
+    // Loaded matching detail, then filter reload shows ONLY transactions skeleton
+    store.currentDetail.set({
+      id: 'b1',
+      competenceMonth: '2026-11',
+      summary: {
+        plannedIncome: 5000,
+        realizedIncome: 5000,
+        plannedExpense: 1000,
+        realizedExpense: 500,
+        plannedBalance: 4000,
+        realizedBalance: 4500,
+      },
+      statusCounts: { estimated: 0, pending: 1, settled: 1 },
+      expensesByCategory: [],
+      expensesByBeneficiary: [],
+      createdAt: '',
+      updatedAt: '',
+    });
+    store.loadingDetail.set(false);
+    store.loadingTransactions.set(true);
+    fixture.detectChanges();
+
+    expect(host.querySelector('[data-testid="budget-title-skeleton"]')).toBeNull();
+    expect(host.querySelector('[data-testid="budget-kpi-skeleton"]')).toBeNull();
+    expect(host.querySelector('[data-testid="budget-summary-cards"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="budget-transactions-skeleton"]')).toBeTruthy();
+    expect(host.textContent).not.toContain('Nenhum lançamento encontrado');
+
+    // Error/completion clears skeleton
+    store.loadingTransactions.set(false);
+    store.incomes.set([]);
+    store.expenses.set([]);
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="budget-transactions-skeleton"]')).toBeNull();
+    expect(host.textContent).toContain('Nenhum lançamento encontrado');
   });
 });

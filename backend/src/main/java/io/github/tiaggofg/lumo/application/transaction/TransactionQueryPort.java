@@ -24,6 +24,12 @@ public interface TransactionQueryPort {
 
     Optional<TransactionOutput> findOutputById(UUID id);
 
+    record GroupedTransactionsOutput(
+            List<TransactionOutput> incomes,
+            List<TransactionOutput> expenses
+    ) {
+    }
+
     record TransactionOutput(
             UUID id,
             UUID monthlyBudgetId,

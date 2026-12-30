@@ -11,6 +11,7 @@ export * from './input/z-input.directive';
 export * from './logo/lumo-logo.component';
 export * from './month-picker/z-month-picker.component';
 export * from './select/z-select.component';
+export * from './skeleton/z-skeleton.component';
 export * from './toast/z-toast-viewport.component';
 export * from './toast/z-toast.service';
 export * from './tooltip/z-tooltip.directive';

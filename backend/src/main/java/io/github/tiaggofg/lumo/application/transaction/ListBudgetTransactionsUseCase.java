@@ -25,7 +25,7 @@ public class ListBudgetTransactionsUseCase {
         this.transactionQueryPort = transactionQueryPort;
     }
 
-    public List<TransactionQueryPort.TransactionOutput> execute(
+    public TransactionQueryPort.GroupedTransactionsOutput executeGrouped(
             UUID budgetId,
             TransactionType type,
             TransactionStatus status,
@@ -37,8 +37,15 @@ public class ListBudgetTransactionsUseCase {
         if (budgetRepository.findById(budgetId).isEmpty()) {
             throw new ResourceNotFoundException("MonthlyBudget not found: " + budgetId);
         }
-        return transactionQueryPort.findByBudgetWithFilters(
+        List<TransactionQueryPort.TransactionOutput> all = transactionQueryPort.findByBudgetWithFilters(
                 budgetId, type, status, categoryId, beneficiaryId, originId, search
         );
+        List<TransactionQueryPort.TransactionOutput> incomes = all.stream()
+                .filter(t -> t.type() == TransactionType.INCOME)
+                .toList();
+        List<TransactionQueryPort.TransactionOutput> expenses = all.stream()
+                .filter(t -> t.type() == TransactionType.EXPENSE)
+                .toList();
+        return new TransactionQueryPort.GroupedTransactionsOutput(incomes, expenses);
     }
 }

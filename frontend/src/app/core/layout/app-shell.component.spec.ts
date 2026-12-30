@@ -146,14 +146,17 @@ describe('AppShellComponent', () => {
     expect(secondFixture.componentInstance.sidebarCollapsed()).toBe(true);
   });
 
-  it('should render footer in mobile drawer and omit theme toggle from mobile header', () => {
+  it('should render theme toggle and profile avatar in mobile topbar and keep drawer clean', () => {
     localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, 'true');
     const fixture = TestBed.createComponent(AppShellComponent);
     fixture.componentInstance.mobileMenuOpen.set(true);
     fixture.detectChanges();
 
     const headerEl: HTMLElement = fixture.nativeElement.querySelector('header');
-    expect(headerEl.querySelector('[data-testid="theme-toggle-mobile"]')).toBeNull();
+    const mobileControls = headerEl.querySelector('[data-testid="mobile-header-controls"]');
+    expect(mobileControls).toBeTruthy();
+    expect(mobileControls?.querySelector('[data-testid="theme-toggle-mobile"]')).toBeTruthy();
+    expect(mobileControls?.querySelector('[data-testid="user-profile-mobile"]')).toBeTruthy();
 
     const drawer: HTMLElement | null = fixture.nativeElement.querySelector(
       '[data-testid="mobile-drawer"]'
@@ -162,20 +165,23 @@ describe('AppShellComponent', () => {
     expect(drawer?.textContent).toContain('Dashboard');
     const drawerLogo = drawer?.querySelector('[data-testid="lumo-logo"]');
     expect(drawerLogo?.getAttribute('data-variant')).toBe('full');
+    expect(drawer?.querySelector('[data-testid="sidebar-footer-mobile"]')).toBeNull();
+    expect(drawer?.querySelector('[data-testid="theme-toggle-mobile"]')).toBeNull();
+    expect(drawer?.querySelector('[data-testid="user-profile-mobile"]')).toBeNull();
 
-    const mobileFooter = drawer?.querySelector('[data-testid="sidebar-footer-mobile"]');
-    expect(mobileFooter?.className).toContain('justify-between');
-    expect(mobileFooter?.querySelector('[data-testid="user-profile-mobile"]')).toBeTruthy();
-    expect(mobileFooter?.querySelector('[data-testid="theme-toggle-mobile"]')).toBeTruthy();
-
-    // Open mobile popover and trigger logout
-    const mobileAvatarBtn = mobileFooter?.querySelector(
+    // Open mobile popover from header (below-right) and trigger logout
+    const mobileAvatarBtn = mobileControls?.querySelector(
       '[data-testid="user-profile-mobile"]'
     ) as HTMLButtonElement;
     mobileAvatarBtn.click();
     fixture.detectChanges();
 
-    const logoutBtn = drawer?.querySelector(
+    const popover = headerEl.querySelector('[data-testid="user-profile-popover"]') as HTMLElement;
+    expect(popover).toBeTruthy();
+    expect(popover.className).toContain('top-full');
+    expect(popover.className).toContain('right-0');
+
+    const logoutBtn = popover.querySelector(
       '[data-testid="profile-popover-logout"]'
     ) as HTMLButtonElement;
     expect(logoutBtn).toBeTruthy();
@@ -187,7 +193,7 @@ describe('AppShellComponent', () => {
     expect(fixture.componentInstance.profileMenuOpen()).toBeNull();
   });
 
-  it('should switch theme via popover from desktop and mobile drawer footer', () => {
+  it('should switch theme via popover from desktop sidebar and mobile header', () => {
     const fixture = TestBed.createComponent(AppShellComponent);
     fixture.componentInstance.mobileMenuOpen.set(true);
     fixture.detectChanges();
@@ -338,8 +344,11 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.profileMenuOpen()).toBeNull();
 
-    fixture.componentInstance.mobileMenuOpen.set(true);
+    fixture.componentInstance.toggleMobileMenu();
     fixture.detectChanges();
+    expect(fixture.componentInstance.profileMenuOpen()).toBeNull();
+    expect(fixture.componentInstance.mobileMenuOpen()).toBe(true);
+
     const mobileAvatarBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       '[data-testid="user-profile-mobile"]'
     );
@@ -347,7 +356,7 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.profileMenuOpen()).toBe('mobile');
 
-    fixture.componentInstance.closeMobileMenu();
+    fixture.componentInstance.toggleMobileMenu();
     fixture.detectChanges();
     expect(fixture.componentInstance.profileMenuOpen()).toBeNull();
     expect(fixture.componentInstance.mobileMenuOpen()).toBe(false);

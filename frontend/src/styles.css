@@ -69,6 +69,12 @@ aside,
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
 }
 
 html {

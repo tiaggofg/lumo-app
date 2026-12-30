@@ -364,4 +364,35 @@ describe('RecurrencesPageComponent', () => {
     expect(component.availableCategories().map((c) => c.id)).toEqual(['c-exp']);
     expect(host.querySelector('[data-testid="rec-origin-field"]')).toBeNull();
   });
+
+  it('should render recurrences-skeleton during loading without flashing empty state and clear on error', async () => {
+    vi.spyOn(catalogStore, 'loadAll').mockResolvedValue();
+    vi.spyOn(store, 'loadRecurrences').mockImplementation(async () => {
+      store.loading.set(true);
+    });
+
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-testid="recurrences-skeleton"]')).toBeTruthy();
+    expect(host.textContent).not.toContain('Nenhuma recorrência cadastrada ainda.');
+
+    // Transition to loaded with empty list
+    store.loading.set(false);
+    store.recurrences.set([]);
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="recurrences-skeleton"]')).toBeNull();
+    expect(host.textContent).toContain('Nenhuma recorrência cadastrada ainda.');
+
+    // Filter reload error clears skeleton without unhandled rejection
+    vi.spyOn(store, 'updateFilters').mockImplementation(async () => {
+      store.loading.set(true);
+      store.loading.set(false);
+      throw new Error('500');
+    });
+    component.onFilterChange({ active: true });
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="recurrences-skeleton"]')).toBeNull();
+  });
 });

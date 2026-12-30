@@ -108,6 +108,11 @@ export interface Transaction {
   updatedAt: string;
 }
 
+export interface GroupedTransactionsResponse {
+  incomes: Transaction[];
+  expenses: Transaction[];
+}
+
 export interface TransactionPayload {
   type: TransactionType;
   description: string;

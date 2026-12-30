@@ -167,4 +167,22 @@ describe('BudgetListPageComponent', () => {
     ) as HTMLButtonElement | null;
     expect(submitBtn?.disabled).toBe(true);
   });
+
+  it('should display structured budgets-list-skeleton while loading and clear on success or HTTP error', async () => {
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+
+    const req = httpMock.expectOne('/api/v1/budgets');
+    expect(host.querySelector('[data-testid="budgets-list-skeleton"]')).toBeTruthy();
+    expect(host.querySelector('[data-testid="budgets-list-skeleton"] z-skeleton')).toBeTruthy();
+    expect(host.querySelector('[data-testid="budgets-empty-state"]')).toBeNull();
+
+    req.flush({ detail: 'server error' }, { status: 500, statusText: 'Error' });
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(store.loadingList()).toBe(false);
+    expect(host.querySelector('[data-testid="budgets-list-skeleton"]')).toBeNull();
+  });
 });

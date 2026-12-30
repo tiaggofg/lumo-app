@@ -32,6 +32,7 @@ import {
   ZChartContainerComponent,
   ZChartLegendItem,
   ZSelectComponent,
+  ZSkeletonComponent,
   ZTooltipDirective,
 } from '../../shared/ui';
 import { LUMO_CHART_PALETTE, resolveChartColors } from '../../shared/utils/chart-palette';
@@ -60,6 +61,7 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
     FormsModule,
     RouterLink,
     ZSelectComponent,
+    ZSkeletonComponent,
     ZChartContainerComponent,
     ZTooltipDirective,
     BrlCurrencyPipe,
@@ -73,16 +75,32 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
           <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
             Visão Analítica &amp; Performance Financeira
           </p>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5" data-testid="dashboard-title">
-            @if (detail(); as d) {
-              {{ d.competenceMonth | competenceMonth }}
-            } @else {
-              Visão Geral
-            }
-          </h1>
+          @if (isDashboardLoading() && !matchedDetail()) {
+            <z-skeleton styleClass="h-8 w-44 mt-1" />
+          } @else {
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5" data-testid="dashboard-title">
+              @if (matchedDetail(); as d) {
+                {{ d.competenceMonth | competenceMonth }}
+              } @else {
+                Visão Geral
+              }
+            </h1>
+          }
         </div>
 
-        @if (store.budgets().length > 0) {
+        @if (store.loadingList() && store.budgets().length === 0) {
+          <div
+            class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3"
+            data-testid="dashboard-header-skeleton"
+            aria-busy="true"
+          >
+            <z-skeleton styleClass="h-10 w-full sm:w-52 rounded-xl" />
+            <div class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
+              <z-skeleton styleClass="h-10 w-full sm:w-44 rounded-xl" />
+              <z-skeleton styleClass="h-10 w-full sm:w-40 rounded-xl" />
+            </div>
+          </div>
+        } @else if (store.budgets().length > 0) {
           <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
             <div class="w-full sm:w-auto sm:min-w-52" data-testid="dashboard-month-selector">
               <z-select
@@ -102,7 +120,7 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
               class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3"
               data-testid="dashboard-header-actions"
             >
-              @if (detail(); as d) {
+              @if (matchedDetail(); as d) {
                 <a
                   [routerLink]="['/budgets', d.id]"
                   data-testid="dashboard-open-budget-btn"
@@ -112,6 +130,8 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
                   <span class="sm:hidden">Lançamentos</span>
                   <span class="hidden sm:inline">Ver lançamentos do mês</span>
                 </a>
+              } @else if (isDashboardLoading()) {
+                <z-skeleton styleClass="h-10 w-full sm:w-44 rounded-xl" />
               }
 
               <a
@@ -128,8 +148,50 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
         }
       </div>
 
-      <!-- Empty State -->
-      @if (!store.loadingList() && store.budgets().length === 0) {
+      <!-- Loading Skeleton / Empty State / Content -->
+      @if (isDashboardLoading()) {
+        <div class="space-y-8" data-testid="dashboard-skeleton" aria-busy="true">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+            @for (kpi of [1, 2, 3, 4]; track kpi) {
+              <div
+                data-testid="dashboard-kpi-skeleton-card"
+                class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 space-y-4 shadow-sm"
+              >
+                <div class="flex items-center justify-between">
+                  <z-skeleton styleClass="h-3.5 w-24" />
+                  <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                </div>
+                <div class="space-y-2">
+                  <z-skeleton styleClass="h-3 w-16" />
+                  <z-skeleton styleClass="h-8 w-36" />
+                </div>
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <z-skeleton styleClass="h-3.5 w-16" />
+                  <z-skeleton styleClass="h-3.5 w-20" />
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+            @for (chart of [1, 2, 3, 4]; track chart) {
+              <div
+                data-testid="dashboard-chart-skeleton-card"
+                class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-6 space-y-4 shadow-sm"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-2">
+                    <z-skeleton styleClass="h-5 w-44" />
+                    <z-skeleton styleClass="h-3.5 w-60" />
+                  </div>
+                  <z-skeleton shape="pill" styleClass="h-6 w-24" />
+                </div>
+                <z-skeleton styleClass="h-60 w-full rounded-xl" />
+              </div>
+            }
+          </div>
+        </div>
+      } @else if (store.budgets().length === 0) {
         <div
           data-testid="dashboard-empty-state"
           class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center space-y-5 shadow-sm"
@@ -154,7 +216,7 @@ export interface DashboardBreakdownEntry extends BreakdownItem {
             </a>
           </div>
         </div>
-      } @else if (detail(); as d) {
+      } @else if (matchedDetail(); as d) {
         <!-- Executive KPI Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch" data-testid="dashboard-kpi-cards">
           <!-- Receitas -->
@@ -506,7 +568,20 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
     'Valor previsto: soma de todos os lançamentos do mês (incluindo pendentes e estimados) e pode sofrer alterações.';
 
   readonly selectedBudgetId = signal<string | null>(null);
+  readonly loadFailed = signal(false);
   readonly detail = this.store.currentDetail;
+  readonly matchedDetail = computed(() => {
+    const d = this.detail();
+    const selectedId = this.selectedBudgetId();
+    return d && selectedId !== null && d.id === selectedId ? d : null;
+  });
+  readonly isDashboardLoading = computed(() => {
+    if (this.store.loadingList() || this.store.loadingDetail()) {
+      return true;
+    }
+    const selectedId = this.selectedBudgetId();
+    return !this.loadFailed() && selectedId !== null && this.detail()?.id !== selectedId;
+  });
 
   readonly hiddenCategories = signal<Set<string>>(new Set());
   readonly hiddenBeneficiarySeries = signal<Set<string>>(new Set());
@@ -667,7 +742,8 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
 
   constructor() {
     effect(() => {
-      const detail = this.detail();
+      const detail = this.matchedDetail();
+      const loading = this.isDashboardLoading();
       const categories = this.categoryBreakdown();
       const beneficiaries = this.beneficiaryBreakdown();
       const evolution = this.evolutionBudgets();
@@ -677,7 +753,7 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
       this.hiddenStatusSlices();
       this.hiddenEvolutionSeries();
 
-      if (this.viewReady && detail) {
+      if (this.viewReady && detail && !loading) {
         queueMicrotask(() =>
           this.renderCharts(detail, categories, beneficiaries, evolution, isDark)
         );
@@ -691,8 +767,8 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
 
   ngAfterViewInit(): void {
     this.viewReady = true;
-    const d = this.detail();
-    if (d) {
+    const d = this.matchedDetail();
+    if (d && !this.isDashboardLoading()) {
       this.renderCharts(
         d,
         this.categoryBreakdown(),
@@ -710,7 +786,12 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
   async onBudgetChange(budgetId: unknown): Promise<void> {
     if (typeof budgetId !== 'string' || !budgetId) return;
     this.selectedBudgetId.set(budgetId);
-    await this.store.loadBudgetDetail(budgetId);
+    this.loadFailed.set(false);
+    try {
+      await this.store.loadBudgetDetail(budgetId);
+    } catch {
+      this.loadFailed.set(true);
+    }
   }
 
   toggleCategorySlice(name: string): void {
@@ -762,23 +843,28 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private async initializeDashboard(): Promise<void> {
-    await this.store.loadBudgets();
-    const budgets = this.store.budgets();
-    if (budgets.length === 0) {
-      this.selectedBudgetId.set(null);
-      return;
+    this.loadFailed.set(false);
+    try {
+      await this.store.loadBudgets();
+      const budgets = this.store.budgets();
+      if (budgets.length === 0) {
+        this.selectedBudgetId.set(null);
+        return;
+      }
+
+      const queryBudgetId = this.route.snapshot?.queryParamMap?.get('budgetId');
+      const queryMonth = this.route.snapshot?.queryParamMap?.get('month');
+
+      const matched =
+        (queryBudgetId ? budgets.find((b) => b.id === queryBudgetId) : undefined) ??
+        (queryMonth ? budgets.find((b) => b.competenceMonth === queryMonth) : undefined) ??
+        budgets[0];
+
+      this.selectedBudgetId.set(matched.id);
+      await this.store.loadBudgetDetail(matched.id);
+    } catch {
+      this.loadFailed.set(true);
     }
-
-    const queryBudgetId = this.route.snapshot?.queryParamMap?.get('budgetId');
-    const queryMonth = this.route.snapshot?.queryParamMap?.get('month');
-
-    const matched =
-      (queryBudgetId ? budgets.find((b) => b.id === queryBudgetId) : undefined) ??
-      (queryMonth ? budgets.find((b) => b.competenceMonth === queryMonth) : undefined) ??
-      budgets[0];
-
-    this.selectedBudgetId.set(matched.id);
-    await this.store.loadBudgetDetail(matched.id);
   }
 
   private buildShadcnTooltip(isDark: boolean, isCurrency = true) {

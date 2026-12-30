@@ -47,7 +47,7 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
         >
           <a
             routerLink="/dashboard"
-            class="flex items-center focus:outline-none rounded-xl"
+            class="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-xl"
             aria-label="Lumo Dashboard"
           >
             <app-lumo-logo
@@ -133,7 +133,7 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
                   aria-haspopup="dialog"
                   [attr.aria-expanded]="profileMenuOpen() === 'desktop'"
                   [attr.aria-label]="'Menu da conta de ' + currentUser.name"
-                  class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center ring-1 ring-slate-700/80 hover:ring-indigo-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition-all cursor-pointer shrink-0"
+                  class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center ring-1 ring-slate-700/80 hover:ring-indigo-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition-shadow cursor-pointer shrink-0"
                 >
                   @if (currentUser.avatarUrl) {
                     <img
@@ -178,20 +178,74 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
       </aside>
 
       <!-- Mobile Top Bar -->
-      <header class="lg:hidden sticky top-0 z-30 h-15 px-4 flex items-center justify-between border-b border-slate-800 bg-slate-900 text-slate-100 shadow-xs">
+      <header class="lg:hidden sticky top-0 z-30 h-15 px-3.5 sm:px-4 flex items-center justify-between border-b border-slate-800 bg-slate-900 text-slate-100 shadow-xs">
         <div class="flex items-center gap-3">
           <button
             type="button"
             data-testid="mobile-menu-toggle"
             (click)="toggleMobileMenu()"
-            class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+            class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer"
             aria-label="Abrir menu"
           >
             <i class="pi pi-bars text-lg" aria-hidden="true"></i>
           </button>
-          <a routerLink="/dashboard" class="flex items-center">
+          <a
+            routerLink="/dashboard"
+            class="flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+          >
             <app-lumo-logo variant="full" size="sm" tone="dark-surface" />
           </a>
+        </div>
+
+        <div class="flex items-center gap-2" data-testid="mobile-header-controls">
+          <app-theme-selector
+            #mobileThemeSelector
+            buttonTestId="theme-toggle-mobile"
+            tone="dark-surface"
+            position="below-right"
+            (opened)="onThemeMenuOpened()"
+          />
+
+          @if (authService.user(); as currentUser) {
+            <div class="relative">
+              <button
+                type="button"
+                data-testid="user-profile-mobile"
+                data-profile-popover-trigger
+                (click)="toggleProfileMenu('mobile')"
+                aria-haspopup="dialog"
+                [attr.aria-expanded]="profileMenuOpen() === 'mobile'"
+                [attr.aria-label]="'Menu da conta de ' + currentUser.name"
+                class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center ring-1 ring-slate-700/80 hover:ring-indigo-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition-shadow cursor-pointer shrink-0"
+              >
+                @if (currentUser.avatarUrl) {
+                  <img
+                    [src]="currentUser.avatarUrl"
+                    [alt]="currentUser.name"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover"
+                  />
+                } @else {
+                  <span
+                    data-testid="user-avatar-fallback-mobile"
+                    class="w-full h-full bg-indigo-600/90 text-white text-xs font-bold flex items-center justify-center"
+                    aria-hidden="true"
+                  >
+                    {{ userInitials() }}
+                  </span>
+                }
+              </button>
+
+              @if (profileMenuOpen() === 'mobile') {
+                <app-user-profile-popover
+                  [user]="currentUser"
+                  position="below-right"
+                  (closed)="closeProfileMenu()"
+                  (logout)="onLogout()"
+                />
+              }
+            </div>
+          }
         </div>
       </header>
 
@@ -212,7 +266,7 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
               <button
                 type="button"
                 (click)="closeMobileMenu()"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer"
                 aria-label="Fechar menu"
               >
                 <i class="pi pi-times" aria-hidden="true"></i>
@@ -225,66 +279,12 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
                   [routerLink]="item.route"
                   routerLinkActive="bg-indigo-600 text-white font-semibold"
                   (click)="closeMobileMenu()"
-                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-[15px] text-slate-300 hover:bg-slate-800/80 hover:text-white transition-colors"
+                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-[15px] text-slate-300 hover:bg-slate-800/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition-colors"
                 >
                   <i [class]="item.icon + ' text-base'" aria-hidden="true"></i>
                   <span>{{ item.label }}</span>
                 </a>
               }
-            </div>
-
-            <div
-              data-testid="sidebar-footer-mobile"
-              class="mt-auto pt-4 border-t border-slate-800 flex items-center justify-between gap-2"
-            >
-              @if (authService.user(); as currentUser) {
-                <div class="relative">
-                  <button
-                    type="button"
-                    data-testid="user-profile-mobile"
-                    data-profile-popover-trigger
-                    (click)="toggleProfileMenu('mobile')"
-                    aria-haspopup="dialog"
-                    [attr.aria-expanded]="profileMenuOpen() === 'mobile'"
-                    [attr.aria-label]="'Menu da conta de ' + currentUser.name"
-                    class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center ring-1 ring-slate-700/80 hover:ring-indigo-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition-all cursor-pointer shrink-0"
-                  >
-                    @if (currentUser.avatarUrl) {
-                      <img
-                        [src]="currentUser.avatarUrl"
-                        [alt]="currentUser.name"
-                        referrerpolicy="no-referrer"
-                        class="w-full h-full object-cover"
-                      />
-                    } @else {
-                      <span
-                        data-testid="user-avatar-fallback-mobile"
-                        class="w-full h-full bg-indigo-600/90 text-white text-xs font-bold flex items-center justify-center"
-                        aria-hidden="true"
-                      >
-                        {{ userInitials() }}
-                      </span>
-                    }
-                  </button>
-
-                  @if (profileMenuOpen() === 'mobile') {
-                    <app-user-profile-popover
-                      [user]="currentUser"
-                      position="above"
-                      (closed)="closeProfileMenu()"
-                      (logout)="onLogout()"
-                    />
-                  }
-                </div>
-              }
-
-              <app-theme-selector
-                #mobileThemeSelector
-                buttonTestId="theme-toggle-mobile"
-                tone="dark-surface"
-                position="above"
-                (opened)="onThemeMenuOpened()"
-              />
             </div>
           </nav>
         </div>
@@ -292,7 +292,7 @@ type ActiveProfilePopover = 'desktop' | 'mobile' | null;
 
       <!-- Main Content Column -->
       <div class="flex-1 min-w-0 flex flex-col">
-        <main class="flex-1 min-w-0 w-full p-5 sm:p-6 lg:px-10 lg:py-8">
+        <main class="flex-1 min-w-0 w-full p-3.5 sm:p-6 lg:px-10 lg:py-8">
           <router-outlet />
         </main>
         <app-footer [size]="sidebarCollapsed() ? 'tall' : 'default'" />
@@ -343,12 +343,9 @@ export class AppShellComponent {
   }
 
   toggleMobileMenu(): void {
-    const next = !this.mobileMenuOpen();
-    if (!next) {
-      this.closeProfileMenu();
-      this.closeThemeMenus();
-    }
-    this.mobileMenuOpen.set(next);
+    this.closeProfileMenu();
+    this.closeThemeMenus();
+    this.mobileMenuOpen.update((open) => !open);
   }
 
   closeMobileMenu(): void {

@@ -7,6 +7,7 @@ import {
   ZDialogComponent,
   ZInputDirective,
   ZSelectComponent,
+  ZSkeletonComponent,
   ZToastService,
 } from '../../shared/ui';
 import { CatalogStoreService } from './catalog-store.service';
@@ -20,6 +21,7 @@ import { CatalogStoreService } from './catalog-store.service';
     ZDialogComponent,
     ZInputDirective,
     ZSelectComponent,
+    ZSkeletonComponent,
   ],
   template: `
     <div class="space-y-6">
@@ -63,7 +65,7 @@ import { CatalogStoreService } from './catalog-store.service';
           "
           class="px-4 py-3 text-[15px] transition-colors cursor-pointer"
         >
-          Categorias ({{ store.categories().length }})
+          Categorias@if (!(store.loadingCategories() && store.categories().length === 0)) { ({{ store.categories().length }})}
         </button>
         <button
           type="button"
@@ -76,7 +78,7 @@ import { CatalogStoreService } from './catalog-store.service';
           "
           class="px-4 py-3 text-[15px] transition-colors cursor-pointer"
         >
-          Beneficiários e Origens ({{ store.beneficiaries().length }})
+          Beneficiários e Origens@if (!(store.loadingBeneficiaries() && store.beneficiaries().length === 0)) { ({{ store.beneficiaries().length }})}
         </button>
       </div>
 
@@ -100,7 +102,31 @@ import { CatalogStoreService } from './catalog-store.service';
             }
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+          @if (store.loadingCategories() && store.categories().length === 0) {
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"
+              data-testid="catalog-skeleton"
+              aria-busy="true"
+            >
+              @for (n of [1, 2, 3, 4]; track n) {
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                  <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                    <z-skeleton styleClass="w-10 h-10 rounded-xl shrink-0" />
+                    <div class="space-y-2 flex-1 min-w-0">
+                      <z-skeleton styleClass="h-4 w-28" />
+                      <z-skeleton styleClass="h-3 w-20" />
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                    <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                    <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
             @for (cat of filteredCategories(); track cat.id) {
               <div
                 class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm"
@@ -162,12 +188,37 @@ import { CatalogStoreService } from './catalog-store.service';
               </div>
             }
           </div>
+          }
         </div>
       }
 
       <!-- Beneficiaries Tab -->
       @if (activeTab() === 'beneficiaries') {
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+        @if (store.loadingBeneficiaries() && store.beneficiaries().length === 0) {
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"
+            data-testid="catalog-skeleton"
+            aria-busy="true"
+          >
+            @for (n of [1, 2, 3, 4]; track n) {
+              <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                  <z-skeleton shape="circle" styleClass="w-10 h-10 shrink-0" />
+                  <div class="space-y-2 flex-1 min-w-0">
+                    <z-skeleton styleClass="h-4 w-28" />
+                    <z-skeleton styleClass="h-3 w-14" />
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                  <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                  <z-skeleton styleClass="h-8 w-8 rounded-lg" />
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
           @for (ben of store.beneficiaries(); track ben.id) {
             <div
               class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm"
@@ -220,6 +271,7 @@ import { CatalogStoreService } from './catalog-store.service';
             </div>
           }
         </div>
+        }
       }
     </div>
 
@@ -383,7 +435,7 @@ export class CatalogPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.store.loadAll();
+    void this.store.loadAll().catch(() => undefined);
   }
 
   openCategoryDialog(category?: Category): void {

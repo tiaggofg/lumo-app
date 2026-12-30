@@ -16,6 +16,7 @@ class AuthProtectionIT {
         String[] protectedPaths = {
                 "/api/v1/auth/me",
                 "/api/v1/budgets",
+                "/api/v1/budgets/00000000-0000-0000-0000-000000000001/transactions",
                 "/api/v1/categories",
                 "/api/v1/beneficiaries",
                 "/api/v1/recurring-transactions"
