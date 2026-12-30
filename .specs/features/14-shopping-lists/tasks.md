@@ -210,9 +210,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Item mutations enforce active list (`422`), item ownership (`404`), and touch `list.updatedAt`
-- [ ] `DuplicateShoppingListUseCase` copies active/completed/empty lists with `purchased=false` and `keepPrices`; `ClearPurchasedItemsUseCase` and `UncheckAllItemsUseCase` are idempotent (`0` count) and reject `COMPLETED` (`422`)
-- [ ] `ShoppingListItemUseCasesTest.java` passes (`>= 12` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListItemUseCasesTest,CleanArchitectureArchTest`
+- [x] Item mutations enforce active list (`422`), item ownership (`404`), and touch `list.updatedAt`
+- [x] `DuplicateShoppingListUseCase` copies active/completed/empty lists with `purchased=false` and `keepPrices`; `ClearPurchasedItemsUseCase` and `UncheckAllItemsUseCase` are idempotent (`0` count) and reject `COMPLETED` (`422`)
+- [x] `ShoppingListItemUseCasesTest.java` passes (`>= 12` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListItemUseCasesTest,CleanArchitectureArchTest`
 
 **Tests**: unit
 **Gate**: quick
