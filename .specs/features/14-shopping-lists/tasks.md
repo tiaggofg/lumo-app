@@ -191,8 +191,8 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] All 7 use cases inject `Clock` and throw `ResourceNotFoundException` (`404`) or `BusinessRuleViolationException` (`422`) per spec
-- [ ] `ShoppingListUseCasesTest.java` passes (`>= 10` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListUseCasesTest,CleanArchitectureArchTest`
+- [x] All 7 use cases inject `Clock` and throw `ResourceNotFoundException` (`404`) or `BusinessRuleViolationException` (`422`) per spec
+- [x] `ShoppingListUseCasesTest.java` passes (`>= 10` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListUseCasesTest,CleanArchitectureArchTest`
 
 **Tests**: unit
 **Gate**: quick
@@ -520,7 +520,7 @@ Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1440x900
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207
+**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b
 **Walked:** none
 
 ---
