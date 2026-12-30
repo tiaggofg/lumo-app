@@ -269,8 +269,8 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `ShoppingListBatchActionsIT.java` verifies duplicate (`keepPrices: true/false`, active/completed/empty), `clear-purchased`, and `uncheck-all` (`200`, `400`, `404`, `422`)
-- [ ] Full backend gate passes: `cd backend && ./mvnw verify` (zero failures)
+- [x] `ShoppingListBatchActionsIT.java` verifies duplicate (`keepPrices: true/false`, active/completed/empty), `clear-purchased`, and `uncheck-all` (`200`, `400`, `404`, `422`)
+- [x] Full backend gate passes: `cd backend && ./mvnw verify` (zero failures)
 
 **Tests**: integration
 **Gate**: full

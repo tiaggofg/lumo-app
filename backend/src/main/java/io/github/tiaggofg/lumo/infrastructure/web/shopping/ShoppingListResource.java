@@ -1,16 +1,20 @@
 package io.github.tiaggofg.lumo.infrastructure.web.shopping;
 
+import io.github.tiaggofg.lumo.application.shopping.ClearPurchasedItemsUseCase;
 import io.github.tiaggofg.lumo.application.shopping.CompleteShoppingListUseCase;
 import io.github.tiaggofg.lumo.application.shopping.CreateShoppingListUseCase;
 import io.github.tiaggofg.lumo.application.shopping.DeleteShoppingListUseCase;
+import io.github.tiaggofg.lumo.application.shopping.DuplicateShoppingListUseCase;
 import io.github.tiaggofg.lumo.application.shopping.GetShoppingListDetailUseCase;
 import io.github.tiaggofg.lumo.application.shopping.ListShoppingListsUseCase;
 import io.github.tiaggofg.lumo.application.shopping.ReopenShoppingListUseCase;
 import io.github.tiaggofg.lumo.application.shopping.ShoppingListReadModelPort;
+import io.github.tiaggofg.lumo.application.shopping.UncheckAllItemsUseCase;
 import io.github.tiaggofg.lumo.application.shopping.UpdateShoppingListUseCase;
 import io.github.tiaggofg.lumo.domain.shopping.ShoppingListStatus;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -29,7 +33,6 @@ import java.util.UUID;
 
 @Path("/api/v1/shopping-lists")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 public class ShoppingListResource {
 
     private final ListShoppingListsUseCase listShoppingListsUseCase;
@@ -39,6 +42,9 @@ public class ShoppingListResource {
     private final DeleteShoppingListUseCase deleteShoppingListUseCase;
     private final CompleteShoppingListUseCase completeShoppingListUseCase;
     private final ReopenShoppingListUseCase reopenShoppingListUseCase;
+    private final DuplicateShoppingListUseCase duplicateShoppingListUseCase;
+    private final ClearPurchasedItemsUseCase clearPurchasedItemsUseCase;
+    private final UncheckAllItemsUseCase uncheckAllItemsUseCase;
 
     @Inject
     public ShoppingListResource(
@@ -48,7 +54,10 @@ public class ShoppingListResource {
             UpdateShoppingListUseCase updateShoppingListUseCase,
             DeleteShoppingListUseCase deleteShoppingListUseCase,
             CompleteShoppingListUseCase completeShoppingListUseCase,
-            ReopenShoppingListUseCase reopenShoppingListUseCase
+            ReopenShoppingListUseCase reopenShoppingListUseCase,
+            DuplicateShoppingListUseCase duplicateShoppingListUseCase,
+            ClearPurchasedItemsUseCase clearPurchasedItemsUseCase,
+            UncheckAllItemsUseCase uncheckAllItemsUseCase
     ) {
         this.listShoppingListsUseCase = listShoppingListsUseCase;
         this.getShoppingListDetailUseCase = getShoppingListDetailUseCase;
@@ -57,12 +66,24 @@ public class ShoppingListResource {
         this.deleteShoppingListUseCase = deleteShoppingListUseCase;
         this.completeShoppingListUseCase = completeShoppingListUseCase;
         this.reopenShoppingListUseCase = reopenShoppingListUseCase;
+        this.duplicateShoppingListUseCase = duplicateShoppingListUseCase;
+        this.clearPurchasedItemsUseCase = clearPurchasedItemsUseCase;
+        this.uncheckAllItemsUseCase = uncheckAllItemsUseCase;
     }
 
     public record CreateShoppingListRequest(String title, String notes) {
     }
 
     public record UpdateShoppingListRequest(String title, String notes) {
+    }
+
+    public record DuplicateShoppingListRequest(String title, @NotNull Boolean keepPrices) {
+    }
+
+    public record ClearPurchasedResponse(int removedCount) {
+    }
+
+    public record UncheckAllResponse(int updatedCount) {
     }
 
     @GET
@@ -72,6 +93,7 @@ public class ShoppingListResource {
     }
 
     @POST
+    @Consumes(MediaType.APPLICATION_JSON)
     public Response create(@Valid CreateShoppingListRequest request) {
         ShoppingListReadModelPort.ShoppingListSummaryOutput created =
                 createShoppingListUseCase.execute(request.title(), request.notes());
@@ -86,6 +108,7 @@ public class ShoppingListResource {
 
     @PUT
     @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
     public ShoppingListReadModelPort.ShoppingListSummaryOutput update(
             @PathParam("id") UUID id,
             @Valid UpdateShoppingListRequest request
@@ -110,5 +133,29 @@ public class ShoppingListResource {
     @Path("/{id}/reopen")
     public ShoppingListReadModelPort.ShoppingListSummaryOutput reopen(@PathParam("id") UUID id) {
         return reopenShoppingListUseCase.execute(id);
+    }
+
+    @POST
+    @Path("/{id}/duplicate")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response duplicate(
+            @PathParam("id") UUID id,
+            @Valid DuplicateShoppingListRequest request
+    ) {
+        ShoppingListReadModelPort.ShoppingListSummaryOutput created =
+                duplicateShoppingListUseCase.execute(id, request.title(), request.keepPrices());
+        return Response.status(Response.Status.CREATED).entity(created).build();
+    }
+
+    @POST
+    @Path("/{id}/clear-purchased")
+    public ClearPurchasedResponse clearPurchased(@PathParam("id") UUID id) {
+        return new ClearPurchasedResponse(clearPurchasedItemsUseCase.execute(id));
+    }
+
+    @POST
+    @Path("/{id}/uncheck-all")
+    public UncheckAllResponse uncheckAll(@PathParam("id") UUID id) {
+        return new UncheckAllResponse(uncheckAllItemsUseCase.execute(id));
     }
 }

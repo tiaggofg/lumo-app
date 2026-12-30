@@ -143,24 +143,24 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| SHOP-01 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | In Tasks |
-| SHOP-02 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | In Tasks |
-| SHOP-03 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | In Tasks |
-| SHOP-04 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | In Tasks |
-| SHOP-05 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | In Tasks |
-| SHOP-06 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | In Tasks |
-| SHOP-07 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | In Tasks |
-| SHOP-08 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | In Tasks |
+| SHOP-01 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | Done |
+| SHOP-02 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | Done |
+| SHOP-03 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | Done |
+| SHOP-04 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | Done |
+| SHOP-05 | P1: Gerenciamento de Listas de Compras e Ciclo de Vida | Tasks | Done |
+| SHOP-06 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
+| SHOP-07 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
+| SHOP-08 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
 | SHOP-09 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | In Tasks |
-| SHOP-10 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | In Tasks |
+| SHOP-10 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
 | SHOP-11 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
 | SHOP-12 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
 | SHOP-13 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
 | SHOP-14 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
 | SHOP-15 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
-| SHOP-16 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | In Tasks |
-| SHOP-17 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | In Tasks |
-| SHOP-18 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | In Tasks |
+| SHOP-16 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
+| SHOP-17 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
+| SHOP-18 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
 | SHOP-19 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | In Tasks |
 
 **Coverage:** 19 total, 19 mapped to tasks, 0 unmapped

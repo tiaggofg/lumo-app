@@ -10,6 +10,8 @@ import jakarta.inject.Inject;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -47,9 +49,11 @@ public class DuplicateShoppingListUseCase {
 
         List<ShoppingListItem> sourceItems = itemRepository.findAllByListIdOrdered(sourceListId);
         if (!sourceItems.isEmpty()) {
-            List<ShoppingListItem> copies = sourceItems.stream()
-                    .map(item -> item.duplicateFor(savedCopy.getId(), keepPrices, now))
-                    .toList();
+            List<ShoppingListItem> copies = new ArrayList<>(sourceItems.size());
+            for (int i = 0; i < sourceItems.size(); i++) {
+                // Step by 1µs (PostgreSQL TIMESTAMPTZ precision) so ORDER BY created_at, id preserves source order.
+                copies.add(sourceItems.get(i).duplicateFor(savedCopy.getId(), keepPrices, now.plus(i, ChronoUnit.MICROS)));
+            }
             itemRepository.saveAll(copies);
         }
 
