@@ -19,6 +19,7 @@ public final class ShoppingListItem implements AggregateRoot<UUID> {
     public static final BigDecimal MAX_QUANTITY = new BigDecimal("99999.999");
     public static final BigDecimal MAX_UNIT_PRICE = new BigDecimal("99999999.99");
     private static final String NOW_REQUIRED = "now must not be null";
+    private static final String FIELD_QUANTITY = "quantity";
 
     private final UUID id;
     private final UUID shoppingListId;
@@ -187,18 +188,18 @@ public final class ShoppingListItem implements AggregateRoot<UUID> {
 
     private static BigDecimal validateQuantity(BigDecimal value) {
         if (value == null) {
-            throw new DomainValidationException("quantity", "Item quantity is required.");
+            throw new DomainValidationException(FIELD_QUANTITY, "Item quantity is required.");
         }
         if (value.compareTo(BigDecimal.ZERO) <= 0 || value.compareTo(MAX_QUANTITY) > 0) {
             throw new DomainValidationException(
-                    "quantity",
+                    FIELD_QUANTITY,
                     "Item quantity must be greater than 0 and at most 99999.999."
             );
         }
         BigDecimal stripped = value.stripTrailingZeros();
         if (stripped.scale() > MAX_QUANTITY_SCALE) {
             throw new DomainValidationException(
-                    "quantity",
+                    FIELD_QUANTITY,
                     "Item quantity must have at most " + MAX_QUANTITY_SCALE + " decimal places."
             );
         }
