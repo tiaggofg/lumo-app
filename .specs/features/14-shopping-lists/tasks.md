@@ -311,10 +311,10 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Rapid tab/route switches discard stale responses; HTTP errors always clear loading flags; `404` sets `notFound`
-- [ ] `toggleItemPurchased` updates optimistically, reconciles on `200`, reverts snapshot on error, and reloads on `422`
-- [ ] `shopping-lists-store.service.spec.ts` includes test `should toggle purchased optimistically recompute totals and rollback on error` (`>= 8` tests pass)
-- [ ] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-lists-store.service.spec.ts"`
+- [x] Rapid tab/route switches discard stale responses; HTTP errors always clear loading flags; `404` sets `notFound`
+- [x] `toggleItemPurchased` updates optimistically, reconciles on `200`, reverts snapshot on error, and reloads on `422`
+- [x] `shopping-lists-store.service.spec.ts` includes test `should toggle purchased optimistically recompute totals and rollback on error` (`>= 8` tests pass)
+- [x] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-lists-store.service.spec.ts"`
 
 **Tests**: unit
 **Gate**: quick
