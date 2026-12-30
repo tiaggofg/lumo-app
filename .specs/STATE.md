@@ -116,10 +116,10 @@
 
 ## Handoff
 
-- **Feature**: `13-mobile-ux-transactions-skeletons` (`.specs/features/13-mobile-ux-transactions-skeletons/`)
-- **Phase / Task**: Completed (`T1..T18` + refinamentos pós-revisão de UI concluídos, verificados e aprovados)
+- **Feature**: `14-shopping-lists` (`.specs/features/14-shopping-lists/`)
+- **Phase / Task**: Execute (iniciando Batch 1: T1-T5)
 - **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `12-neon-scale-to-zero`, `13-mobile-ux-transactions-skeletons`
 - **In-progress** (file:line): none
-- **Next step**: Pronto para a próxima feature
+- **Next step**: Executar Batch 1 (T1-T5), Batch 2 (T6-T10) e Batch 3 (T11-T18)
 - **Blockers**: none
 - **Branch**: main
