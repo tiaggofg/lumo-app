@@ -392,9 +392,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Implements all `SHOP-12`..`SHOP-15` and `SHOP-19` interactions cleanly in Light and Dark modes
-- [ ] `shopping-list-detail-page.component.spec.ts` includes tests `should quick-add sequentially on Enter and open item edit dialog with live subtotal`, `should confirm pending items on complete and render read-only mode when completed`, and `should open duplicate modal with keepPrices checked and confirm clear-purchased and uncheck-all` (`>= 8` tests pass)
-- [ ] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-list-detail-page.component.spec.ts"`
+- [x] Implements all `SHOP-12`..`SHOP-15` and `SHOP-19` interactions cleanly in Light and Dark modes
+- [x] `shopping-list-detail-page.component.spec.ts` includes tests `should quick-add sequentially on Enter and open item edit dialog with live subtotal`, `should confirm pending items on complete and render read-only mode when completed`, and `should open duplicate modal with keepPrices checked and confirm clear-purchased and uncheck-all` (`>= 8` tests pass)
+- [x] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-list-detail-page.component.spec.ts"`
 
 **Tests**: unit
 **Gate**: quick

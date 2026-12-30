@@ -154,14 +154,14 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | SHOP-09 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
 | SHOP-10 | P1: Itens da Lista, Marcação Idempotente, Cálculos e Isolamento | Tasks | Done |
 | SHOP-11 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
-| SHOP-12 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
-| SHOP-13 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
-| SHOP-14 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
-| SHOP-15 | P1: Interface Responsiva de Listas de Compras | Tasks | In Tasks |
+| SHOP-12 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
+| SHOP-13 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
+| SHOP-14 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
+| SHOP-15 | P1: Interface Responsiva de Listas de Compras | Tasks | Done |
 | SHOP-16 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
 | SHOP-17 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
 | SHOP-18 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
-| SHOP-19 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | In Tasks |
+| SHOP-19 | P2: Ações de Reaproveitamento e Pós-Compra | Tasks | Done |
 
 **Coverage:** 19 total, 19 mapped to tasks, 0 unmapped
 
