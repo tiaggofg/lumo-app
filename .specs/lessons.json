@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 4,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "ac_gap::revert only the failed item state on optimistic rollback so concurrent mutations never overwrite sibling items",
+      "text": "Revert only the failed item state on optimistic rollback so concurrent mutations never overwrite sibling items.",
+      "signal": "ac_gap",
+      "scope": "frontend-store",
+      "status": "candidate",
+      "features": [
+        "14-shopping-lists"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "shopping-lists-store.service.ts:258 (frontend-store)"
+      ],
+      "created": "2026-12-30T15:48:07Z",
+      "last_seen": "2026-12-30T15:48:07Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::annotate every jax rs request body parameter with notnull alongside valid so null bodies return http 400 instead of 500",
+      "text": "Annotate every JAX-RS request body parameter with @NotNull alongside @Valid so null bodies return HTTP 400 instead of 500.",
+      "signal": "ac_gap",
+      "scope": "backend-rest",
+      "status": "candidate",
+      "features": [
+        "14-shopping-lists"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ShoppingListResource.java:97 (backend-rest)"
+      ],
+      "created": "2026-12-30T15:48:07Z",
+      "last_seen": "2026-12-30T15:48:07Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::reject over scaled monetary inputs in backend domain validators instead of silently rounding when the frontend rejects them",
+      "text": "Reject over-scaled monetary inputs in backend domain validators instead of silently rounding when the frontend rejects them.",
+      "signal": "ac_gap",
+      "scope": "domain-validation",
+      "status": "candidate",
+      "features": [
+        "14-shopping-lists"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ShoppingListItem.java:219 (domain-validation)"
+      ],
+      "created": "2026-12-30T15:48:07Z",
+      "last_seen": "2026-12-30T15:48:07Z"
+    }
+  ]
+}

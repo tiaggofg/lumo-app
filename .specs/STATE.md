@@ -125,9 +125,9 @@
 ## Handoff
 
 - **Feature**: `14-shopping-lists` (`.specs/features/14-shopping-lists/`)
-- **Phase / Task**: Verification (T1-T18 concluídos; executando quality-check, check_proofs e Verifier)
+- **Phase / Task**: Done (T1-T18, Verifier, mobile UX polish e modais centralizados concluídos e aprovados)
 - **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `12-neon-scale-to-zero`, `13-mobile-ux-transactions-skeletons`, `14-shopping-lists`
 - **In-progress** (file:line): none
-- **Next step**: Finalizar quality-check, check_proofs, Verifier independente e solicitar aprovação para `git push`
+- **Next step**: Nenhuma pendência ativa — feature 14-shopping-lists concluída e publicada em main
 - **Blockers**: none
 - **Branch**: main
