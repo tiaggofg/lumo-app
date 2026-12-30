@@ -230,6 +230,11 @@ describe('ShoppingListDetailPageComponent', () => {
     ) as HTMLElement;
     expect(preview.textContent?.replace(/\s+/g, ' ').trim()).toContain('R$ 9,96');
 
+    const firstRowText = fixture.nativeElement
+      .querySelector('[data-testid="shopping-item-row"]')
+      .textContent.replace(/\s+/g, ' ');
+    expect(firstRowText).toContain('R$ 29,90/kg');
+
     const sectionInput = fixture.nativeElement.querySelector(
       '[data-testid="item-section-input"]'
     ) as HTMLInputElement;

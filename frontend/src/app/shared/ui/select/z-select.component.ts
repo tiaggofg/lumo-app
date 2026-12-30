@@ -51,7 +51,7 @@ const MIN_PANEL_HEIGHT = 88;
           (click)="toggleOpen()"
           [attr.aria-expanded]="open()"
           aria-haspopup="listbox"
-          class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 px-3.5 py-2.5 text-[15px] text-left text-slate-900 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-all cursor-pointer disabled:opacity-50"
+          class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 px-3.5 py-2.5 text-base sm:text-[15px] text-left text-slate-900 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-[background-color,border-color,box-shadow] cursor-pointer disabled:opacity-50"
           data-testid="z-select-trigger"
         >
           <span
@@ -123,7 +123,7 @@ const MIN_PANEL_HEIGHT = 88;
                   [placeholder]="searchPlaceholder()"
                   [attr.aria-label]="searchPlaceholder()"
                   autocomplete="off"
-                  class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60 pl-8 pr-7 py-1.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-colors"
+                  class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60 pl-8 pr-7 py-1.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-colors"
                 />
                 @if (searchQuery()) {
                   <button
@@ -155,7 +155,7 @@ const MIN_PANEL_HEIGHT = 88;
                     ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold'
                     : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80'
                 "
-                class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors"
+                class="flex items-center justify-between gap-2 px-3 py-2.5 sm:py-2 min-h-11 sm:min-h-0 rounded-lg text-sm cursor-pointer transition-colors"
               >
                 <span class="truncate">{{ getOptionLabel(opt) }}</span>
                 @if (isOptionSelected(opt)) {
@@ -242,7 +242,8 @@ export class ZSelectComponent implements ControlValueAccessor, OnDestroy {
     const triggerEl = this.triggerBtn()?.nativeElement ?? this.hostRef.nativeElement;
     const rect = triggerEl.getBoundingClientRect();
     const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024;
-    const viewportH = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const viewportH =
+      typeof window !== 'undefined' ? (window.visualViewport?.height ?? window.innerHeight) : 768;
 
     const outOfViewport =
       rect.bottom <= 0 || rect.top >= viewportH || rect.right <= 0 || rect.left >= viewportW;
@@ -399,7 +400,8 @@ export class ZSelectComponent implements ControlValueAccessor, OnDestroy {
     const triggerEl = this.triggerBtn()?.nativeElement ?? this.hostRef.nativeElement;
     const rect = triggerEl.getBoundingClientRect();
     const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024;
-    const viewportH = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const viewportH =
+      typeof window !== 'undefined' ? (window.visualViewport?.height ?? window.innerHeight) : 768;
 
     const maxWidth = Math.max(120, viewportW - VIEWPORT_MARGIN * 2);
     const width = rect.width > 0 ? Math.min(rect.width, maxWidth) : Math.min(240, maxWidth);

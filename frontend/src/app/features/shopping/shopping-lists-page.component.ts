@@ -52,7 +52,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
       <div
         role="tablist"
         aria-label="Filtrar listas por status"
-        class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 max-w-full"
+        class="grid grid-cols-2 w-full sm:inline-flex sm:w-auto p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 max-w-full"
       >
         <button
           type="button"
@@ -65,7 +65,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           "
-          class="px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
+          class="min-h-10 sm:min-h-0 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
         >
           Ativas
         </button>
@@ -80,7 +80,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           "
-          class="px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
+          class="min-h-10 sm:min-h-0 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
         >
           Concluídas
         </button>
@@ -115,7 +115,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
       } @else if (store.lists().length === 0) {
         <div
           data-testid="shopping-lists-empty"
-          class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-10 sm:p-12 text-center space-y-4 shadow-sm"
+          class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-6 sm:p-12 text-center space-y-4 shadow-sm"
         >
           <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
             <i
@@ -133,6 +133,8 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
             <z-button
               label="Criar primeira lista"
               icon="pi pi-plus"
+              variant="outline"
+              styleClass="min-h-10 sm:min-h-0"
               data-testid="empty-create-shopping-list-btn"
               (buttonClick)="openCreateDialog()"
             />
@@ -151,11 +153,11 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
             <article
               data-testid="shopping-list-card"
               [attr.data-list-id]="list.id"
-              class="flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 p-5 shadow-sm transition-colors space-y-4 min-w-0"
+              class="flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 p-4 sm:p-5 shadow-sm transition-colors space-y-3 sm:space-y-4 min-w-0"
             >
               <a
                 [routerLink]="['/shopping-lists', list.id]"
-                class="block space-y-4 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 rounded-xl min-w-0"
+                class="block space-y-3 sm:space-y-4 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 rounded-xl min-w-0"
               >
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
@@ -175,13 +177,18 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                 </div>
 
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-                    <span>{{ list.purchasedItemsCount }} de {{ list.totalItemsCount }} comprados</span>
-                    <span>{{ progressPercent(list) }}%</span>
+                  <div class="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <span>
+                      <span class="[font-variant-numeric:tabular-nums]">{{ list.purchasedItemsCount }}</span>
+                      de
+                      <span class="[font-variant-numeric:tabular-nums]">{{ list.totalItemsCount }}</span>
+                      comprados
+                    </span>
+                    <span class="[font-variant-numeric:tabular-nums]">{{ progressPercent(list) }}%</span>
                   </div>
                   <div class="h-2 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-200"
+                      class="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-[width] duration-200"
                       [style.width.%]="progressPercent(list)"
                     ></div>
                   </div>
@@ -209,6 +216,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                   icon="pi pi-copy"
                   variant="ghost"
                   size="sm"
+                  styleClass="min-h-10 sm:min-h-0 px-3"
                   data-testid="duplicate-list-btn"
                   (buttonClick)="openDuplicateDialog(list)"
                 />
@@ -217,7 +225,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                   icon="pi pi-trash"
                   variant="ghost"
                   size="sm"
-                  styleClass="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  styleClass="min-h-10 sm:min-h-0 px-3 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                   data-testid="delete-list-btn"
                   (buttonClick)="confirmDelete(list)"
                 />

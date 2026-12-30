@@ -140,5 +140,9 @@ describe('ZInputDirective, ZTextareaDirective, ZInputNumberComponent & ZCheckbox
     numFixture.componentInstance.writeValue(15);
     numFixture.detectChanges();
     expect(numFixture.nativeElement.querySelector('input').value).toBe('15');
+
+    numFixture.componentInstance.writeValue(0.5);
+    numFixture.detectChanges();
+    expect(numFixture.nativeElement.querySelector('input').value).toBe('0,5');
   });
 });

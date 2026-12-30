@@ -50,23 +50,23 @@ export class ZButtonComponent {
 
   readonly buttonClasses = computed(() => {
     const base =
-      'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-50 disabled:pointer-events-none';
+      'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 disabled:opacity-50 disabled:pointer-events-none';
 
     const variants: Record<ZButtonVariant, string> = {
       default:
-        'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-xs',
+        'border border-transparent bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-xs',
       secondary:
-        'bg-slate-100 text-slate-800 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+        'border border-transparent bg-slate-100 text-slate-800 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
       outline:
         'border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800',
       ghost:
-        'bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80',
+        'border border-transparent bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80',
       destructive:
-        'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-xs',
+        'border border-transparent bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-xs',
       warn:
-        'bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300',
+        'border border-transparent bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300',
       success:
-        'bg-sky-600 text-white hover:bg-sky-700 active:bg-sky-800 shadow-xs',
+        'border border-transparent bg-sky-600 text-white hover:bg-sky-700 active:bg-sky-800 shadow-xs',
     };
 
     const sizes: Record<ZButtonSize, string> = {

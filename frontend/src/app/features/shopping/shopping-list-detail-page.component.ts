@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  ShoppingItemUnit,
   DuplicateShoppingListPayload,
   ShoppingItemPayload,
   ShoppingListItem,
@@ -32,6 +33,7 @@ import { DuplicateShoppingListDialogComponent } from './duplicate-shopping-list-
 import { ShoppingItemFormDialogComponent } from './shopping-item-form-dialog.component';
 import { ShoppingListFormDialogComponent } from './shopping-list-form-dialog.component';
 import {
+  UNIT_LABELS,
   buildSectionSuggestions,
   formatQuantity,
   partitionAndGroupItems,
@@ -62,9 +64,9 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
             <z-skeleton styleClass="h-4 w-28" />
             <z-skeleton styleClass="h-8 w-56" />
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 lg:grid-cols-4 rounded-2xl lg:rounded-none overflow-hidden lg:overflow-visible bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border border-slate-200/90 dark:border-slate-700/70 lg:border-0 shadow-sm lg:shadow-none dark:ring-1 dark:ring-white/5 lg:dark:ring-0 lg:gap-3">
             @for (n of [1, 2, 3, 4]; track n) {
-              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 space-y-2">
+              <div class="p-3 lg:p-4 lg:rounded-2xl lg:bg-white lg:dark:bg-slate-900 border-slate-100 dark:border-slate-700/60 lg:border lg:border-slate-200/90 lg:dark:border-slate-800 space-y-2" [class.border-r]="n === 1 || n === 3" [class.border-b]="n === 1 || n === 2">
                 <z-skeleton styleClass="h-3.5 w-20" />
                 <z-skeleton styleClass="h-6 w-24" />
               </div>
@@ -94,7 +96,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
           <a
             routerLink="/shopping-lists"
             data-testid="not-found-back-btn"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors"
+            class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors"
           >
             <i class="pi pi-arrow-left text-xs" aria-hidden="true"></i>
             <span>Voltar para listas</span>
@@ -108,7 +110,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               <a
                 routerLink="/shopping-lists"
                 data-testid="shopping-back-btn"
-                class="inline-flex items-center gap-1.5 -ml-1 px-1 py-0.5 rounded-md text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                class="inline-flex items-center gap-1.5 -ml-1 px-1 py-2 -my-1.5 sm:py-0.5 sm:my-0 min-h-10 sm:min-h-0 rounded-md text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
               >
                 <i class="pi pi-arrow-left text-[11px]" aria-hidden="true"></i>
                 <span>Lista de Compras</span>
@@ -135,65 +137,81 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               }
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-col gap-2 w-full sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
               @if (!isCompleted()) {
-                <z-button
-                  label="Editar"
-                  icon="pi pi-pencil"
-                  variant="outline"
-                  size="sm"
-                  data-testid="edit-list-btn"
-                  (buttonClick)="openEditListDialog()"
-                />
-                <z-button
-                  label="Duplicar"
-                  icon="pi pi-copy"
-                  variant="outline"
-                  size="sm"
-                  data-testid="duplicate-list-btn"
-                  (buttonClick)="openDuplicateDialog()"
-                />
                 <z-button
                   label="Concluir lista"
                   icon="pi pi-check"
                   size="sm"
+                  class="w-full sm:w-auto sm:order-3"
+                  styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
                   data-testid="complete-list-btn"
                   (buttonClick)="confirmComplete(list)"
                 />
-                <z-button
-                  label="Excluir"
-                  icon="pi pi-trash"
-                  variant="ghost"
-                  size="sm"
-                  styleClass="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                  data-testid="delete-list-btn"
-                  (buttonClick)="confirmDeleteList(list)"
-                />
+                <div class="grid grid-cols-3 gap-2 w-full sm:w-auto sm:contents">
+                  <z-button
+                    label="Editar"
+                    icon="pi pi-pencil"
+                    variant="outline"
+                    size="sm"
+                    class="w-full sm:w-auto sm:order-1"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
+                    data-testid="edit-list-btn"
+                    (buttonClick)="openEditListDialog()"
+                  />
+                  <z-button
+                    label="Duplicar"
+                    icon="pi pi-copy"
+                    variant="outline"
+                    size="sm"
+                    class="w-full sm:w-auto sm:order-2"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
+                    data-testid="duplicate-list-btn"
+                    (buttonClick)="openDuplicateDialog()"
+                  />
+                  <z-button
+                    label="Excluir"
+                    icon="pi pi-trash"
+                    variant="outline"
+                    size="sm"
+                    class="w-full sm:w-auto sm:order-4"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap text-rose-600 border-rose-200 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
+                    data-testid="delete-list-btn"
+                    (buttonClick)="confirmDeleteList(list)"
+                  />
+                </div>
               } @else {
                 <z-button
                   label="Reabrir lista"
                   icon="pi pi-refresh"
                   size="sm"
+                  class="w-full sm:w-auto"
+                  styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
                   data-testid="reopen-list-btn"
                   (buttonClick)="onReopenList(list)"
                 />
-                <z-button
-                  label="Duplicar"
-                  icon="pi pi-copy"
-                  variant="outline"
-                  size="sm"
-                  data-testid="duplicate-list-btn"
-                  (buttonClick)="openDuplicateDialog()"
-                />
-                <z-button
-                  label="Excluir lista"
-                  icon="pi pi-trash"
-                  variant="ghost"
-                  size="sm"
-                  styleClass="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                  data-testid="delete-list-btn"
-                  (buttonClick)="confirmDeleteList(list)"
-                />
+                <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:contents">
+                  <z-button
+                    label="Duplicar"
+                    icon="pi pi-copy"
+                    variant="outline"
+                    size="sm"
+                    class="w-full sm:w-auto"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
+                    data-testid="duplicate-list-btn"
+                    (buttonClick)="openDuplicateDialog()"
+                  />
+                  <z-button
+                    label="Excluir lista"
+                    icon="pi pi-trash"
+                    variant="outline"
+                    size="sm"
+                    class="w-full sm:w-auto"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap text-rose-600 border-rose-200 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
+                    data-testid="delete-list-btn"
+                    (buttonClick)="confirmDeleteList(list)"
+                  />
+                </div>
               }
             </div>
           </div>
@@ -209,62 +227,68 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
           }
         </header>
 
-        <!-- Summary Cards -->
+        <!-- Summary KPIs (consolidated 2x2 Cartesian card on mobile, 4 cards on desktop) -->
         <section
           aria-label="Resumo da lista"
-          class="grid grid-cols-2 lg:grid-cols-4 gap-3"
+          class="grid grid-cols-2 lg:grid-cols-4 rounded-2xl lg:rounded-none overflow-hidden lg:overflow-visible bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border border-slate-200/90 dark:border-slate-700/70 lg:border-0 shadow-sm lg:shadow-none dark:ring-1 dark:ring-white/5 lg:dark:ring-0 lg:gap-3"
         >
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm space-y-2 min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div class="p-3 lg:p-4 border-r border-b lg:border lg:rounded-2xl border-slate-100 dark:border-slate-700/60 lg:bg-white lg:dark:bg-slate-900 lg:border-slate-200/90 lg:dark:border-slate-800 lg:shadow-sm space-y-1.5 min-w-0">
+            <p class="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               Progresso
             </p>
             <p
-              class="text-base sm:text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100"
+              class="text-sm sm:text-base font-bold leading-tight text-slate-900 dark:text-slate-100"
               data-testid="summary-progress"
             >
-              {{ list.purchasedItemsCount }} de {{ list.totalItemsCount }} comprados
+              <span class="[font-variant-numeric:tabular-nums]">{{ list.purchasedItemsCount }}</span>
+              de
+              <span class="[font-variant-numeric:tabular-nums]">{{ list.totalItemsCount }}</span>
+              comprados
             </p>
             <div class="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
               <div
-                class="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-200"
+                class="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-[width] duration-200"
                 [style.width.%]="progressPercent()"
               ></div>
             </div>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm space-y-1 min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div class="p-3 lg:p-4 border-b lg:border lg:rounded-2xl border-slate-100 dark:border-slate-700/60 lg:bg-white lg:dark:bg-slate-900 lg:border-slate-200/90 lg:dark:border-slate-800 lg:shadow-sm space-y-1 min-w-0">
+            <p class="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               No carrinho
             </p>
             <p
-              class="text-lg sm:text-xl font-extrabold tabular-nums text-sky-600 dark:text-sky-400 truncate"
+              class="text-base sm:text-lg lg:text-xl font-extrabold font-mono tabular-nums leading-tight text-sky-600 dark:text-sky-400 truncate"
               data-testid="summary-cart-total"
             >
               {{ list.cartTotal | brlCurrency }}
             </p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm space-y-1 min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div class="p-3 lg:p-4 border-r lg:border lg:rounded-2xl border-slate-100 dark:border-slate-700/60 lg:bg-white lg:dark:bg-slate-900 lg:border-slate-200/90 lg:dark:border-slate-800 lg:shadow-sm space-y-1 min-w-0">
+            <p class="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               Total da lista
             </p>
             <p
-              class="text-lg sm:text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100 truncate"
+              class="text-base sm:text-lg lg:text-xl font-extrabold font-mono tabular-nums leading-tight text-slate-900 dark:text-slate-100 truncate"
               data-testid="summary-estimated-total"
             >
               {{ list.estimatedTotal | brlCurrency }}
             </p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm space-y-1 min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div class="p-3 lg:p-4 lg:border lg:rounded-2xl border-slate-100 dark:border-slate-700/60 lg:bg-white lg:dark:bg-slate-900 lg:border-slate-200/90 lg:dark:border-slate-800 lg:shadow-sm space-y-1 min-w-0">
+            <p class="text-[11px] lg:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
               Preços informados
             </p>
             <p
-              class="text-base sm:text-lg font-bold tabular-nums text-slate-700 dark:text-slate-200"
+              class="text-sm sm:text-base font-bold leading-tight text-slate-700 dark:text-slate-200"
               data-testid="summary-priced-count"
             >
-              {{ list.pricedItemsCount }} de {{ list.totalItemsCount }} com preço
+              <span class="[font-variant-numeric:tabular-nums]">{{ list.pricedItemsCount }}</span>
+              de
+              <span class="[font-variant-numeric:tabular-nums]">{{ list.totalItemsCount }}</span>
+              com preço
             </p>
           </div>
         </section>
@@ -273,6 +297,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
         @if (!isCompleted()) {
           <form
             class="flex items-stretch gap-2"
+            autocomplete="off"
             (ngSubmit)="onQuickAdd()"
           >
             <input
@@ -280,10 +305,13 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               type="text"
               name="quickAdd"
               zInput
+              autocomplete="off"
+              autocapitalize="sentences"
+              enterkeyhint="enter"
               [attr.maxlength]="160"
-              placeholder="Adicionar item rapidamente e pressionar Enter..."
+              placeholder="Adicionar item…"
               aria-label="Adicionar item rapidamente"
-              class="flex-1 min-w-0"
+              class="flex-1 min-w-0 min-h-11"
               [ngModel]="quickAddName()"
               (ngModelChange)="quickAddName.set($event)"
               (keydown.enter)="$event.preventDefault(); onQuickAdd()"
@@ -291,18 +319,20 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
             />
             <z-button
               type="submit"
-              label="Adicionar"
               icon="pi pi-plus"
+              aria-label="Adicionar item"
               [loading]="addingItem()"
               [disabled]="addingItem() || !quickAddName().trim()"
-              styleClass="h-full whitespace-nowrap"
+              styleClass="h-full min-w-11 min-h-11 px-3 sm:px-4 whitespace-nowrap"
               data-testid="quick-add-btn"
-            />
+            >
+              <span class="sr-only sm:not-sr-only">Adicionar</span>
+            </z-button>
           </form>
         }
 
         <!-- Search & Batch Action Bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
           <div class="relative flex-1 sm:max-w-sm min-w-0">
             <i
               class="pi pi-search text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -310,10 +340,13 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
             ></i>
             <input
               type="search"
+              name="shopping-search"
               zInput
-              placeholder="Buscar por item, seção ou observação..."
+              autocomplete="off"
+              enterkeyhint="search"
+              placeholder="Buscar item, seção ou nota…"
               aria-label="Buscar itens"
-              class="pl-9 pr-9 py-2 text-sm"
+              class="pl-9 pr-11 py-2.5 text-base sm:text-sm min-h-11 sm:min-h-0 [&::-webkit-search-cancel-button]:hidden"
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
               data-testid="shopping-search-input"
@@ -323,7 +356,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                 type="button"
                 (click)="searchQuery.set('')"
                 aria-label="Limpar busca"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                class="absolute right-1 top-1/2 -translate-y-1/2 min-w-10 min-h-10 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
               >
                 <i class="pi pi-times text-xs" aria-hidden="true"></i>
               </button>
@@ -331,12 +364,14 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
           </div>
 
           @if (!isCompleted() && list.purchasedItemsCount > 0) {
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
               <z-button
                 label="Desmarcar todos"
                 icon="pi pi-undo"
                 variant="outline"
                 size="sm"
+                class="w-full sm:w-auto"
+                styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
                 data-testid="uncheck-all-btn"
                 (buttonClick)="confirmUncheckAll(list)"
               />
@@ -345,7 +380,8 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                 icon="pi pi-trash"
                 variant="outline"
                 size="sm"
-                styleClass="text-rose-600 border-rose-200 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
+                class="w-full sm:w-auto"
+                styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap text-rose-600 border-rose-200 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
                 data-testid="clear-purchased-btn"
                 (buttonClick)="confirmClearPurchased(list)"
               />
@@ -431,7 +467,7 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                 data-testid="purchased-section-toggle"
                 [attr.aria-expanded]="purchasedExpanded()"
                 (click)="togglePurchasedSection()"
-                class="w-full px-4 py-3 bg-slate-50/90 dark:bg-slate-950/50 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+                class="w-full min-h-11 px-4 py-3 bg-slate-50/90 dark:bg-slate-950/50 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 dark:hover:bg-slate-800/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 transition-colors cursor-pointer"
               >
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   Comprados ({{ partitioned().purchasedItems.length }})
@@ -497,16 +533,16 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               class="flex-1 min-w-0 py-2.5 pr-3 flex items-center justify-between gap-3 text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 disabled:cursor-default cursor-pointer"
             >
               <div class="min-w-0 space-y-0.5">
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <span
-                    class="font-semibold text-[15px] text-slate-900 dark:text-slate-100 break-words"
-                    [class.line-through]="item.purchased"
-                    [class.text-slate-500]="item.purchased"
-                    [class.dark:text-slate-400]="item.purchased"
-                  >
-                    {{ item.name }}
-                  </span>
-                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                <p
+                  class="font-semibold text-[15px] leading-snug text-slate-900 dark:text-slate-100 break-words"
+                  [class.line-through]="item.purchased"
+                  [class.text-slate-500]="item.purchased"
+                  [class.dark:text-slate-400]="item.purchased"
+                >
+                  {{ item.name }}
+                </p>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400 [font-variant-numeric:tabular-nums] shrink-0">
                     {{ formatQty(item) }}
                   </span>
                   @if (showSection && item.section) {
@@ -514,12 +550,12 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                       {{ item.section }}
                     </span>
                   }
+                  @if (item.notes) {
+                    <span class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-full">
+                      {{ item.notes }}
+                    </span>
+                  }
                 </div>
-                @if (item.notes) {
-                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                    {{ item.notes }}
-                  </p>
-                }
               </div>
 
               <div class="text-right shrink-0 space-y-0.5">
@@ -528,16 +564,17 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                     class="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100"
                     [class.line-through]="item.purchased"
                     [class.text-slate-500]="item.purchased"
+                    [class.dark:text-slate-400]="item.purchased"
                   >
                     {{ item.subtotal | brlCurrency }}
                   </p>
                   @if (item.unitPrice !== null && item.quantity !== 1) {
                     <p class="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                      {{ item.unitPrice | brlCurrency }}/un
+                      {{ item.unitPrice | brlCurrency }}/{{ unitLabel(item.unit) }}
                     </p>
                   }
                 } @else {
-                  <span class="text-xs text-slate-400 dark:text-slate-500">Sem preço</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">Sem preço</span>
                 }
               </div>
             </button>
@@ -625,6 +662,10 @@ export class ShoppingListDetailPageComponent implements OnInit {
 
   formatQty(item: ShoppingListItem): string {
     return formatQuantity(item.quantity, item.unit);
+  }
+
+  unitLabel(unit: ShoppingItemUnit): string {
+    return UNIT_LABELS[unit];
   }
 
   togglePurchasedSection(): void {

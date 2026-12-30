@@ -18,7 +18,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     >
       @if (mode() === 'currency') {
         <span
-          class="absolute left-3.5 text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none select-none"
+          class="absolute left-3.5 text-sm font-semibold text-slate-500 dark:text-slate-400 pointer-events-none select-none"
         >
           R$
         </span>
@@ -26,6 +26,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       <input
         type="text"
         inputmode="decimal"
+        autocomplete="off"
         [id]="inputId() || null"
         [disabled]="disabled()"
         [placeholder]="placeholder()"
@@ -33,7 +34,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         (input)="onRawInput($event)"
         (blur)="onBlur()"
         [class]="
-          'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 py-2.5 pr-3.5 text-[15px] font-mono tabular-nums text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-all disabled:opacity-50 ' +
+          'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 py-2.5 pr-3.5 text-base sm:text-[15px] font-mono tabular-nums text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-[background-color,border-color,box-shadow] disabled:opacity-50 ' +
           (mode() === 'currency' ? 'pl-10' : 'pl-3.5')
         "
       />
@@ -137,6 +138,6 @@ export class ZInputNumberComponent implements ControlValueAccessor {
     if (this.mode() === 'currency') {
       return value.toFixed(2).replace('.', ',');
     }
-    return String(value);
+    return String(value).replace('.', ',');
   }
 }

@@ -62,3 +62,4 @@ Adicionar ao Lumo o módulo completo de **Listas de Compras** (backend Quarkus +
 - Gestão global/CRUD dedicado de seções ou templates de listas ("Listas Modelo").
 - Dois preços distintos por item (preço estimado vs. preço real pago no caixa).
 - Compartilhamento/permissões multi-household por lista (aguarda evolução multi-tenant de `AD-011`).
+- Links opcionais (URL de loja/produto) nos itens da lista de compras.

@@ -1,4 +1,4 @@
-import { Component, effect, input, model, output, signal } from '@angular/core';
+import { Component, ElementRef, effect, input, model, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DuplicateShoppingListPayload } from '../../core/models/shopping.models';
 import {
@@ -19,35 +19,45 @@ import { MAX_LIST_TITLE_LENGTH, buildDuplicateTitle } from './shopping-list.util
       [(visible)]="visible"
       widthClass="max-w-md"
     >
-      <form class="space-y-4" (ngSubmit)="onSubmit()">
+      <form class="space-y-3.5" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="space-y-1.5">
-          <label
-            for="duplicate-list-title"
-            class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
-          >
-            Título da nova lista <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-baseline justify-between gap-2">
+            <label
+              for="duplicate-list-title"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
+            >
+              Título da nova lista <span class="text-rose-500" aria-hidden="true">*</span>
+            </label>
+            <span class="text-xs text-slate-500 dark:text-slate-400 [font-variant-numeric:tabular-nums]">
+              {{ title().length }}/{{ maxTitleLength }}
+            </span>
+          </div>
           <input
+            #titleInput
             id="duplicate-list-title"
             name="title"
             type="text"
             zInput
+            autocomplete="off"
+            autocapitalize="sentences"
+            enterkeyhint="done"
             [attr.maxlength]="maxTitleLength"
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="!!errorMessage()"
+            [attr.aria-describedby]="errorMessage() ? 'duplicate-list-form-error' : null"
             [ngModel]="title()"
             (ngModelChange)="title.set($event); errorMessage.set('')"
             (keydown.enter)="$event.preventDefault(); onSubmit()"
             data-testid="duplicate-list-title-input"
           />
-          <p class="text-xs text-slate-500 dark:text-slate-400 text-right tabular-nums">
-            {{ title().length }}/{{ maxTitleLength }}
-          </p>
         </div>
 
         <label
           for="duplicate-keep-prices"
-          class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer"
+          class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 hover:bg-slate-100/80 dark:hover:bg-slate-900/60 transition-colors select-none cursor-pointer"
         >
           <z-checkbox
+            class="mt-0.5 shrink-0"
             inputId="duplicate-keep-prices"
             name="keepPrices"
             [ngModel]="keepPrices()"
@@ -58,7 +68,7 @@ import { MAX_LIST_TITLE_LENGTH, buildDuplicateTitle } from './shopping-list.util
             <span class="block font-semibold text-slate-800 dark:text-slate-100">
               Manter preços
             </span>
-            <span class="block text-xs text-slate-500 dark:text-slate-400">
+            <span class="block text-xs text-slate-600 dark:text-slate-400">
               Todos os itens serão copiados desmarcados em uma nova lista ativa.
             </span>
           </span>
@@ -66,6 +76,7 @@ import { MAX_LIST_TITLE_LENGTH, buildDuplicateTitle } from './shopping-list.util
 
         @if (errorMessage()) {
           <p
+            id="duplicate-list-form-error"
             class="text-sm font-medium text-rose-600 dark:text-rose-400"
             role="alert"
             data-testid="duplicate-list-form-error"
@@ -78,7 +89,7 @@ import { MAX_LIST_TITLE_LENGTH, buildDuplicateTitle } from './shopping-list.util
       <div zDialogFooter class="flex items-center justify-end gap-2.5">
         <z-button
           label="Cancelar"
-          variant="outline"
+          variant="ghost"
           [disabled]="submitting()"
           (buttonClick)="close()"
         />
@@ -98,6 +109,8 @@ export class DuplicateShoppingListDialogComponent {
   readonly sourceTitle = input<string>('');
   readonly submitting = input<boolean>(false);
   readonly submitted = output<DuplicateShoppingListPayload>();
+
+  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
 
   readonly title = signal<string>('');
   readonly keepPrices = signal<boolean>(true);
@@ -119,6 +132,7 @@ export class DuplicateShoppingListDialogComponent {
     const trimmedTitle = this.title().trim();
     if (!trimmedTitle) {
       this.errorMessage.set('Informe um título para a nova lista.');
+      this.titleInput()?.nativeElement.focus();
       return;
     }
     if (trimmedTitle.length > this.maxTitleLength) {

@@ -45,21 +45,27 @@ import {
       [(visible)]="visible"
       widthClass="max-w-lg"
     >
-      <form class="space-y-4" (ngSubmit)="onSubmit()">
-        <div class="space-y-1.5">
+      <form class="space-y-3 sm:space-y-4" autocomplete="off" (ngSubmit)="onSubmit()">
+        <div class="space-y-1">
           <label
             for="shopping-item-name"
             class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
-            Item <span class="text-rose-500">*</span>
+            Item <span class="text-rose-500" aria-hidden="true">*</span>
           </label>
           <input
             id="shopping-item-name"
             name="name"
             type="text"
             zInput
+            autocomplete="off"
+            autocapitalize="sentences"
+            enterkeyhint="done"
             [attr.maxlength]="maxNameLength"
-            placeholder="Ex.: Queijo prato, Detergente..."
+            [attr.aria-required]="true"
+            [attr.aria-invalid]="!!errorMessage()"
+            [attr.aria-describedby]="errorMessage() ? 'shopping-item-form-error' : null"
+            placeholder="Ex.: Queijo prato, Detergente…"
             [ngModel]="name()"
             (ngModelChange)="name.set($event); errorMessage.set('')"
             (keydown.enter)="$event.preventDefault(); onSubmit()"
@@ -67,13 +73,13 @@ import {
           />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-4 space-y-1.5">
+        <div class="grid grid-cols-12 gap-2.5 sm:gap-3">
+          <div class="col-span-7 sm:col-span-4 space-y-1">
             <label
               for="shopping-item-quantity"
               class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
-              Quantidade <span class="text-rose-500">*</span>
+              Quantidade <span class="text-rose-500" aria-hidden="true">*</span>
             </label>
             <z-input-number
               inputId="shopping-item-quantity"
@@ -86,7 +92,7 @@ import {
             />
           </div>
 
-          <div class="sm:col-span-3 space-y-1.5">
+          <div class="col-span-5 sm:col-span-3 space-y-1">
             <label
               for="shopping-item-unit"
               class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
@@ -105,12 +111,12 @@ import {
             />
           </div>
 
-          <div class="sm:col-span-5 space-y-1.5">
+          <div class="col-span-7 sm:col-span-5 space-y-1">
             <label
               for="shopping-item-unit-price"
-              class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap"
             >
-              Preço unitário <span class="text-slate-400 font-normal">(opcional)</span>
+              Preço un. <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(opcional)</span>
             </label>
             <z-input-number
               inputId="shopping-item-unit-price"
@@ -124,32 +130,32 @@ import {
               data-testid="item-unit-price-input"
             />
           </div>
+
+          <div
+            class="col-span-5 sm:col-span-12 flex flex-col sm:flex-row sm:items-center sm:justify-between justify-center px-3 py-1.5 sm:py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60 min-h-[46px] self-end"
+            data-testid="item-subtotal-preview"
+          >
+            <span class="text-[11px] sm:text-sm font-medium text-indigo-900/80 dark:text-indigo-200/80 leading-tight">
+              Subtotal
+            </span>
+            <span class="text-sm sm:text-base font-bold font-mono tabular-nums text-indigo-700 dark:text-indigo-300 leading-tight truncate">
+              @if (liveSubtotal(); as sub) {
+                {{ sub | brlCurrency }}
+              } @else if (liveSubtotal() === 0) {
+                {{ 0 | brlCurrency }}
+              } @else {
+                —
+              }
+            </span>
+          </div>
         </div>
 
-        <div
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60"
-          data-testid="item-subtotal-preview"
-        >
-          <span class="text-sm font-medium text-indigo-900 dark:text-indigo-200">
-            Subtotal estimado
-          </span>
-          <span class="text-base font-bold font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
-            @if (liveSubtotal(); as sub) {
-              {{ sub | brlCurrency }}
-            } @else if (liveSubtotal() === 0) {
-              {{ 0 | brlCurrency }}
-            } @else {
-              —
-            }
-          </span>
-        </div>
-
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           <label
             for="shopping-item-section"
             class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
-            Seção / Grupo <span class="text-slate-400 font-normal">(opcional)</span>
+            Seção / Grupo <span class="text-slate-500 dark:text-slate-400 font-normal">(opcional)</span>
           </label>
           <div class="relative flex items-center">
             <input
@@ -157,9 +163,12 @@ import {
               name="section"
               type="text"
               zInput
+              autocomplete="off"
+              autocapitalize="sentences"
+              enterkeyhint="done"
               [attr.maxlength]="maxSectionLength"
-              placeholder="Ex.: Hortifruti, Quarto, Viagem..."
-              class="pr-9"
+              placeholder="Ex.: Hortifruti, Quarto, Viagem…"
+              class="pr-11"
               [ngModel]="section()"
               (ngModelChange)="section.set($event); errorMessage.set('')"
               data-testid="item-section-input"
@@ -170,7 +179,7 @@ import {
                 (click)="clearSection()"
                 aria-label="Limpar seção"
                 data-testid="item-section-clear"
-                class="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
+                class="absolute right-1 min-w-10 min-h-10 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 cursor-pointer"
               >
                 <i class="pi pi-times text-xs" aria-hidden="true"></i>
               </button>
@@ -178,7 +187,7 @@ import {
           </div>
 
           <div
-            class="flex flex-wrap gap-1.5"
+            class="flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible gap-2 py-0.5 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x scroll-px-4 sm:scroll-px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Sugestões de seção"
             data-testid="item-section-chips"
           >
@@ -193,7 +202,7 @@ import {
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500'
                 "
-                class="px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer"
+                class="snap-start shrink-0 whitespace-nowrap min-h-9 sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
               >
                 {{ suggestion }}
               </button>
@@ -201,20 +210,24 @@ import {
           </div>
         </div>
 
-        <div class="space-y-1.5">
+        <div class="space-y-1">
           <label
             for="shopping-item-notes"
             class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
-            Observação <span class="text-slate-400 font-normal">(opcional)</span>
+            Observação <span class="text-slate-500 dark:text-slate-400 font-normal">(opcional)</span>
           </label>
           <textarea
             id="shopping-item-notes"
             name="notes"
             rows="2"
             zTextarea
+            autocomplete="off"
+            autocapitalize="sentences"
+            enterkeyhint="done"
+            class="min-h-[64px]"
             [attr.maxlength]="maxNotesLength"
-            placeholder="Marca preferida, tamanho, maturação..."
+            placeholder="Marca preferida, tamanho, maturação…"
             [ngModel]="notes()"
             (ngModelChange)="notes.set($event); errorMessage.set('')"
             data-testid="item-notes-input"
@@ -223,6 +236,7 @@ import {
 
         @if (errorMessage()) {
           <p
+            id="shopping-item-form-error"
             class="text-sm font-medium text-rose-600 dark:text-rose-400"
             role="alert"
             data-testid="item-form-error"
@@ -238,7 +252,7 @@ import {
               icon="pi pi-trash"
               variant="ghost"
               size="sm"
-              styleClass="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              styleClass="min-h-10 sm:min-h-0 px-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
               [disabled]="submitting()"
               data-testid="item-delete-btn"
               (buttonClick)="onDelete(currentItem)"
@@ -250,7 +264,7 @@ import {
       <div zDialogFooter class="flex items-center justify-end gap-2.5">
         <z-button
           label="Cancelar"
-          variant="outline"
+          variant="ghost"
           [disabled]="submitting()"
           (buttonClick)="close()"
         />

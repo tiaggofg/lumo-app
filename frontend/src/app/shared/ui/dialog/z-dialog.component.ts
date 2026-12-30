@@ -3,8 +3,10 @@ import {
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
   TemplateRef,
   contentChild,
+  effect,
   inject,
   input,
   model,
@@ -43,14 +45,14 @@ import {
             <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
           </div>
 
-          <div class="flex items-center justify-between px-5 sm:px-6 pt-2 pb-3.5 sm:py-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between px-4 sm:px-6 pt-1.5 pb-3 sm:py-4 border-b border-slate-100 dark:border-slate-800">
             <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
               {{ header() }}
             </h2>
             <button
               type="button"
               (click)="close()"
-              class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              class="min-w-11 min-h-11 -mr-2.5 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 transition-colors cursor-pointer"
               aria-label="Fechar modal"
               data-testid="z-dialog-close"
             >
@@ -58,13 +60,13 @@ import {
             </button>
           </div>
 
-          <div class="px-5 sm:px-6 py-4 overflow-y-auto flex-1" data-testid="z-dialog-body">
+          <div class="px-4 sm:px-6 py-3 sm:py-4 overflow-y-auto overscroll-contain flex-1" data-testid="z-dialog-body">
             <ng-content />
           </div>
 
           <div
             data-testid="z-dialog-footer"
-            class="px-5 sm:px-6 pt-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 max-sm:[&>div]:grid max-sm:[&>div]:grid-cols-2 max-sm:[&>div]:gap-2.5 max-sm:[&_z-button]:w-full max-sm:[&_z-button>button]:w-full"
+            class="px-4 sm:px-6 pt-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 max-sm:[&>div]:grid max-sm:[&>div]:grid-cols-2 max-sm:[&>div]:gap-2.5 max-sm:[&_z-button]:w-full max-sm:[&_z-button>button]:w-full"
           >
             @if (footerTemplate(); as tpl) {
               <ng-container *ngTemplateOutlet="tpl" />
@@ -77,13 +79,29 @@ import {
     }
   `,
 })
-export class ZDialogComponent {
+export class ZDialogComponent implements OnDestroy {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly header = input<string>('');
   readonly visible = model<boolean>(false);
   readonly widthClass = input<string>('max-w-lg');
   readonly footerTemplate = contentChild<TemplateRef<unknown>>('footer');
+
+  private previousBodyOverflow: string | null = null;
+
+  constructor() {
+    effect(() => {
+      if (this.visible()) {
+        this.lockBodyScroll();
+      } else {
+        this.unlockBodyScroll();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unlockBodyScroll();
+  }
 
   @HostListener('document:keydown.escape', ['$event'])
   onEscapeKey(event: Event): void {
@@ -98,5 +116,21 @@ export class ZDialogComponent {
 
   close(): void {
     this.visible.set(false);
+  }
+
+  private lockBodyScroll(): void {
+    if (typeof document === 'undefined' || this.previousBodyOverflow !== null) {
+      return;
+    }
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+
+  private unlockBodyScroll(): void {
+    if (typeof document === 'undefined' || this.previousBodyOverflow === null) {
+      return;
+    }
+    document.body.style.overflow = this.previousBodyOverflow;
+    this.previousBodyOverflow = null;
   }
 }
