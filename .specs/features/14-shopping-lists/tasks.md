@@ -372,9 +372,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Tabs, cards, create/duplicate redirects, and delete confirmation work per `SHOP-11` and `SHOP-19`
-- [ ] `shopping-lists-page.component.spec.ts` includes test `should switch tabs create list redirect and confirm delete` (`>= 5` tests pass)
-- [ ] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-lists-page.component.spec.ts"`
+- [x] Tabs, cards, create/duplicate redirects, and delete confirmation work per `SHOP-11` and `SHOP-19`
+- [x] `shopping-lists-page.component.spec.ts` includes test `should switch tabs create list redirect and confirm delete` (`>= 5` tests pass)
+- [x] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-lists-page.component.spec.ts"`
 
 **Tests**: unit
 **Gate**: quick
