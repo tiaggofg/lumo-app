@@ -169,9 +169,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Computes `totalItemsCount`, `purchasedItemsCount`, `pricedItemsCount`, `cartTotal`, and `estimatedTotal` dynamically in SQL
-- [ ] Orders `ACTIVE` (`updated_at DESC, created_at DESC`), `COMPLETED` (`completed_at DESC, updated_at DESC`), and items (`created_at ASC, id ASC`)
-- [ ] `ShoppingListReadModelIT.java` passes (`>= 4` tests, including `0.333 * 29.90 = 9.96`) via `cd backend && ./mvnw verify -DskipUTs -Dit.test=ShoppingListReadModelIT`
+- [x] Computes `totalItemsCount`, `purchasedItemsCount`, `pricedItemsCount`, `cartTotal`, and `estimatedTotal` dynamically in SQL
+- [x] Orders `ACTIVE` (`updated_at DESC, created_at DESC`), `COMPLETED` (`completed_at DESC, updated_at DESC`), and items (`created_at ASC, id ASC`)
+- [x] `ShoppingListReadModelIT.java` passes (`>= 4` tests, including `0.333 * 29.90 = 9.96`) via `cd backend && ./mvnw verify -DskipUTs -Dit.test=ShoppingListReadModelIT`
 
 **Tests**: integration
 **Gate**: full
