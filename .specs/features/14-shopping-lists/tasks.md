@@ -332,8 +332,8 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Both dialogs enforce spec bounds/defaults and emit clean typed payloads
-- [ ] Co-located specs (`>= 6` tests) pass via `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/*dialog.component.spec.ts"`
+- [x] Both dialogs enforce spec bounds/defaults and emit clean typed payloads
+- [x] Co-located specs (`>= 6` tests) pass via `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/*dialog.component.spec.ts"`
 
 **Tests**: unit
 **Gate**: quick
