@@ -1,6 +1,6 @@
 # Lumo — Controle Financeiro Pessoal e Familiar
 
-Aplicação web full-stack para controle financeiro mensal pessoal e familiar, substituindo planilhas manuais por orçamentos mensais independentes (`MonthlyBudget`), lançamentos manuais (`Transaction`), motor de recorrências (`RecurringTransaction` nos modos `INDEFINITE`, `FIXED_TERM` e `INSTALLMENT`) e catálogo gerenciável de categorias e beneficiários (`Category`, `Beneficiary`).
+Aplicação web full-stack para controle financeiro mensal pessoal e familiar, substituindo planilhas manuais por orçamentos mensais independentes (`MonthlyBudget`), lançamentos manuais (`Transaction`), motor de recorrências (`RecurringTransaction` nos modos `INDEFINITE`, `FIXED_TERM` e `INSTALLMENT`), catálogo gerenciável de categorias e beneficiários (`Category`, `Beneficiary`) e módulo independente de **Listas de Compras** (`ShoppingList` e `ShoppingListItem`, para supermercado ou listas genéricas sem acoplamento com o orçamento).
 
 ## Stack Tecnológica
 

@@ -10,9 +10,9 @@ Documentação viva da arquitetura, domínio, fluxos, contratos de API, seguran�
 | :--- | :--- |
 | [Arquitetura e Diagramas C4](./arquitetura-c4.md) | Diagramas C4 (Contexto, Containers, Componentes) e fronteiras Clean Architecture |
 | [Modelo de Domínio e Dados](./modelo-dominio-e-dados.md) | Diagrama de classes, ER PostgreSQL, índices, constraints e máquina de estados |
-| [Fluxos e Diagramas de Sequência](./fluxos-e-sequencias.md) | Fluxogramas e diagramas de sequência (materialização, confirmação de estimativa) |
+| [Fluxos e Diagramas de Sequência](./fluxos-e-sequencias.md) | Fluxogramas e diagramas de sequência (materialização, confirmação de estimativa, listas de compras) |
 | [Referência da API REST](./api-rest.md) | Endpoints `/api/v1`, payloads e erros RFC 9457 |
-| [Segurança e Privacidade](./seguranca-e-privacidade.md) | Escopo Fase 1 (sem auth), CORS, validação e plano de evolução Fase 2 |
+| [Segurança e Privacidade](./seguranca-e-privacidade.md) | Autenticação Google OAuth 2.0 + PKCE, sessões `HttpOnly` e proteção transversal |
 | [Deploy e CI/CD](./deploy-e-ci-cd.md) | Execução local, Docker Compose, variáveis de ambiente e testes |
 | [ADRs (Decisões Arquiteturais)](./adr/README.md) | Índice de decisões arquiteturais sincronizadas com `.specs/STATE.md` |
 
@@ -21,5 +21,6 @@ Documentação viva da arquitetura, domínio, fluxos, contratos de API, seguran�
 ## Princípios Arquiteturais Fundamentais
 
 1. **Isolamento de Domínio (`AD-003`)**: `io.github.tiaggofg.lumo.domain..` é 100% Java puro (zero Quarkus, Jakarta, Hibernate ou Jackson), garantido por `CleanArchitectureArchTest`.
-2. **Agregados Independentes + Read Model (`AD-004`)**: `MonthlyBudget` e `Transaction` são Aggregate Roots independentes; totais Previsto vs. Realizado são calculados dinamicamente via Read Model SQL.
+2. **Agregados Independentes + Read Model (`AD-004`)**: `MonthlyBudget`/`Transaction` e `ShoppingList`/`ShoppingListItem` são Aggregate Roots independentes; totais são calculados dinamicamente via Read Model SQL.
 3. **Motor de Recorrências Seguro (`AD-006`)**: Materialização idempotente (índice único parcial), supressão pontual via `recurring_occurrence_exclusions`, propagação opt-in que nunca altera `SETTLED` nem meses passados.
+4. **Módulo de Listas de Compras Independente (`AD-015`)**: `domain.shopping`, tabelas `shopping_lists`/`shopping_list_items` e rotas `/api/v1/shopping-lists/**` permanecem isolados do domínio financeiro (verificado por `CleanArchitectureArchTest` e `LiquibaseMigrationIT`).

@@ -520,8 +520,8 @@ Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1440x900
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b (returned: ec2534b); Batch 3 (Phases 3+4: T11-T18) at ec2534b
-**Walked:** none
+**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b (returned: ec2534b); Batch 3 (Phases 3+4: T11-T18) at ec2534b (returned: a7fbbb1)
+**Walked:** Playwright e2e/shopping-lists.spec.ts (desktop 1440x900 + mobile 390x844, Light + Dark, zero console/page errors, scrollWidth <= clientWidth): sign-in via POST /api/v1/auth/dev-login; P1 lists lifecycle (/shopping-lists tabs Ativas/Concluídas, empty states, create redirect to /shopping-lists/:id, delete confirm, 404 state at unknown ID); P1 items & UI (sequential Enter quick-add retaining focus, flat unsectioned list without headers, edit modal 0,333 kg x 29,90 = R$ 9,96, >=44x44px checkbox toggle, collapsible Comprados (1), Hortifruti preset + custom Quarto grouping + chip reuse + search keeping full-list totals, complete with exact pending count confirm, readonly banner in COMPLETED, reopen); P2 reuse/batch (duplicate keepPrices true/false, uncheck-all, clear-purchased). All 4/4 Playwright runs passed.
 
 ---
 

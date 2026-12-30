@@ -63,3 +63,23 @@
 | `PATCH` | `/api/v1/recurring-transactions/{id}/deactivate` | Desativa regra com `removeFutureOpenTransactions` opt-in |
 | `PATCH` | `/api/v1/recurring-transactions/{id}/activate` | Reativa regra |
 | `DELETE` | `/api/v1/recurring-transactions/{id}` | Exclui regra se nunca gerou transações (`204`, `409`) |
+
+### Listas de Compras (`/api/v1/shopping-lists`)
+> Protegidas por `AuthRequestFilter` (`401` em `application/problem+json` sem sessão válida) e independentes do domínio financeiro. Listas `COMPLETED` rejeitam qualquer mutação de lista/item/lote com `422`.
+
+| Método | Endpoint | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/shopping-lists` | Lista listas com resumo dinâmico (`?status=ACTIVE\|COMPLETED`; `400` se inválido). Ordenação: `ACTIVE` por `updatedAt DESC, createdAt DESC`; `COMPLETED` por `completedAt DESC, updatedAt DESC` |
+| `POST` | `/api/v1/shopping-lists` | Cria lista `ACTIVE` (`title` 1..120, `notes` ≤ 500; `201`, `400`) |
+| `GET` | `/api/v1/shopping-lists/{id}` | Detalhe com resumo dinâmico e itens ordenados por `createdAt ASC, id ASC` (`200`, `404`) |
+| `PUT` | `/api/v1/shopping-lists/{id}` | Atualiza `title`/`notes` de lista `ACTIVE` (`200`, `400`, `404`, `422`) |
+| `DELETE` | `/api/v1/shopping-lists/{id}` | Exclui lista e itens em cascata em qualquer status (`204`, `404`) |
+| `PATCH` | `/api/v1/shopping-lists/{id}/complete` | Transição `ACTIVE -> COMPLETED` (`200`, `404`, `422`) |
+| `PATCH` | `/api/v1/shopping-lists/{id}/reopen` | Transição `COMPLETED -> ACTIVE` (`200`, `404`, `422`) |
+| `POST` | `/api/v1/shopping-lists/{id}/duplicate` | Duplica lista `ACTIVE`/`COMPLETED` (inclusive vazia) como nova lista `ACTIVE` (`title`, `keepPrices`; itens com `purchased=false`; `201`, `400`, `404`) |
+| `POST` | `/api/v1/shopping-lists/{id}/clear-purchased` | Remove itens comprados de lista `ACTIVE` retornando `{ removedCount }` idempotente (`200`, `404`, `422`) |
+| `POST` | `/api/v1/shopping-lists/{id}/uncheck-all` | Desmarca todos os itens de lista `ACTIVE` retornando `{ updatedCount }` idempotente (`200`, `404`, `422`) |
+| `POST` | `/api/v1/shopping-lists/{listId}/items` | Adição rápida/completa (`name` 1..160; defaults `quantity=1`, `unit=UN`, `section/unitPrice/notes=null`, `purchased=false`; `201`, `400`, `404`, `422`) |
+| `PUT` | `/api/v1/shopping-lists/{listId}/items/{itemId}` | Edita item (`name`, `quantity`, `unit` em 10 unidades, `section` ≤ 60, `unitPrice` ≥ 0, `notes` ≤ 300; `200`, `400`, `404`, `422`) |
+| `DELETE` | `/api/v1/shopping-lists/{listId}/items/{itemId}` | Remove item de lista `ACTIVE` (`204`, `404`, `422`) |
+| `PATCH` | `/api/v1/shopping-lists/{listId}/items/{itemId}/purchased` | Marca/desmarca `{ purchased }` de forma idempotente (`200`, `400`, `404`, `422`) |

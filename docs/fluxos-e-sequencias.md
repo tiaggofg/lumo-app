@@ -43,7 +43,7 @@ sequenceDiagram
   FE-->>U: Redireciona para /budgets/:id
 ```
 
-## 2. Confirmação de Estimativa + Atualização Opcional de Template
+## 3. Confirmação de Estimativa + Atualização Opcional de Template
 
 ```mermaid
 sequenceDiagram
@@ -62,4 +62,28 @@ sequenceDiagram
   end
   API-->>FE: 200 OK
   FE-->>U: Atualiza lista e cards Previsto vs. Realizado
+```
+
+## 4. Marcação Otimista de Item na Lista de Compras
+
+```mermaid
+sequenceDiagram
+  actor U as Usuário (Desktop / Mobile)
+  participant P as ShoppingListDetailPage
+  participant S as ShoppingListsStoreService
+  participant API as ShoppingListItemResource
+  participant DB as PostgreSQL
+
+  U->>P: Toca no checkbox (>= 44x44px)
+  P->>S: toggleItemPurchased(listId, itemId, true)
+  S->>S: Salva snapshot + atualiza item e totais (BigInt HALF_UP)
+  S->>API: PATCH /api/v1/shopping-lists/{listId}/items/{itemId}/purchased
+  API->>DB: Valida lista ACTIVE (422 se COMPLETED) e persiste purchased=true + touch(updatedAt)
+  alt 200 OK
+    API-->>S: Item atualizado
+    S->>S: Reconcilia item e totais
+  else Erro (422 / 5xx / rede)
+    API-->>S: RFC 9457 ProblemDetail
+    S->>S: Restaura snapshot e recarrega se 422
+  end
 ```

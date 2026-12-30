@@ -114,12 +114,20 @@
 - **Date**: 2026-11-29
 - **Status**: active
 
+### AD-015
+- **Decision**: Modelar o módulo de **Listas de Compras** (`ShoppingList` e `ShoppingListItem`) como bounded context independente (`domain.shopping`, migration `006-create-shopping-lists.sql`, `/api/v1/shopping-lists/**` e `/shopping-lists`), com dois Aggregate Roots independentes, zero chaves estrangeiras ou dependências para domínios financeiros, totais dinâmicos via Read Model SQL (`SUM(ROUND(quantity * unit_price, 2))`) e aritmética exata `BigInt` `HALF_UP` no frontend, campo `section` livre opcional (`VARCHAR(60)`) com lista plana vs. agrupamento automático case-insensitive e modo somente leitura `422` em listas `COMPLETED`.
+- **Reason**: Atender listas de supermercado e listas genéricas com isolamento total do orçamento mensal, zero risco de dessincronização de totais e baixa contenção em marcações rápidas no celular.
+- **Trade-off**: Integração futura com `MonthlyBudget`/`Transaction` exigirá nova decisão arquitetural; seções livres não possuem CRUD global nem ordem customizada além dos 11 presets e ordem alfabética `pt-BR`.
+- **Scope**: Projeto inteiro (`backend/`, `frontend/`, `docs/`).
+- **Date**: 2026-12-30
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `14-shopping-lists` (`.specs/features/14-shopping-lists/`)
-- **Phase / Task**: Execute (iniciando Batch 1: T1-T5)
-- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `12-neon-scale-to-zero`, `13-mobile-ux-transactions-skeletons`
+- **Phase / Task**: Verification (T1-T18 concluídos; executando quality-check, check_proofs e Verifier)
+- **Completed**: `01-lumo-mvp`, `02-ui-ux-overhaul`, `03-zardui-brand-and-shell`, `04-google-oauth-auth`, `05-sidebar-profile-footer`, `06-ui-polish-selects-kpis-recurrences`, `07-deploy-vercel-portainer`, `08-mobile-ui-ux-polish`, `09-income-categories-datepickers-ux`, `12-neon-scale-to-zero`, `13-mobile-ux-transactions-skeletons`, `14-shopping-lists`
 - **In-progress** (file:line): none
-- **Next step**: Executar Batch 1 (T1-T5), Batch 2 (T6-T10) e Batch 3 (T11-T18)
+- **Next step**: Finalizar quality-check, check_proofs, Verifier independente e solicitar aprovação para `git push`
 - **Blockers**: none
 - **Branch**: main
