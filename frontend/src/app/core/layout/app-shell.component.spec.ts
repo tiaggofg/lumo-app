@@ -61,6 +61,11 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Recorrências');
     expect(fixture.nativeElement.textContent).toContain('Cadastros');
     expect(fixture.nativeElement.textContent).toContain('Lista de Compras');
+    const shoppingLink = fixture.nativeElement.querySelector(
+      'nav a[href="/shopping-lists"]'
+    ) as HTMLElement | null;
+    expect(shoppingLink).toBeTruthy();
+    expect(shoppingLink?.querySelector('.pi-shopping-cart')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-lumo-logo')).toBeTruthy();
 
     const footer: HTMLElement = fixture.nativeElement.querySelector(
@@ -77,6 +82,18 @@ describe('AppShellComponent', () => {
     expect(controlsRow.className).toContain('justify-between');
     expect(controlsRow.querySelector('[data-testid="user-profile-desktop"]')).toBeTruthy();
     expect(controlsRow.querySelector('[data-testid="theme-toggle-desktop"]')).toBeTruthy();
+
+    // Collapsed tooltip and mobile drawer exposure for Lista de Compras
+    fixture.componentInstance.toggleSidebar();
+    fixture.componentInstance.mobileMenuOpen.set(true);
+    fixture.detectChanges();
+    expect(shoppingLink?.getAttribute('data-tooltip')).toBe('Lista de Compras');
+    const drawerShoppingLink = fixture.nativeElement.querySelector(
+      '[data-testid="mobile-drawer"] a[href="/shopping-lists"]'
+    ) as HTMLElement | null;
+    expect(drawerShoppingLink).toBeTruthy();
+    expect(drawerShoppingLink?.textContent).toContain('Lista de Compras');
+    expect(drawerShoppingLink?.querySelector('.pi-shopping-cart')).toBeTruthy();
   });
 
   it('should render Dark Sidebar (bg-slate-900), bg-slate-100 canvas, fluid full-width main and fixed h-dvh sticky top-0 sidebar', () => {

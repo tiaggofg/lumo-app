@@ -448,7 +448,7 @@ T15 → T16 → T17 → T18
 Proof: run backend-it | Failures: 0, Errors: 0, Skipped: 0 -- in io.github.tiaggofg.lumo.infrastructure.web.shopping.ShoppingListResourceIT
 
 **C2** - `GET /api/v1/shopping-lists?status=` and `GET /api/v1/shopping-lists/{id}` return dynamically aggregated totals with deterministic ordering and `404` for missing IDs (SHOP-02, AC 2)
-Proof: run backend-it | Failures: 0, Errors: 0, Skipped: 0 -- in io.github.tiaggofg.lumo.infrastructure.persistence.shopping.ShoppingListReadModelIT
+Proof: run backend-it | Failures: 0, Errors: 0, Skipped: 0 -- in io.github.tiaggofg.lumo.infrastructure.web.shopping.ShoppingListResourceIT
 
 **C3** - `PUT /api/v1/shopping-lists/{id}` updates active list metadata and `DELETE /api/v1/shopping-lists/{id}` atomically cascades deletion returning `204` (SHOP-03, AC 3)
 Proof: run backend-it | Failures: 0, Errors: 0, Skipped: 0 -- in io.github.tiaggofg.lumo.infrastructure.web.shopping.ShoppingListResourceIT
@@ -510,8 +510,8 @@ Proof: run backend-it | Failures: 0, Errors: 0, Skipped: 0 -- in io.github.tiagg
 **C22** - `"Duplicar"` opens modal with `"<título> (cópia)"` and `"Manter preços"` checked by default, and `"Limpar comprados"`/`"Desmarcar todos"` require confirmation (SHOP-19, AC 4)
 Proof: run frontend-unit | ✓ shopping-list-detail-page.component.spec.ts > ShoppingListDetailPageComponent > should open duplicate modal with keepPrices checked and confirm clear-purchased and uncheck-all
 
-**C23** - Full-stack desktop (`1440x900`) and mobile (`390x844`) Playwright E2E walk passes in Light and Dark modes with zero console errors and zero horizontal overflow (SHOP-11, SHOP-12, SHOP-13, SHOP-14, SHOP-15, SHOP-19)
-Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1440x900) and mobile (390x844) with zero console errors and zero horizontal overflow
+**C23** - Full-stack desktop (`1280x800`) and mobile (`390x844`) Playwright E2E walk passes in Light and Dark modes with zero console errors and zero horizontal overflow (SHOP-11, SHOP-12, SHOP-13, SHOP-14, SHOP-15, SHOP-19)
+Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1280x800) and mobile (390x844) with zero console errors and zero horizontal overflow
 
 ---
 
@@ -520,8 +520,8 @@ Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1440x900
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b (returned: ec2534b); Batch 3 (Phases 3+4: T11-T18) at ec2534b (returned: a7fbbb1); Verifier (shopping-verifier)
-**Walked:** Playwright e2e/shopping-lists.spec.ts (desktop 1440x900 + mobile 390x844, Light + Dark, zero console/page errors, scrollWidth <= clientWidth): sign-in via POST /api/v1/auth/dev-login; P1 lists lifecycle (/shopping-lists tabs Ativas/Concluídas, empty states, create redirect to /shopping-lists/:id, delete confirm, 404 state at unknown ID); P1 items & UI (sequential Enter quick-add retaining focus, flat unsectioned list without headers, edit modal 0,333 kg x 29,90 = R$ 9,96, >=44x44px checkbox toggle, collapsible Comprados (1), Hortifruti preset + custom Quarto grouping + chip reuse + search keeping full-list totals, complete with exact pending count confirm, readonly banner in COMPLETED, reopen); P2 reuse/batch (duplicate keepPrices true/false, uncheck-all, clear-purchased). All 4/4 Playwright runs passed.
+**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b (returned: ec2534b); Batch 3 (Phases 3+4: T11-T18) at ec2534b (returned: a7fbbb1); Verifier (shopping-verifier) at 15207a6 (returned: FAIL, 14 findings closed in pass 1)
+**Walked:** Playwright e2e/shopping-lists.spec.ts (desktop 1280x800 + mobile 390x844, Light + Dark, zero unexpected console/page errors, scrollWidth <= clientWidth): sign-in via POST /api/v1/auth/dev-login; P1 lists lifecycle (/shopping-lists tabs Ativas/Concluídas, empty states, create redirect to /shopping-lists/:id, delete confirm, 404 state at unknown ID); P1 items & UI (sequential Enter quick-add retaining focus, flat unsectioned list without headers, edit modal 0,333 kg x 29,90 = R$ 9,96, >=44x44px checkbox toggle, collapsible Comprados (1), Hortifruti preset + custom Quarto grouping + chip reuse + search keeping full-list totals, complete with exact pending count confirm, readonly banner + disabled checkboxes/row bodies in COMPLETED, reopen); P2 reuse/batch (duplicate keepPrices true/false, uncheck-all, clear-purchased). Result: 4 passed (35.5s).
 
 ---
 

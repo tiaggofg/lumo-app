@@ -103,6 +103,24 @@ describe('ShoppingListsStoreService', () => {
     expect(store.currentDetail()?.purchasedItemsCount).toBe(1);
     expect(store.currentDetail()?.cartTotal).toBe(9.96);
     expect(store.lists()[0].cartTotal).toBe(9.96);
+
+    // Concurrent toggle rollback: failing item-1 must NOT revert succeeded item-2
+    const p1 = store.toggleItemPurchased('list-1', 'item-1', false);
+    const p2 = store.toggleItemPurchased('list-1', 'item-2', true);
+
+    const req1 = httpMock.expectOne('/api/v1/shopping-lists/list-1/items/item-1/purchased');
+    const req2 = httpMock.expectOne('/api/v1/shopping-lists/list-1/items/item-2/purchased');
+    req2.flush({ ...detail.items[1], purchased: true, updatedAt: '2026-12-30T11:05:00Z' });
+    await p2;
+
+    req1.flush({ status: 500, detail: 'Erro' }, { status: 500, statusText: 'Server Error' });
+    await expect(p1).rejects.toBeTruthy();
+
+    expect(store.currentDetail()?.items[0].purchased).toBe(true);
+    expect(store.currentDetail()?.items[1].purchased).toBe(true);
+    expect(store.currentDetail()?.purchasedItemsCount).toBe(2);
+    expect(store.currentDetail()?.cartTotal).toBe(10.97);
+    expect(store.lists()[0].cartTotal).toBe(10.97);
   });
 
   it('should rollback and reload detail when toggle receives HTTP 422', async () => {

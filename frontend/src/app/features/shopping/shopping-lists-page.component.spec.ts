@@ -82,22 +82,52 @@ describe('ShoppingListsPageComponent', () => {
     fixture.detectChanges();
 
     expect(mockStore.loadLists).toHaveBeenCalledWith('ACTIVE');
+    const activeTab = fixture.nativeElement.querySelector(
+      '[data-testid="tab-active"]'
+    ) as HTMLButtonElement;
+    const completedTab = fixture.nativeElement.querySelector(
+      '[data-testid="tab-completed"]'
+    ) as HTMLButtonElement;
+    expect(activeTab.textContent).toContain('Ativas');
+    expect(completedTab.textContent).toContain('Concluídas');
+
     const cardText = fixture.nativeElement
       .querySelector('[data-testid="shopping-list-card"]')
       .textContent.replace(/\s+/g, ' ');
     expect(cardText).toContain('Mercado da Semana');
     expect(cardText).toContain('1 de 4 comprados');
+    expect(cardText).toContain('No carrinho');
+    expect(cardText).toContain('Total da lista');
     expect(cardText).toContain('R$ 19,95');
     expect(cardText).toContain('R$ 49,85');
 
-    const completedTab = fixture.nativeElement.querySelector(
-      '[data-testid="tab-completed"]'
-    ) as HTMLButtonElement;
     completedTab.click();
     fixture.detectChanges();
     expect(mockStore.setActiveTab).toHaveBeenCalledWith('COMPLETED');
 
-    await fixture.componentInstance.onCreateList({ title: 'Casa Nova', notes: null });
+    const newBtn = fixture.nativeElement.querySelector(
+      '[data-testid="new-shopping-list-btn"] button'
+    ) as HTMLButtonElement;
+    newBtn.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const titleInput = fixture.nativeElement.querySelector(
+      '[data-testid="shopping-list-title-input"]'
+    ) as HTMLInputElement;
+    titleInput.value = 'Casa Nova';
+    titleInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const submitBtn = fixture.nativeElement.querySelector(
+      '[data-testid="shopping-list-submit-btn"] button'
+    ) as HTMLButtonElement;
+    submitBtn.click();
+    await fixture.whenStable();
+    await Promise.resolve();
+    fixture.detectChanges();
+
     expect(mockStore.createList).toHaveBeenCalledWith({ title: 'Casa Nova', notes: null });
     expect(router.navigate).toHaveBeenCalledWith(['/shopping-lists', 'created-1']);
 

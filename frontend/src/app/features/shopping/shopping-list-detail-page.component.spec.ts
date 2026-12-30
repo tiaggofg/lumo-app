@@ -154,6 +154,33 @@ describe('ShoppingListDetailPageComponent', () => {
   });
 
   it('should quick-add sequentially on Enter and open item edit dialog with live subtotal', async () => {
+    detailSignal.set(
+      makeDetail({
+        items: [
+          makeItem({
+            id: 'item-1',
+            name: 'Queijo',
+            quantity: 0.333,
+            unit: 'KG',
+            section: 'Quarto',
+            unitPrice: 29.9,
+            subtotal: 9.96,
+            purchased: false,
+            createdAt: '2026-12-30T10:00:00Z',
+          }),
+          makeItem({
+            id: 'item-2',
+            name: 'Pão',
+            quantity: 1,
+            unit: 'UN',
+            unitPrice: 5,
+            subtotal: 5,
+            purchased: true,
+            createdAt: '2026-12-30T10:01:00Z',
+          }),
+        ],
+      })
+    );
     const fixture = TestBed.createComponent(ShoppingListDetailPageComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -202,6 +229,28 @@ describe('ShoppingListDetailPageComponent', () => {
       '[data-testid="item-subtotal-preview"]'
     ) as HTMLElement;
     expect(preview.textContent?.replace(/\s+/g, ' ').trim()).toContain('R$ 9,96');
+
+    const sectionInput = fixture.nativeElement.querySelector(
+      '[data-testid="item-section-input"]'
+    ) as HTMLInputElement;
+    expect(sectionInput).toBeTruthy();
+    const chipLabels = Array.from(
+      fixture.nativeElement.querySelectorAll('[data-testid="item-section-chips"] button')
+    ).map((el) => (el as HTMLElement).textContent?.trim());
+    expect(chipLabels).toEqual([
+      'Hortifruti',
+      'Padaria',
+      'Açougue',
+      'Laticínios e Frios',
+      'Mercearia',
+      'Bebidas',
+      'Congelados',
+      'Limpeza',
+      'Higiene',
+      'Pet',
+      'Farmácia',
+      'Quarto',
+    ]);
   });
 
   it('should confirm pending items on complete and render read-only mode when completed', async () => {
@@ -265,8 +314,18 @@ describe('ShoppingListDetailPageComponent', () => {
     ) as HTMLInputElement;
     expect(keepCheckbox.checked).toBe(true);
 
-    fixture.componentInstance.duplicateDialogVisible.set(false);
+    const dupSubmitBtn = fixture.nativeElement.querySelector(
+      '[data-testid="duplicate-list-submit-btn"] button'
+    ) as HTMLButtonElement;
+    dupSubmitBtn.click();
+    await fixture.whenStable();
+    await Promise.resolve();
     fixture.detectChanges();
+    expect(mockStore.duplicateList).toHaveBeenCalledWith('list-1', {
+      title: 'Mercado (cópia)',
+      keepPrices: true,
+    });
+    expect(router.navigate).toHaveBeenCalledWith(['/shopping-lists', 'dup-1']);
 
     const uncheckBtn = fixture.nativeElement.querySelector(
       '[data-testid="uncheck-all-btn"] button'
@@ -287,6 +346,16 @@ describe('ShoppingListDetailPageComponent', () => {
     confirmService.accept();
     await Promise.resolve();
     expect(mockStore.clearPurchased).toHaveBeenCalledWith('list-1');
+
+    detailSignal.set(
+      makeDetail({
+        items: [makeItem({ id: 'item-1', name: 'Queijo', purchased: false })],
+        purchasedItemsCount: 0,
+      })
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="uncheck-all-btn"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="clear-purchased-btn"]')).toBeNull();
   });
 
   it('should render flat list when unsectioned and grouped sections when sectioned', () => {

@@ -73,6 +73,9 @@ test.describe('Shopping Lists Full-Stack E2E', () => {
 
   test('full shopping lists lifecycle on desktop and mobile', async ({ page }) => {
     const isDesktop = (page.viewportSize()?.width ?? 1440) >= 1024;
+    if (isDesktop) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
 
     // 1. Navigate via sidebar (desktop) or mobile drawer to /shopping-lists
     await page.goto('/dashboard');
@@ -202,6 +205,8 @@ test.describe('Shopping Lists Full-Stack E2E', () => {
     await expect(page.getByTestId('readonly-banner')).toContainText('Lista concluída — somente leitura');
     await expect(page.getByTestId('quick-add-input')).toHaveCount(0);
     await expect(page.getByTestId('reopen-list-btn')).toBeVisible();
+    await expect(page.getByTestId('item-checkbox').first()).toBeDisabled();
+    await expect(page.getByTestId('item-row-body').first()).toBeDisabled();
     await assertNoHorizontalOverflow(page);
 
     // Verify in "Concluídas" tab

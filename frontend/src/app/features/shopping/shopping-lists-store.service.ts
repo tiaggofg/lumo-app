@@ -256,9 +256,10 @@ export class ShoppingListsStoreService {
     purchased: boolean
   ): Promise<ShoppingListItem> {
     const detail = this.currentDetail();
-    const snapshot = detail && detail.id === listId ? detail : null;
+    const previousItem =
+      detail && detail.id === listId ? detail.items.find((item) => item.id === itemId) ?? null : null;
 
-    if (snapshot) {
+    if (previousItem) {
       this.applyDetailItems(listId, (items) =>
         items.map((item) => (item.id === itemId ? { ...item, purchased } : item))
       );
@@ -278,9 +279,14 @@ export class ShoppingListsStoreService {
       );
       return updated;
     } catch (error) {
-      if (snapshot && this.currentDetail()?.id === listId) {
-        this.currentDetail.set(snapshot);
-        this.syncListRow(snapshot);
+      if (previousItem && this.currentDetail()?.id === listId) {
+        this.applyDetailItems(listId, (items) =>
+          items.map((item) =>
+            item.id === itemId
+              ? { ...item, purchased: previousItem.purchased, updatedAt: previousItem.updatedAt }
+              : item
+          )
+        );
       }
       if (error instanceof HttpErrorResponse && error.status === 422) {
         await this.loadListDetail(listId);

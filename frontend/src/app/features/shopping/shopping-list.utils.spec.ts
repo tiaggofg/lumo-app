@@ -164,6 +164,10 @@ describe('shopping-list.utils', () => {
     expect(groupedResult.pendingGroups[3].items.map((i) => i.id)).toEqual(['c1', 'c2']);
     expect(groupedResult.pendingGroups[4].isUnsectioned).toBe(true);
     expect(groupedResult.purchasedItems.map((i) => i.id)).toEqual(['done']);
+
+    const searched = partitionAndGroupItems(sectionedItems, 'farmacia');
+    expect(searched.pendingItems.map((i) => i.id)).toEqual(['p2']);
+    expect(searched.purchasedItems).toEqual([]);
   });
 
   it('should filter items case-insensitively and accent-insensitively by name, section, or notes', () => {
