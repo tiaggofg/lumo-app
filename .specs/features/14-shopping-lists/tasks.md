@@ -89,10 +89,10 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `shopping_lists` has no persisted total columns and enforces `status` × `completed_at` CHECK; `shopping_list_items` has `ON DELETE CASCADE`, `NUMERIC(8,3) > 0`, 10-unit CHECK, nullable `VARCHAR(60)` `section`, nullable `NUMERIC(10,2) >= 0` `unit_price`, and zero FKs to financial tables
-- [ ] `db.changelog-master.yaml` includes `db/changelog/006-create-shopping-lists.sql`
-- [ ] `LiquibaseMigrationIT.java` asserts both tables, indexes, and zero FKs to financial tables
-- [ ] Gate passes: `cd backend && ./mvnw verify -DskipUTs -Dit.test=LiquibaseMigrationIT` (all tests pass)
+- [x] `shopping_lists` has no persisted total columns and enforces `status` × `completed_at` CHECK; `shopping_list_items` has `ON DELETE CASCADE`, `NUMERIC(8,3) > 0`, 10-unit CHECK, nullable `VARCHAR(60)` `section`, nullable `NUMERIC(10,2) >= 0` `unit_price`, and zero FKs to financial tables
+- [x] `db.changelog-master.yaml` includes `db/changelog/006-create-shopping-lists.sql`
+- [x] `LiquibaseMigrationIT.java` asserts both tables, indexes, and zero FKs to financial tables
+- [x] Gate passes: `cd backend && ./mvnw verify -DskipUTs -Dit.test=LiquibaseMigrationIT` (all tests pass)
 
 **Tests**: integration
 **Gate**: full
@@ -520,7 +520,7 @@ Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1440x900
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207
 **Walked:** none
 
 ---
