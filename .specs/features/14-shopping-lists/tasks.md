@@ -150,8 +150,8 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Adapters support CRUD, `findByIdAndListId`, `findAllByListIdOrdered` (`createdAt ASC, id ASC`), `saveAll`, `deletePurchasedByListId`, `uncheckAllByListId`, and cascade delete
-- [ ] `ShoppingListPersistenceIT.java` passes (`>= 5` tests) via `cd backend && ./mvnw verify -DskipUTs -Dit.test=ShoppingListPersistenceIT`
+- [x] Adapters support CRUD, `findByIdAndListId`, `findAllByListIdOrdered` (`createdAt ASC, id ASC`), `saveAll`, `deletePurchasedByListId`, `uncheckAllByListId`, and cascade delete
+- [x] `ShoppingListPersistenceIT.java` passes (`>= 5` tests) via `cd backend && ./mvnw verify -DskipUTs -Dit.test=ShoppingListPersistenceIT`
 
 **Tests**: integration
 **Gate**: full
