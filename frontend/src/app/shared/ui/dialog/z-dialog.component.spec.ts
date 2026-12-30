@@ -180,6 +180,30 @@ describe('ZDialogComponent & ZConfirmDialogComponent', () => {
     expect(handle.className).toContain('sm:hidden');
   });
 
+  it('should render centered floating card without handle when mobileLayout is center', () => {
+    const fixture = TestBed.createComponent(ZDialogComponent);
+    fixture.componentRef.setInput('header', 'Nova lista');
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('mobileLayout', 'center');
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const overlay = host.querySelector('[data-testid="z-dialog-overlay"]') as HTMLElement;
+    const panel = host.querySelector('[data-testid="z-dialog-panel"]') as HTMLElement;
+    const handle = host.querySelector('[data-testid="z-dialog-handle"]');
+
+    expect(overlay.className).toContain('items-center');
+    expect(overlay.className).toContain('p-4');
+    expect(overlay.className).not.toContain('items-end');
+
+    expect(panel.className).toContain('rounded-2xl');
+    expect(panel.className).toContain('border');
+    expect(panel.className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(panel.className).not.toContain('rounded-t-2xl');
+
+    expect(handle).toBeNull();
+  });
+
   it('should apply 2-column side-by-side mobile footer rules and close on backdrop click', () => {
     const fixture = TestBed.createComponent(ZDialogComponent);
     fixture.componentRef.setInput('header', 'Editar Lançamento');

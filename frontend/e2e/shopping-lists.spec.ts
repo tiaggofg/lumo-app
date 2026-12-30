@@ -95,6 +95,17 @@ test.describe('Shopping Lists Full-Stack E2E', () => {
 
     // 2. Create generic list and verify redirect to /shopping-lists/:id
     await page.getByTestId('new-shopping-list-btn').locator('button').click();
+    const createDialogPanel = page.getByTestId('z-dialog-panel');
+    await expect(createDialogPanel).toBeVisible();
+    if (!isDesktop) {
+      const viewportH = page.viewportSize()?.height ?? 844;
+      const panelBox = await createDialogPanel.boundingBox();
+      expect(panelBox).toBeTruthy();
+      expect(panelBox!.x).toBeGreaterThanOrEqual(12);
+      expect(panelBox!.y).toBeGreaterThan(40);
+      expect(panelBox!.y + panelBox!.height).toBeLessThan(viewportH - 40);
+      await expect(page.getByTestId('z-dialog-handle')).toHaveCount(0);
+    }
     await page.getByTestId('shopping-list-title-input').fill('Casa e Escritório');
     await page.getByTestId('shopping-list-submit-btn').locator('button').click();
 

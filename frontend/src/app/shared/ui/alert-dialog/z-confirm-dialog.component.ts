@@ -9,7 +9,11 @@ import { ZConfirmService } from './z-confirm.service';
   template: `
     @if (confirmService.activeConfirmation(); as conf) {
       <div
-        class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+        [class]="
+          conf.mobileLayout === 'center'
+            ? 'fixed inset-0 z-50 flex items-center justify-center p-4'
+            : 'fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4'
+        "
         role="alertdialog"
         aria-modal="true"
         [attr.aria-label]="conf.header"
@@ -24,11 +28,17 @@ import { ZConfirmService } from './z-confirm.service';
 
         <div
           data-testid="z-confirm-panel"
-          class="relative z-10 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-2xl px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 space-y-4"
+          [class]="
+            conf.mobileLayout === 'center'
+              ? 'relative z-10 w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl p-5 sm:p-6 space-y-4'
+              : 'relative z-10 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-slate-900 border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-2xl px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 space-y-4'
+          "
         >
-          <div class="sm:hidden flex justify-center pb-1" aria-hidden="true">
-            <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
-          </div>
+          @if (conf.mobileLayout !== 'center') {
+            <div class="sm:hidden flex justify-center pb-1" aria-hidden="true">
+              <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+            </div>
+          }
 
           <div class="flex items-start gap-3.5">
             <span

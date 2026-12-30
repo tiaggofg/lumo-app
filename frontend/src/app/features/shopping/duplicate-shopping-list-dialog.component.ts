@@ -18,6 +18,7 @@ import { MAX_LIST_TITLE_LENGTH, buildDuplicateTitle } from './shopping-list.util
       header="Duplicar lista"
       [(visible)]="visible"
       widthClass="max-w-md"
+      mobileLayout="center"
     >
       <form class="space-y-3.5" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="space-y-1.5">

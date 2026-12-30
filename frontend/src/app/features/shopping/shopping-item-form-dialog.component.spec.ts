@@ -131,6 +131,24 @@ describe('ShoppingItemFormDialogComponent', () => {
     expect(deletedItems).toEqual([SAMPLE_ITEM]);
   });
 
+  it('should render centered on mobile without handle and use rose destructive-ghost delete button', () => {
+    const fixture = TestBed.createComponent(ShoppingItemFormDialogComponent);
+    fixture.componentRef.setInput('item', SAMPLE_ITEM);
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+
+    const overlay = fixture.nativeElement.querySelector('[data-testid="z-dialog-overlay"]') as HTMLElement;
+    expect(overlay.className).toContain('items-center');
+    expect(overlay.className).not.toContain('items-end');
+    expect(fixture.nativeElement.querySelector('[data-testid="z-dialog-handle"]')).toBeNull();
+
+    const deleteBtn = fixture.nativeElement.querySelector(
+      '[data-testid="item-delete-btn"] button'
+    ) as HTMLButtonElement;
+    expect(deleteBtn.className).toContain('text-rose-600');
+    expect(deleteBtn.className).not.toContain('text-slate-600');
+  });
+
   it('should allow typing leading zero for decimal quantities without clamping to 0.001', async () => {
     const fixture = TestBed.createComponent(ShoppingItemFormDialogComponent);
     fixture.componentRef.setInput('item', SAMPLE_ITEM);

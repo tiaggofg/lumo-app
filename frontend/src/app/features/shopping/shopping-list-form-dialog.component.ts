@@ -28,6 +28,7 @@ import { MAX_LIST_NOTES_LENGTH, MAX_LIST_TITLE_LENGTH } from './shopping-list.ut
       [header]="header()"
       [(visible)]="visible"
       widthClass="max-w-md"
+      mobileLayout="center"
     >
       <form class="space-y-3.5" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="space-y-1.5">
@@ -78,12 +79,12 @@ import { MAX_LIST_NOTES_LENGTH, MAX_LIST_TITLE_LENGTH } from './shopping-list.ut
           <textarea
             id="shopping-list-notes"
             name="notes"
-            rows="2"
+            rows="3"
             zTextarea
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            class="min-h-[72px] sm:min-h-[88px]"
+            class="min-h-[80px] sm:min-h-[88px]"
             [attr.maxlength]="maxNotesLength"
             placeholder="Anotações gerais sobre a compra"
             [ngModel]="notes()"

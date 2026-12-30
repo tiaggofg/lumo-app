@@ -40,6 +40,17 @@ describe('ShoppingListFormDialogComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="shopping-list-form-error"]')).toBeTruthy();
   });
 
+  it('should render centered on mobile without bottom-sheet handle', () => {
+    const fixture = TestBed.createComponent(ShoppingListFormDialogComponent);
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+
+    const overlay = fixture.nativeElement.querySelector('[data-testid="z-dialog-overlay"]') as HTMLElement;
+    expect(overlay.className).toContain('items-center');
+    expect(overlay.className).not.toContain('items-end');
+    expect(fixture.nativeElement.querySelector('[data-testid="z-dialog-handle"]')).toBeNull();
+  });
+
   it('should trim title and normalize blank notes to null in create mode', () => {
     const fixture = TestBed.createComponent(ShoppingListFormDialogComponent);
     fixture.componentRef.setInput('visible', true);

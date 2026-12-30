@@ -223,9 +223,9 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                 <z-button
                   label="Excluir"
                   icon="pi pi-trash"
-                  variant="ghost"
+                  variant="destructive-ghost"
                   size="sm"
-                  styleClass="min-h-10 sm:min-h-0 px-3 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  styleClass="min-h-10 sm:min-h-0 px-3"
                   data-testid="delete-list-btn"
                   (buttonClick)="confirmDelete(list)"
                 />
@@ -319,6 +319,7 @@ export class ShoppingListsPageComponent implements OnInit {
       acceptLabel: 'Excluir',
       rejectLabel: 'Cancelar',
       variant: 'destructive',
+      mobileLayout: 'center',
       accept: () => {
         void this.store
           .deleteList(list.id)

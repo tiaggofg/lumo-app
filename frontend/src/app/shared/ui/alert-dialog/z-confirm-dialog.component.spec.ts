@@ -39,6 +39,32 @@ describe('ZConfirmDialogComponent', () => {
     expect(acceptBtn.className).toContain('sm:w-auto');
   });
 
+  it('should render centered floating card without handle when mobileLayout is center', () => {
+    const fixture = TestBed.createComponent(ZConfirmDialogComponent);
+    const confirmService = TestBed.inject(ZConfirmService);
+
+    confirmService.confirm({
+      header: 'Excluir lista',
+      message: 'Deseja excluir esta lista?',
+      mobileLayout: 'center',
+      accept: () => undefined,
+    });
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const overlay = host.querySelector('[data-testid="z-confirm-dialog"]') as HTMLElement;
+    const panel = host.querySelector('[data-testid="z-confirm-panel"]') as HTMLElement;
+
+    expect(overlay.className).toContain('items-center');
+    expect(overlay.className).toContain('p-4');
+    expect(overlay.className).not.toContain('items-end');
+
+    expect(panel.className).toContain('rounded-2xl');
+    expect(panel.className).toContain('border');
+    expect(panel.className).not.toContain('rounded-t-2xl');
+    expect(panel.querySelector('.w-10.h-1.rounded-full')).toBeNull();
+  });
+
   it('should execute accept callback and clear active confirmation', () => {
     const fixture = TestBed.createComponent(ZConfirmDialogComponent);
     const confirmService = TestBed.inject(ZConfirmService);

@@ -7,6 +7,7 @@ export interface ZConfirmOptions {
   acceptLabel?: string;
   rejectLabel?: string;
   variant?: 'destructive' | 'default';
+  mobileLayout?: 'sheet' | 'center';
   accept: () => void;
   reject?: () => void;
 }

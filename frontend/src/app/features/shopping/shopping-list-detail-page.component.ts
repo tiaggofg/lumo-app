@@ -172,10 +172,10 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                   <z-button
                     label="Excluir"
                     icon="pi pi-trash"
-                    variant="outline"
+                    variant="destructive-outline"
                     size="sm"
                     class="w-full sm:w-auto sm:order-4"
-                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap text-rose-600 border-rose-200 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
                     data-testid="delete-list-btn"
                     (buttonClick)="confirmDeleteList(list)"
                   />
@@ -204,10 +204,10 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
                   <z-button
                     label="Excluir lista"
                     icon="pi pi-trash"
-                    variant="outline"
+                    variant="destructive-outline"
                     size="sm"
                     class="w-full sm:w-auto"
-                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap text-rose-600 border-rose-200 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
+                    styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
                     data-testid="delete-list-btn"
                     (buttonClick)="confirmDeleteList(list)"
                   />
@@ -378,10 +378,10 @@ import { ShoppingListsStoreService } from './shopping-lists-store.service';
               <z-button
                 label="Limpar comprados"
                 icon="pi pi-trash"
-                variant="outline"
+                variant="destructive-outline"
                 size="sm"
                 class="w-full sm:w-auto"
-                styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap text-rose-600 border-rose-200 hover:bg-rose-50 dark:text-rose-400 dark:border-rose-900/70 dark:hover:bg-rose-950/40"
+                styleClass="w-full sm:w-auto min-h-10 sm:min-h-0 whitespace-nowrap"
                 data-testid="clear-purchased-btn"
                 (buttonClick)="confirmClearPurchased(list)"
               />
@@ -779,6 +779,7 @@ export class ShoppingListDetailPageComponent implements OnInit {
       acceptLabel: 'Excluir',
       rejectLabel: 'Cancelar',
       variant: 'destructive',
+      mobileLayout: 'center',
       accept: () => {
         void this.store
           .deleteItem(list.id, item.id)
@@ -807,6 +808,7 @@ export class ShoppingListDetailPageComponent implements OnInit {
       acceptLabel: 'Concluir lista',
       rejectLabel: 'Cancelar',
       variant: 'default',
+      mobileLayout: 'center',
       accept: () => {
         void this.store
           .completeList(list.id)
@@ -842,6 +844,7 @@ export class ShoppingListDetailPageComponent implements OnInit {
       acceptLabel: 'Limpar comprados',
       rejectLabel: 'Cancelar',
       variant: 'destructive',
+      mobileLayout: 'center',
       accept: () => {
         void this.store
           .clearPurchased(list.id)
@@ -864,6 +867,7 @@ export class ShoppingListDetailPageComponent implements OnInit {
       acceptLabel: 'Desmarcar todos',
       rejectLabel: 'Cancelar',
       variant: 'default',
+      mobileLayout: 'center',
       accept: () => {
         void this.store
           .uncheckAll(list.id)
@@ -886,6 +890,7 @@ export class ShoppingListDetailPageComponent implements OnInit {
       acceptLabel: 'Excluir',
       rejectLabel: 'Cancelar',
       variant: 'destructive',
+      mobileLayout: 'center',
       accept: () => {
         void this.store
           .deleteList(list.id)

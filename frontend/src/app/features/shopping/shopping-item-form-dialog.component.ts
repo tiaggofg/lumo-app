@@ -1,4 +1,14 @@
-import { Component, computed, effect, input, model, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ShoppingItemPayload,
@@ -44,6 +54,7 @@ import {
       [header]="header()"
       [(visible)]="visible"
       widthClass="max-w-lg"
+      mobileLayout="center"
     >
       <form class="space-y-3 sm:space-y-4" autocomplete="off" (ngSubmit)="onSubmit()">
         <div class="space-y-1">
@@ -54,6 +65,7 @@ import {
             Item <span class="text-rose-500" aria-hidden="true">*</span>
           </label>
           <input
+            #nameInput
             id="shopping-item-name"
             name="name"
             type="text"
@@ -211,12 +223,17 @@ import {
         </div>
 
         <div class="space-y-1">
-          <label
-            for="shopping-item-notes"
-            class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
-          >
-            Observação <span class="text-slate-500 dark:text-slate-400 font-normal">(opcional)</span>
-          </label>
+          <div class="flex items-baseline justify-between gap-2">
+            <label
+              for="shopping-item-notes"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-200"
+            >
+              Observação <span class="text-slate-500 dark:text-slate-400 font-normal">(opcional)</span>
+            </label>
+            <span class="text-xs text-slate-500 dark:text-slate-400 [font-variant-numeric:tabular-nums]">
+              {{ notes().length }}/{{ maxNotesLength }}
+            </span>
+          </div>
           <textarea
             id="shopping-item-notes"
             name="notes"
@@ -250,9 +267,9 @@ import {
             <z-button
               label="Excluir item"
               icon="pi pi-trash"
-              variant="ghost"
+              variant="destructive-ghost"
               size="sm"
-              styleClass="min-h-10 sm:min-h-0 px-2.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              styleClass="min-h-10 sm:min-h-0 px-2.5"
               [disabled]="submitting()"
               data-testid="item-delete-btn"
               (buttonClick)="onDelete(currentItem)"
@@ -287,6 +304,8 @@ export class ShoppingItemFormDialogComponent {
 
   readonly saved = output<ShoppingItemPayload>();
   readonly deleted = output<ShoppingListItem>();
+
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   readonly name = signal<string>('');
   readonly quantity = signal<number | null>(1);
@@ -363,6 +382,7 @@ export class ShoppingItemFormDialogComponent {
 
     if (!trimmedName) {
       this.errorMessage.set('Informe o nome do item.');
+      this.nameInput()?.nativeElement.focus();
       return;
     }
     if (trimmedName.length > this.maxNameLength) {
