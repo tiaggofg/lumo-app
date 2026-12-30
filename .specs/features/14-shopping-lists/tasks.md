@@ -130,9 +130,9 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `ShoppingItemUnit` supports all 10 units (`UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`, `DZ`, `M`, `PAR`)
-- [ ] `ShoppingListItem` applies defaults (`1`, `UN`, `null` section/price/notes, `purchased=false`), validates bounds, computes `HALF_UP` `subtotal()` (`0.333 * 29.90 = 9.96`), and implements `duplicateFor`
-- [ ] `ShoppingListItemTest.java` passes (`>= 10` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListItemTest,CleanArchitectureArchTest`
+- [x] `ShoppingItemUnit` supports all 10 units (`UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`, `DZ`, `M`, `PAR`)
+- [x] `ShoppingListItem` applies defaults (`1`, `UN`, `null` section/price/notes, `purchased=false`), validates bounds, computes `HALF_UP` `subtotal()` (`0.333 * 29.90 = 9.96`), and implements `duplicateFor`
+- [x] `ShoppingListItemTest.java` passes (`>= 10` tests) via `cd backend && ./mvnw test -Dtest=ShoppingListItemTest,CleanArchitectureArchTest`
 
 **Tests**: unit
 **Gate**: quick
