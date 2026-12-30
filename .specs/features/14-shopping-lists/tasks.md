@@ -290,10 +290,10 @@ T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `computeItemSubtotal` uses exact integer `HALF_UP` (`0.333 * 29.90 === 9.96`, `1.005 * 1 === 1.01`)
-- [ ] `partitionAndGroupItems` renders flat when zero pending items have a section and groups case-insensitively (11 presets first, custom `pt-BR`, `"Sem seção"` last) when `>= 1` pending item has a section, with search over name/section/notes
-- [ ] `shopping-list.utils.spec.ts` includes test `should render flat list when unsectioned and group case-insensitively with presets first` (`>= 8` tests pass)
-- [ ] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-list.utils.spec.ts"`
+- [x] `computeItemSubtotal` uses exact integer `HALF_UP` (`0.333 * 29.90 === 9.96`, `1.005 * 1 === 1.01`)
+- [x] `partitionAndGroupItems` renders flat when zero pending items have a section and groups case-insensitively (11 presets first, custom `pt-BR`, `"Sem seção"` last) when `>= 1` pending item has a section, with search over name/section/notes
+- [x] `shopping-list.utils.spec.ts` includes test `should render flat list when unsectioned and group case-insensitively with presets first` (`>= 8` tests pass)
+- [x] Gate passes: `cd frontend && npm run lint && npx ng test --watch=false --include "src/app/features/shopping/shopping-list.utils.spec.ts"`
 
 **Tests**: unit
 **Gate**: quick
@@ -520,7 +520,7 @@ Proof: walk - Playwright e2e/shopping-lists.spec.ts passing on desktop (1440x900
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b
+**Dispatched:** Batch 1 (Phase 1: T1-T5) at a70c207 (returned: c3d682b); Batch 2 (Phase 2: T6-T10) at c3d682b (returned: ec2534b); Batch 3 (Phases 3+4: T11-T18) at ec2534b
 **Walked:** none
 
 ---
